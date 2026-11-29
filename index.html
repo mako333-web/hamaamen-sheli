@@ -221,6 +221,7 @@ nav button.on{color:var(--ac)}
 .f3ld{height:100%;display:grid;place-items:center;color:var(--mut);font-size:14px}
 .fg{width:100%;height:150px;background:#05191a;border-radius:16px;display:block}
 .cap{font-size:14px;color:var(--mut);text-align:center}
+.kbx{display:flex;flex-direction:column;gap:6px;text-align:start}.kbx select{display:block;margin-top:4px;width:100%;max-width:100%;background:var(--sf2);color:var(--ink);border:1px solid var(--ln);border-radius:12px;padding:10px 12px;font:inherit;font-size:16px}
 .tips{margin:0;padding:0;padding-inline-start:18px;display:flex;flex-direction:column;gap:4px;color:var(--mut);font-size:15px;text-align:start}
 .nx{display:flex;align-items:center;gap:14px;background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:12px 14px}
 .rc{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
@@ -388,7 +389,7 @@ function rir(){return(RIRP[S.P.lvl]||RIRP.b)[phase()]}
 function volAdj(){const f=(S.fb||[]).filter(x=>x.k==='fit').slice(-2);return f.length<2?0:f.every(x=>x.r==='easy')?1:f.every(x=>x.r==='hard')?-1:0}
 const isFav=y=>(S.P.nf||[]).includes(y[0])||S.fv.ex.includes(y[0])||y[1].split('+').some(k=>S.fv.eq.includes(k));
 const TP={sq:'ברכיים לכיוון הבהונות, גב ניטרלי ועומק מבוקר',hg:'המשקל קרוב לגוף, גב ניטרלי לאורך כל התנועה',bn:'כתפיים אחורה ומטה, מרפקים בזווית 45–70° מהגוף',db:'עמוד שדרה ניטרלי, בלי תנופה',push:'ירידה איטית ובשליטה, בלי לנעול מרפקים',pull:'התחל את המשיכה מהשכמות',legs:'משקל על כל כף הרגל, ברכיים יציבות',core:'בטן אסופה, בלי לקמר את הגב התחתון',cardio:'נשימה קבועה וקצב שאפשר להחזיק'};
-function tipsFor(x){const n=x[0],e=x[1],s=[];if(/סקוואט|לאנג|בולגרי/.test(n))s.push(TP.sq);else if(/דדליפט/.test(n))s.push(TP.hg);if(e.includes('bench'))s.push(TP.bn);if(/dumbbell|kettle/.test(e))s.push(TP.db);if(/machine/.test(e))s.push('כוונן מושב ומשענת כך שהמפרק מול ציר המכונה');if(/cable/.test(e))s.push('שליטה לאורך כל הטווח, בלי תנופה');s.push(TP[x[2]]);return s.filter(Boolean).slice(0,2)}
+function tipsFor(x){const n=x[0],e=x[1],s=[],kb=kbOf(n);if(kb)return[kb[7],TP[x[2]]].filter(Boolean);if(/סקוואט|לאנג|בולגרי/.test(n))s.push(TP.sq);else if(/דדליפט/.test(n))s.push(TP.hg);if(e.includes('bench'))s.push(TP.bn);if(/dumbbell|kettle/.test(e))s.push(TP.db);if(/machine/.test(e))s.push('כוונן מושב ומשענת כך שהמפרק מול ציר המכונה');if(/cable/.test(e))s.push('שליטה לאורך כל הטווח, בלי תנופה');s.push(TP[x[2]]);return s.filter(Boolean).slice(0,2)}
 
 /* ---------- נפח שבועי לכל שריר ---------- */
 // שרירים שנספרים: סט בתרגיל שבו השריר עיקרי = 1, משני = חצי
@@ -643,7 +644,7 @@ function exOf(k){return[...X.filter(x=>x[1].split('+').includes(k)||(k==='bw'&&x
 function tgs(t,id){const a=S.fv[t];S.fv[t]=a.includes(id)?a.filter(x=>x!==id):[...a,id];save();R()}
 function tgo(k){S.op[k]=!S.op[k];R()}
 function sg(g,k){const e=$('ne_'+k);S.nem=e?cl(e.value):'';S.nek=k;S.eg=g;R()}
-function addEx(k,l){const e=$('ne_'+k),n=cl(e&&e.value);if(!n)return;const gc={};exOf(k).forEach(x=>gc[x[1]]=(gc[x[1]]||0)+1);const o={n,e:l,g:gx(n)||Object.keys(gc).sort((a,b)=>gc[b]-gc[a])[0]||'core'};if(!k.startsWith('cx:'))o.k=k;S.cx.push(o);S.nem='';S.nek='';save();R()}
+function addEx(k,l){const e=$('ne_'+k),n=cl(e&&e.value);if(!n)return;const gc={};exOf(k).forEach(x=>gc[x[1]]=(gc[x[1]]||0)+1);const kb=kbMatch(n),o={n,e:l,g:(kb&&kb[4])||gx(n)||Object.keys(gc).sort((a,b)=>gc[b]-gc[a])[0]||'core'};if(!k.startsWith('cx:'))o.k=k;S.cx.push(o);S.nem='';S.nek='';S.dn=n;delete KBC[n];save();R()}
 function delEx(n,k){S.cx=S.cx.filter(c=>!(c.n===n&&(c.k||'cx:'+c.e)===k));S.fv.ex=S.fv.ex.filter(x=>x!==n);save();R()}
 function exRows(k,l){return exOf(k).map(x=>{const f=S.fv.ex.includes(x[0]);return `<div class="er x"><button class="sb ${f?'on':''}" onclick="tgs('ex',${J(x[0])})" aria-label="מועדף">${f?IC.starf:IC.star}</button><b onclick="sdm(${J(x[0])})">${esc(x[0])}</b><span class="note">${GN[x[1]]}</span>${x[2]?`<button class="sb" onclick="delEx(${J(x[0])},${J(k)})" aria-label="מחק">${IC.trash}</button>`:''}</div>${S.dn===x[0]?demo(x[0],x[1]):''}`}).join('')+`<div class="er x" style="flex-wrap:wrap"><input aria-label="תרגיל חדש" id="ne_${esc(k)}" placeholder="תרגיל חדש" value="${S.nek===k?esc(S.nem):''}"><button class="btn2" onclick="addEx(${J(k)},${J(l)})">הוסף</button></div>`}
 function myEq(){const L=[['bw','משקל גוף']].concat(E.concat(CE()).filter(e=>S.eq.includes(e[0])));return `<p class="note">כוכב מעלה את התדירות של אביזר או תרגיל בתכנית.</p><div>${L.map(e=>{const k=e[0],fe=S.fv.eq.includes(k);return `<div class="er"><button class="sb ${fe?'on':''}" onclick="tgs('eq',${J(k)})" aria-label="מועדף">${fe?IC.starf:IC.star}</button><b>${esc(e[1])}</b><button class="sb" onclick="tgo(${J(k)})" aria-expanded="${!!S.op[k]}" aria-label="תרגילים">${S.op[k]?IC.dn.replace('M6 9l6 6 6-6','M6 15l6-6 6 6'):IC.dn}</button></div>`+(S.op[k]?exRows(k,e[1]):'')}).join('')}</div>`}
@@ -943,14 +944,116 @@ pull:[[[100,34],[100,46],[100,86],[100,110],[100,130],[100,28],[100,10]],[[100,8
 crunch:[[[142,122],[126,124],[86,126],[70,102],[52,126],[134,114],[142,108]],[[126,92],[114,104],[86,126],[70,102],[52,126],[126,94],[132,88]]],
 bridge:[[[168,134],[150,134],[100,136],[84,106],[66,138],[132,136],[114,136]],[[168,134],[150,130],[102,104],[84,100],[66,138],[132,134],[114,134]]],
 jump:[[[100,22],[100,36],[100,72],[100,106],[100,140],[100,56],[100,78]],[[100,12],[100,26],[100,62],[100,96],[100,130],[104,18],[104,2]]]};
-function pat(n,g){const L=[[/ספרינט|מדרגות|אופני כושר|מכשיר חתירה/,'jump'],[/לחיצת רגליים|פשיטת ברכיים|שרימפ|מפוצל/,'squat'],[/כפיפת ברכיים|נורדית/,'hinge'],[/^מתח|פולי עליון/,'pull'],[/פרפר/,'chest'],[/הרחקת כתפיים/,'press'],[/פאלוף/,'plank'],[/במקבילים/,'crunch'],[/פלאנק|הולו|מטפס/,'plank'],[/שכיבות|מקבילים/,'pushup'],[/גשר/,'bridge'],[/סווינג/,'swing'],[/ברפי|קפיצות|קפיצה|ריצה במקום/,'jump'],[/דדליפט|רומני/,'hinge'],[/סקוואט|לאנג|בולגרי|עליות לספסל/,'squat'],[/לחיצת חזה/,'chest'],[/לחיצת כת|פשיטת מרפקים/,'press'],[/חתירה|חתירת|משיכת פנים|סופרמן/,'row'],[/בטן|מתקפל|הרמות/,'crunch'],[/כפיפת/,'curl']],m=L.find(r=>r[0].test(n));return m?m[1]:({push:'press',pull:'row',legs:'squat',core:'crunch',cardio:'jump'}[g]||'squat')}
-function exInfo(n,g){const x=X.find(a=>a[0]===n);if(x)return x;const c=S.cx.find(a=>a.n===n);return c?[c.n,c.k||'cx:'+c.e,c.g,'']:[n,'bw',g||'core','']}
+/* ---- זיהוי תרגילים שהמשתמש מוסיף: שם (עברית/אנגלית, כולל שגיאות הקלדה קלות) -> תנועה, שרירים, ציוד והוראות ---- */
+// כל רשומה: [מזהה, שם להצגה, תנועה תלת-ממדית, תבנית דו-ממדית, קבוצה, [שרירים עיקריים], [משניים], הוראה, כינויים...]
+const KB=[
+['calf','עליות על בהונות','calf','jump','legs',['calves'],[],'עלייה מלאה על כריות כף הרגל, עצירה קצרה למעלה וירידה איטית','עליות על בהונות','עליה על בהונות','עלייה על בהונות','עליות על קצות האצבעות','הרמות עקבים','הרמת עקבים','עליות עקבים','בהונות','תאומים','שוקיים','calf raise','calf raises','calves','calf'],
+['frontraise','הרמה קדמית','frontraise','press','push',['delts'],['chest','abs'],'הרמה עד גובה הכתפיים, בלי תנופה מהגב','הרמה קדמית','הרמות קדמיות','הרמת ידיים קדימה','הרחקה קדמית','הרמת כתפיים קדמית','front raise','front raises'],
+['revfly','פרפר הפוך','revfly','row','pull',['delts','back'],[],'גב ישר בהטיה קדימה, מרפקים מעט כפופים, לקרב שכמות למעלה','פרפר הפוך','פרפר אחורי','פרפר לכתף אחורית','כתף אחורית','הרחקה אחורית','reverse fly','reverse flye','rear delt','rear fly'],
+['latraise','הרחקת כתפיים לצדדים','latraise','press','push',['delts'],['triceps'],'הרמה עד גובה הכתפיים, מרפקים מעט כפופים','הרחקת כתפיים','הרחקת ידיים','הרחקה לצדדים','הרמות צד','הרמה צידית','הרמה לצדדים','lateral raise','side raise','lateral raises'],
+['tkick','פשיטת מרפק בהטיה (קיקבק)','tkick','row','push',['triceps'],['delts'],'הזרוע העליונה צמודה לגוף, רק האמה זזה אחורה','קיקבק טריספס','קיקבק טרייספס','קיקבק לטריספס','קיקבק לטרייספס','קיקבק ליד אחורית','קיקבק יד','פשיטת מרפק בהטיה','פשיטת מרפקים בהטיה','tricep kickback','triceps kickback'],
+['ohext','פשיטת מרפקים (טריספס)','ohext','press','push',['triceps'],['delts'],'המרפקים נשארים במקום ומצביעים קדימה','פרנץ פרס','פרנץ','סקאל קראשר','מוחץ גולגולות','פשיטת מרפק','טריספס','טרייספס','תלת ראשי','יד אחורית','french press','skull crusher','overhead extension','tricep extension','triceps extension','triceps'],
+['pushdown','פשיטת מרפקים בכבל','pushdown','press','push',['triceps'],[],'המרפקים צמודים לגוף, פשיטה מלאה למטה','פושדאון','פוש דאון','pushdown','push down','pressdown'],
+['wallsit','ישיבה על קיר','wallsit','squat','legs',['quads'],['glutes','calves'],'ברכיים בזווית ישרה מעל הקרסוליים, גב צמוד לקיר','ישיבה על קיר','ישיבת קיר','כיסא מול קיר','כיסא על קיר','כסא קיר','כיסא קיר','כיסא באוויר','wall sit','wallsit'],
+['gkick','בעיטה לאחור (ישבן)','gkick','bridge','legs',['glutes'],['hamstrings','back'],'גב יציב ובטן אסופה, הרגל עולה עד קו הגוף בלי לקמר','קיקבק','קיקבק לישבן','בעיטה לאחור','בעיטות לאחור','בעיטת חמור','בעיטות חמור','דונקי קיק','פייר הידרנט','donkey kick','donkey kicks','glute kickback','kickback','fire hydrant'],
+['birddog','ציפור-כלב','birddog','plank','core',['abs','back'],['glutes','delts'],'יד ורגל נגדיות מתארכות יחד, אגן יציב ובטן אסופה','ציפור כלב','כלב ציפור','בירד דוג','בירדדוג','bird dog','birddog','superman quadruped'],
+['hipthrust','היפ ת׳ראסט / הרמת אגן','bridge','bridge','legs',['glutes'],['hamstrings','abs'],'סנטר לחזה, דחיפה דרך העקבים ונעילת ישבן למעלה','היפ תראסט','היפ טראסט','היפ טרסט','היפטראסט','דחיקת אגן','דחיפת אגן','הרמת אגן','הרמות אגן','hip thrust','hip thrusts','glute bridge','hip bridge','גשר'],
+['bridge1','גשר על רגל אחת','bridge1','bridge','legs',['glutes','hamstrings'],['abs'],'אגן ישר, בלי להטות לצד','גשר על רגל אחת','גשר רגל אחת','הרמת אגן רגל אחת','single leg bridge','single leg glute bridge'],
+['sideplank','פלאנק צידי','plank','plank','core',['abs'],['glutes','delts'],'גוף בקו ישר מהראש לעקבים, האגן לא שוקע','פלאנק צידי','פלאנק צדדי','פלנק צידי','קרש צידי','קרש צדדי','side plank'],
+['plank','פלאנק','plank','plank','core',['abs'],['delts','glutes','quads'],'גוף בקו ישר, בטן וישבן מכווצים','פלאנק','פלנק','קרש','plank'],
+['hollow','הולו הולד','hollow','plank','core',['abs'],['quads'],'גב תחתון צמוד לרצפה לאורך כל הזמן','הולו','חרק מת','דד באג','דדבאג','hollow','dead bug','deadbug'],
+['situp','כפיפות בטן','crunch','crunch','core',['abs'],[],'עלייה מהבטן ולא מהצוואר, ירידה איטית','כפיפות בטן','כפיפת בטן','בטן','סיטאפ','סיט אפ','סיטאפים','קראנץ','קרנץ','וי אפ','אופניים בשכיבה','בטן אופניים','בטן עליונה','בטן תחתונה','sit up','situp','sit ups','crunch','crunches','v up','vup','bicycle crunch'],
+['twist','סיבובי גוף (טוויסט רוסי)','twist','crunch','core',['abs'],['back'],'הסיבוב מגיע מבית החזה, גב ישר','טוויסט רוסי','טויסט רוסי','סיבובים רוסיים','סיבוב רוסי','רוסי','סיבובי גוף','סיבוב גוף','מטחנה','russian twist','woodchop','wood chop','twist'],
+['legraise','הרמות רגליים','legraise','crunch','core',['abs'],['quads'],'גב תחתון צמוד לרצפה, ירידה איטית','הרמות רגליים','הרמת רגליים','הרמות רגלים','מספריים','בעיטות פרפר','leg raise','leg raises','flutter kick','flutter kicks','scissors'],
+['hangknee','הרמות ברכיים בתלייה','hangknee','crunch','core',['abs'],['forearms'],'בלי תנופה, האגן מתגלגל למעלה','הרמות ברכיים בתלייה','הרמת ברכיים בתלייה','הרמת רגליים בתלייה','הרמות רגליים בתלייה','hanging knee raise','hanging leg raise','knee raise'],
+['superman','סופרמן / פשיטת גב','superman','row','pull',['back','glutes'],['hamstrings'],'הרמה קטנה ומבוקרת, מבט לרצפה','סופרמן','פשיטת גב','פשיטות גב','היפר אקסטנשן','היפראקסטנשן','שחייה על הבטן','superman','back extension','hyperextension'],
+['pushup','שכיבות סמיכה','pushup','pushup','push',['chest','triceps','delts'],['abs'],'גוף בקו ישר, מרפקים בזווית 45° מהגוף','שכיבות סמיכה','שכיבת סמיכה','שכיבות שמיכה','שכיבות','push up','pushup','push ups','pushups','press up'],
+['cpush','שכיבות סמיכה צרות','cpush','pushup','push',['triceps','chest'],['delts'],'ידיים מתחת לכתפיים, מרפקים צמודים לגוף','שכיבות צרות','שכיבות יהלום','יהלום','diamond push up','close grip push up','diamond'],
+['ipush','שכיבות סמיכה בשיפוע','ipush','pushup','push',['chest','triceps'],['delts'],'ידיים על משטח יציב, גוף בקו ישר','שכיבות בשיפוע','שכיבות על הקיר','שכיבות קיר','incline push up','wall push up'],
+['dpush','שכיבות סמיכה ברגליים מוגבהות','dpush','pushup','push',['chest','delts','triceps'],['abs'],'אגן לא נופל, תנועה מבוקרת','רגליים מוגבהות','שכיבות בירידה','decline push up'],
+['pike','שכיבות פייק','pike','press','push',['delts','triceps'],['chest'],'אגן גבוה, הראש יורד בין הידיים','פייק','pike push up','pike'],
+['dip','מקבילים / דיפס','dip','pushup','push',['triceps','chest'],['delts'],'כתפיים רחוקות מהאוזניים, ירידה עד 90° במרפק','מקבילים','דיפס','טבילות','טבילה','dips','dip','bench dip'],
+['pullup','מתח','pullup','pull','pull',['back','biceps'],['forearms','abs'],'להתחיל מהשכמות, סנטר מעל המוט','מתח','עליות מתח','מתחים','pull up','pullup','pull ups','pullups'],
+['chinup','מתח באחיזה הפוכה','chinup','pull','pull',['biceps','back'],['forearms'],'כפות ידיים כלפיך, עלייה בלי תנופה','מתח הפוך','מתח באחיזה הפוכה','צ׳ין אפ','צין אפ','chin up','chinup','chin ups'],
+['pulldown','פולי עליון','pulldown','pull','pull',['back','biceps'],['delts'],'מושכים לחזה העליון, חזה פתוח','פולי עליון','פולי','משיכה לחזה','משיכת פולי','lat pulldown','pulldown','pull down','lat pull'],
+['invrow','חתירה הפוכה','invrow','row','pull',['back','biceps'],['delts','abs'],'גוף בקו ישר, חזה למוט','חתירה הפוכה','חתירה אוסטרלית','מתח אוסטרלי','inverted row','australian pull up','body row'],
+['seatrow','חתירה בישיבה','seatrow','row','pull',['back','biceps'],['delts'],'גב זקוף, מרפקים צמודים ושכמות מתקרבות','חתירה בישיבה','חתירה בכבל','חתירה במכונה','seated row','cable row'],
+['row1','חתירה ביד אחת','row1','row','pull',['back','biceps'],['delts','forearms'],'יד נתמכת בספסל, מושכים את המרפק לכיוון הירך','חתירה ביד אחת','חתירה חד ידית','חתירה במשקולת','חתירת משקולת','one arm row','single arm row','dumbbell row'],
+['row','חתירה בהטיה','bentrow','row','pull',['back','biceps'],['delts','forearms'],'גב ישר בהטיה קדימה, מושכים את המרפקים לאחור','חתירה','חתירות','חתירה בהטיה','row','bent over row','rows','barbell row'],
+['facepull','משיכת פנים','facepull','row','pull',['delts','back'],['biceps'],'מושכים לגובה העיניים, מרפקים גבוהים','משיכת פנים','פייס פול','פייספול','face pull','facepull'],
+['ohpress','לחיצת כתפיים','ohpress','press','push',['delts','triceps'],['chest','abs'],'בטן אסופה, לחיצה ישר מעל הראש','לחיצת כתפיים','לחיצת כתף','לחיצה מעל הראש','לחיצה צבאית','ארנולד','לחיצת ארנולד','shoulder press','overhead press','military press','arnold press','ohp'],
+['bench','לחיצת חזה','floorpress','chest','push',['chest','triceps'],['delts'],'שכמות צמודות, מרפקים בזווית 45–70° מהגוף','לחיצת חזה','לחיצות חזה','בנץ פרס','בנץ','לחיצה על ספסל','bench press','chest press','floor press','bench'],
+['fly','פרפר לחזה','floorpress','chest','push',['chest'],['delts'],'מרפקים מעט כפופים, פתיחה מבוקרת עד מתיחה נעימה','פרפר','פרפר חזה','פרפרים','פתיחות חזה','fly','flyes','flies','chest fly','pec deck','pec fly'],
+['curl','כפיפת מרפקים','curl','curl','pull',['biceps'],['forearms'],'המרפקים צמודים לגוף, ירידה איטית','כפיפת מרפקים','כפיפת מרפק','כפיפות מרפקים','כפיפות ביספס','ביספס','בייספס','דו ראשי','פטישים','כפיפת פטיש','פטיש','ריכוז','curl','curls','biceps curl','bicep curl','hammer curl','concentration curl','biceps'],
+['squat','סקוואט','squat','squat','legs',['quads','glutes'],['hamstrings','calves','abs'],'ברכיים לכיוון הבהונות, גב ניטרלי ועומק מבוקר','סקוואט','סקווט','סקוט','סקואט','כריעה','כריעות','סומו','סקוואט סומו','squat','squats','sumo squat','air squat','front squat'],
+['goblet','סקוואט גביע','goblet','squat','legs',['quads','glutes'],['abs','hamstrings'],'המשקל צמוד לחזה, מרפקים בין הברכיים','גביע','סקוואט גביע','goblet','goblet squat'],
+['thruster','סקוואט עם לחיצה (תרסטר)','goblet','squat','legs',['quads','glutes','delts'],['triceps','abs'],'עולים מהסקוואט ובאותה תנופה לוחצים מעל הראש','תרסטר','טרסטר','סקוואט ולחיצה','סקוואט עם לחיצה','thruster','thrusters','squat press'],
+['jumpsq','סקוואט קפיצה','jumpsq','jump','cardio',['quads','glutes','calves'],['hamstrings'],'נחיתה רכה על כרית כף הרגל וירידה ישירה לסקוואט','סקוואט קפיצה','קפיצות סקוואט','קפיצה לקופסה','קפיצות לקופסה','קפיצה למדרגה','jump squat','box jump','squat jump'],
+['lunge','לאנג׳ים','lunge','squat','legs',['quads','glutes'],['hamstrings','calves'],'פלג גוף עליון זקוף, הברך הקדמית מעל הקרסול','לאנג','לאנגים','לנג','לנגים','לאנגז','מכרע','מכרעים','מכרע אחורי','לאנג צידי','לאנג אחורי','לאנג מהלך','סקוואט מפוצל','lunge','lunges','walking lunge','reverse lunge','split squat','side lunge','curtsy lunge'],
+['bulg','סקוואט בולגרי','bulg','squat','legs',['quads','glutes'],['hamstrings'],'רגל אחורית על ספסל, ירידה אנכית','בולגרי','בולגרית','bulgarian','bulgarian split squat'],
+['stepup','עליות לספסל','stepup','squat','legs',['quads','glutes'],['calves'],'כל כף הרגל על המשטח, דוחפים דרך העקב','עליות לספסל','עלייה לספסל','עליות למדרגה','עלייה למדרגה','עליות לכיסא','סטפאפ','סטפ אפ','מדרגות','step up','stepup','step ups','stairs'],
+['deadlift','דדליפט','deadlift','hinge','legs',['hamstrings','glutes','back'],['forearms','quads'],'המשקל צמוד לרגליים, גב ניטרלי, דוחפים את הרצפה','דדליפט','דד ליפט','הרמה מתה','הרמת מתים','סומו דדליפט','deadlift','dead lift','sumo deadlift'],
+['rdl','דדליפט רומני','rdl','hinge','legs',['hamstrings','glutes'],['back','forearms'],'האגן נע אחורה, ברכיים מעט כפופות, גב ישר','רומני','דדליפט רומני','רגליים ישרות','גוד מורנינג','גודמורנינג','בוקר טוב','romanian deadlift','rdl','stiff leg deadlift','good morning','good mornings'],
+['rdl1','דדליפט רומני על רגל אחת','rdl1','hinge','legs',['hamstrings','glutes'],['abs','calves'],'אגן ישר, הרגל האחורית ממשיכה את קו הגב','רומני על רגל אחת','דדליפט על רגל אחת','רגל אחת רומני','single leg deadlift','single leg rdl'],
+['swing','סווינג','swing','swing','cardio',['glutes','hamstrings'],['back','delts','abs'],'התנועה מהאגן, הידיים רק מחזיקות','סווינג','סווינגים','קלין','swing','kettlebell swing','clean','snatch'],
+['sidewalk','הרחקת ירכיים','sidewalk','squat','legs',['glutes'],['quads'],'ברכיים לא קורסות פנימה, צעדים מבוקרים','הליכת צדים','הליכה צידית','הליכת סרטן','הרחקת ירכיים','הרחקת ירך','הרחקת רגליים','הרחקת רגל','קירוב ירכיים','צדפה','מונסטר ווק','side walk','lateral walk','monster walk','abduction','adduction','clamshell','clam shell'],
+['legpress','לחיצת רגליים','legpress','squat','legs',['quads','glutes'],['hamstrings'],'הגב התחתון צמוד למשענת, לא לנעול ברכיים','לחיצת רגליים','לחיצת רגלים','לגפרס','leg press'],
+['legext','פשיטת ברכיים','legext','squat','legs',['quads'],[],'עצירה קצרה למעלה וירידה איטית','פשיטת ברכיים','פשיטת ברך','פשיטת רגליים','leg extension','leg extensions','knee extension'],
+['legcurl','כפיפת ברכיים','legcurl','hinge','legs',['hamstrings'],['calves'],'אגן צמוד לספסל, ירידה איטית','כפיפת ברכיים','כפיפת ברך','כפיפת רגליים','ירך אחורית','leg curl','hamstring curl','leg curls'],
+['nordic','כפיפת ברכיים נורדית','nordic','hinge','legs',['hamstrings'],['glutes'],'גוף בקו ישר מהברכיים לראש, ירידה איטית ככל האפשר','נורדית','נורדי','nordic','nordic curl'],
+['jack','קפיצות פיסוק','jack','jump','cardio',['calves','quads'],['delts'],'נחיתה רכה, ידיים מלאות מעל הראש','קפיצות פיסוק','קפיצת פיסוק','פיסוק','ג׳אמפינג ג׳ק','גאמפינג גק','סקייטר','סקייטרים','jumping jack','jumping jacks','star jump','skater','skaters'],
+['highknee','ריצה במקום','highknee','jump','cardio',['quads','calves'],['abs'],'על כרית כף הרגל, ידיים עובדות עם הרגליים','ריצה','ריצה במקום','ברכיים גבוהות','עקבים לישבן','ספרינט','הליכון','ג׳וגינג','גוגינג','high knees','high knee','running','run','jog','jogging','butt kicks','sprint','treadmill'],
+['climber','מטפס הרים','climber','plank','cardio',['abs','quads'],['delts'],'כתפיים מעל הידיים, אגן נמוך','מטפס הרים','מטפסי הרים','מטפס','mountain climber','mountain climbers','climber'],
+['burpee','ברפי','burpee','jump','cardio',['quads','chest','glutes'],['delts','abs'],'גב ישר בירידה, נחיתה רכה','ברפי','ברפיז','ברפים','burpee','burpees'],
+['rope','קפיצות בחבל','rope','jump','cardio',['calves'],['quads','delts'],'קפיצות נמוכות, הסיבוב מפרקי הידיים','חבל','קפיצה בחבל','קפיצות בחבל','דילגית','jump rope','skipping','skip rope'],
+['bike','אופני כושר','bike','jump','cardio',['quads','hamstrings'],['calves','glutes'],'כוונון מושב כך שהברך כמעט ישרה למטה','אופניים','אופני כושר','ספינינג','אליפטי','bike','cycling','spinning','elliptical'],
+['erg','מכשיר חתירה','erg','row','cardio',['back','quads'],['hamstrings','biceps'],'רגליים, אז גב, אז ידיים, ובחזרה בסדר הפוך','מכשיר חתירה','מכונת חתירה','חתירה אירובית','רואינג','rowing machine','rower','erg'],
+['pallof','פאלוף','pallof','plank','core',['abs'],['delts'],'מתנגדים לסיבוב, אגן וכתפיים ישרים','פאלוף','pallof','pallof press','anti rotation'],
+];
+const KBN=s=>String(s||'').toLowerCase().replace(/[^\p{L}\p{N} ]/gu,' ').replace(/\s+/g,' ').trim();
+const KBI=Object.fromEntries(KB.map(e=>[e[0],e]));
+function kbLev(a,b){if(Math.abs(a.length-b.length)>2)return 9;const d=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[b.length]}
+// מחזיר את הרשומה הכי מתאימה לשם, או null אם אין התאמה סבירה
+function kbMatch(name){const n=KBN(name),nw=n.split(' ').filter(Boolean),ns=' '+n+' ';if(!n)return null;let best=null,bs=0;
+  KB.forEach(e=>{for(let i=8;i<e.length;i++){const a=KBN(e[i]);if(!a)continue;let s=0;
+    if(ns.includes(' '+a+' '))s=a.length*3;else if(a.length>=4&&n.includes(a))s=a.length*2;
+    else{const aw=a.split(' ');if(aw.every(w=>w.length>=3&&nw.some(x=>x.startsWith(w)&&x.length-w.length<=3||(w.length>=4&&kbLev(x,w)<=(w.length>=7?2:1)))))s=a.length}
+    if(s>bs){bs=s;best=e}}});return best}
+// מה הציוד לפי השם (למשל "...עם משקולות")
+const KBQ=[['dumbbell',/משקול|דאמבל|dumbbell|\bdb\b/i],['kettle',/קטלבל|קטל בל|kettlebell|kettle/i],['barbell',/מוט|בר אולימפי|barbell/i,/מתח|תלייה|תליה|pull/i],['band',/גומי|band/i],['cable',/כבל|פולי|cable/i],['machine',/מכונ|מכשיר|machine/i],['trx',/trx/i],['ball',/כדור|ball/i]];
+function kbEq(n,k){const s=String(n||'');let q=(k&&!String(k).startsWith('cx:'))?String(k).split('+'):[];KBQ.forEach(([e,r,no])=>{if(r.test(s)&&!(no&&no.test(s))&&!q.includes(e))q.push(e)});if(/ספסל|bench/i.test(s)&&!q.includes('bench'))q.push('bench');return q.join('+')||k||'bw'}
+// הרשומה של תרגיל שהמשתמש הוסיף (בחירה ידנית קודמת לזיהוי אוטומטי). לתרגילים המובנים מחזיר null.
+const KBC={};
+function kbOf(n){if(X.some(a=>a[0]===n))return null;const c=(S.cx||[]).find(a=>a.n===n);if(!c)return null;if(c.like&&KBI[c.like])return KBI[c.like];if(!(n in KBC))KBC[n]=kbMatch(n);return KBC[n]}
+// התאמת התנועה לציוד (למשל סקוואט עם מוט / לחיצת חזה על ספסל)
+function kbMo(e,eq){const m=e[2],has=r=>r.test(eq||'');
+  if(m==='squat'){if(has(/barbell/))return'bbsquat';if(has(/dumbbell|kettle/))return'goblet';if(has(/band/))return'bandsquat';if(has(/trx/))return'trxsquat'}
+  if(m==='lunge'&&has(/dumbbell|kettle/))return'dblunge';
+  if(m==='floorpress'){if(has(/barbell/)&&has(/bench/))return'bbbench';if(has(/bench/))return'benchpress';if(has(/band|cable|machine/))return'bandpress'}
+  if(m==='ohpress'&&has(/barbell/))return'bbpress';
+  if(m==='bentrow'){if(has(/barbell/))return'bbrow';if(has(/band/))return'bandrow';if(has(/cable|machine/))return'seatrow';if(has(/trx/))return'trxrow'}
+  if(m==='rdl'&&has(/barbell/)&&!/רומני|romanian|rdl/i.test(e[1]))return'deadlift';
+  if(m==='bridge'&&has(/ball/))return'ballbridge';
+  if(m==='crunch'&&has(/ball/))return'ballcrunch';
+  if(m==='pushup'&&has(/trx/))return'trxpush';
+  if(m==='plank'&&has(/trx/))return'trxplank';
+  if(m==='curl'||m==='ohext'||m==='latraise'||m==='frontraise'||m==='revfly'||m==='tkick')return m;
+  return H3MO[m]?m:'squat'}
+const KBG={push:'דחיפה',pull:'משיכה',legs:'רגליים',core:'ליבה',cardio:'קרדיו'};
+function cxLike(n,id){const c=(S.cx||[]).find(a=>a.n===n);if(!c)return;c.like=id||'';const e=KBI[id];if(e)c.g=e[4];delete KBC[n];save();R()}
+// שורת "מה זיהיתי" + אפשרות לבחור תרגיל דומה, מוצגת מתחת להדמיה של תרגיל שהמשתמש הוסיף
+function kbUI(n){const c=(S.cx||[]).find(a=>a.n===n);if(!c||X.some(a=>a[0]===n))return'';const e=kbOf(n),q=kbEq(n,c.k||'cx:'+c.e),QN=Object.fromEntries(E),qs=q.split('+').filter(x=>QN[x]).map(x=>QN[x]);
+  const opts=['<option value="">'+(e?'בחירה אוטומטית':'בחר תרגיל דומה…')+'</option>'].concat(['push','pull','legs','core','cardio'].map(g=>`<optgroup label="${KBG[g]}">${KB.filter(x=>x[4]===g).map(x=>`<option value="${x[0]}"${c.like===x[0]?' selected':''}>${esc(x[1])}</option>`).join('')}</optgroup>`)).join('');
+  const msg=e?`זיהיתי: <b>${esc(e[1])}</b>${c.like?' (בחרת ידנית)':''} · שרירים: ${e[5].concat(e[6]).map(m=>ML[m]).join(', ')}${qs.length?' · ציוד: '+esc(qs.join(', ')):''}`:`<b>לא זיהיתי את התרגיל "${esc(n)}".</b> בחר למטה תרגיל דומה, וההדמיה, השרירים וההוראות יתאימו אליו.`;
+  return `<div class="kbx"><p class="note">${msg}</p><label class="note">${e?'ההדמיה לא מתאימה? בחר תרגיל דומה:':'תרגיל דומה:'} <select onchange="cxLike(${J(n)},this.value)" aria-label="בחירת תרגיל דומה להדמיה">${opts}</select></label></div>`}
+function pat(n,g){const kb=kbOf(n);if(kb)return kb[3];const L=[[/ספרינט|מדרגות|אופני כושר|מכשיר חתירה/,'jump'],[/לחיצת רגליים|פשיטת ברכיים|שרימפ|מפוצל/,'squat'],[/כפיפת ברכיים|נורדית/,'hinge'],[/^מתח|פולי עליון/,'pull'],[/פרפר/,'chest'],[/הרחקת כתפיים/,'press'],[/פאלוף/,'plank'],[/במקבילים/,'crunch'],[/פלאנק|הולו|מטפס/,'plank'],[/שכיבות|מקבילים/,'pushup'],[/גשר/,'bridge'],[/סווינג/,'swing'],[/ברפי|קפיצות|קפיצה|ריצה במקום/,'jump'],[/דדליפט|רומני/,'hinge'],[/סקוואט|לאנג|בולגרי|עליות לספסל/,'squat'],[/לחיצת חזה/,'chest'],[/לחיצת כת|פשיטת מרפקים/,'press'],[/חתירה|חתירת|משיכת פנים|סופרמן/,'row'],[/בטן|מתקפל|הרמות/,'crunch'],[/כפיפת/,'curl']],m=L.find(r=>r[0].test(n));return m?m[1]:({push:'press',pull:'row',legs:'squat',core:'crunch',cardio:'jump'}[g]||'squat')}
+function exInfo(n,g){const x=X.find(a=>a[0]===n);if(x)return x;const c=S.cx.find(a=>a.n===n);return c?[c.n,kbEq(c.n,c.k||'cx:'+c.e),c.g,'']:[n,'bw',g||'core','']}
 const JS={torso:[1,2],thigh:[2,3],calf:[3,4],uarm:[1,5],farm:[5,6]},
 MD={chest:['torso',.05,.5,1,5,10],abs:['torso',.5,.95,1,5,9],back:['torso',.1,.85,-1,5,10],glutes:['thigh',0,.2,-1,5,15],quads:['thigh',.15,.95,1,4,10],hamstrings:['thigh',.15,.95,-1,4,10],calves:['calf',.05,.6,-1,3,8],delts:['uarm',0,.3,0,0,12],biceps:['uarm',.25,.9,1,3,6],triceps:['uarm',.25,.9,-1,3,6],forearms:['farm',.05,.9,0,0,6]},
 ML={chest:'חזה',abs:'בטן',back:'גב',glutes:'ישבן',quads:'ירך קדמית',hamstrings:'ירך אחורית',calves:'שוקיים',delts:'כתפיים',biceps:'דו־ראשי',triceps:'תלת־ראשי',forearms:'אמות'},
 MP={squat:[['quads','glutes'],['hamstrings','calves','abs']],hinge:[['hamstrings','glutes','back'],['forearms','calves']],swing:[['glutes','hamstrings'],['back','delts','abs']],pushup:[['chest','triceps','delts'],['abs']],plank:[['abs'],['delts','glutes','quads']],press:[['delts','triceps'],['chest','abs']],curl:[['biceps'],['forearms']],row:[['back','biceps'],['delts','forearms']],chest:[['chest','triceps'],['delts']],pull:[['back','biceps'],['forearms','abs']],crunch:[['abs'],['quads']],bridge:[['glutes','hamstrings'],['abs','back']],jump:[['quads','calves','glutes'],['delts']]},
 MO=[[/לאנג/,[['quads','glutes'],['hamstrings','calves']]],[/הליכת צדים|סקוואט בגומייה/,[['glutes','quads'],['hamstrings']]],[/פשיטת מרפקים|צרות/,[['triceps'],['delts','chest']]],[/פייק/,[['delts','triceps'],['chest']]],[/משיכת פנים/,[['delts','back'],['biceps']]],[/סופרמן/,[['back','glutes'],['hamstrings']]],[/מקבילים/,[['triceps','chest'],['delts']]],[/סיבוב גוף/,[['abs'],['back']]],[/הרמות רגליים|הרמות ברכיים/,[['abs'],['quads','forearms']]]];
-function mus(n,k){const o=MO.find(a=>a[0].test(n));return o?o[1]:MP[k]}
+function mus(n,k){const kb=kbOf(n);if(kb)return[kb[5],kb[6]];const o=MO.find(a=>a[0].test(n));return o?o[1]:MP[k]}
 function mpts(pose,m,sg){const d=MD[m],a=pose[JS[d[0]][0]],b=pose[JS[d[0]][1]],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,nx=dy/L*sg,ny=-dx/L*sg,q=t=>[Math.round((a[0]+dx*t+nx*d[3]*d[4])*10)/10,Math.round((a[1]+dy*t+ny*d[3]*d[4])*10)/10].join(',');return q(d[1])+' '+q(d[2])}
 function figSvg(n,g){const k=pat(n,g),P=PS[k],A=P[0],B=P[1],sg=['chest','crunch','bridge'].includes(k)?-1:1,pts=(p,ix)=>ix.map(i=>p[i].join(',')).join(' '),
  an=(a,b)=>`<animate attributeName="${a}" values="${b}" dur="3.2s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" keySplines=".45 0 .55 1;.45 0 .55 1"/>`,
@@ -962,7 +1065,7 @@ function figSvg(n,g){const k=pat(n,g),P=PS[k],A=P[0],B=P[1],sg=['chest','crunch'
  body='#3a6264',arm='#5a8a8d',ms2=Object.keys(MD).map(m=>{const pr=MU[0].includes(m),sc=MU[1].includes(m);return pl(p=>mpts(p,m,sg),pr?'#D4F24A':sc?'#7fe3d4':'#4f7a7c',MD[m][5],pr?1:sc?.85:.4,pr||sc?pulse:'')}).join(''),
  cap=`<p class="cap"><b style="color:#D4F24A">●</b> ${MU[0].map(m=>ML[m]).join(', ')}${MU[1].length?` &nbsp; <b style="color:#7fe3d4">●</b> ${MU[1].map(m=>ML[m]).join(', ')}`:''}</p>`;
  return `<svg class="fg" viewBox="0 0 200 160" role="img" aria-label="הדגמת תנועה: ${esc(n)}"><line x1="10" y1="141" x2="190" y2="141" stroke="#1c4446" stroke-width="2"/>${k==='pull'?'<line x1="60" y1="10" x2="140" y2="10" stroke="#8fb0ab" stroke-width="3" stroke-linecap="round"/>':''}${k==='chest'?'<rect x="52" y="127" width="112" height="7" rx="3" fill="#1c4446"/>':''}${pl(ix([2,3]),body,15)}${pl(ix([3,4]),body,10)}${cir(4,5,body)}${pl(ix([1,2]),body,20)}${cir(0,8.5,body)}${pl(ix([1,5]),arm,9)}${pl(ix([5,6]),arm,7)}${cir(6,4,arm)}${ms2}${wt}</svg>${cap}`}
-function demo(n,g){const t=tipsFor(exInfo(n,g));return `<div class="dv">${fig(n,g)}${t.length?`<ul class="tips">${t.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div>`}
+function demo(n,g){const t=tipsFor(exInfo(n,g));return `<div class="dv">${fig(n,g)}${kbUI(n)}${t.length?`<ul class="tips">${t.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div>`}
 /* ---------- 3D muscle figure (écorché style, animated per exercise) ---------- */
 const F3={r:null,scene:null,cam:null,key:'',t0:0,yaw:0,drag:null,parts:[],eq:[],live:false};
 function fig(n,g){const k=pat(n,g),MU=mus(n,k);
@@ -1261,10 +1364,17 @@ const H3MO={
  erg:{k:[{t:24,hd:-12,l:[150,28,8,99],a:[86,86,10,4,90],g:1},{t:-18,hd:6,l:[92,90,8,99],a:[-38,120,22,0,90],g:1}],d:[.8,1.4],h:[.1,.1],pin:'foot',ct:['hip'],base:.3,lockF:1,mach:'erg',cam:75},
  seatrow:{k:[{t:22,hd:-10,l:[112,62,8,99],a:[86,86,10,4,90],g:1},{t:-6,l:[112,62,8,99],a:[-36,118,22,0,90],g:1}],d:[1,1.4],h:[.2,.3],pin:'foot',ct:['hip'],base:.3,lockF:1,mach:'seatrow',cam:72},
  pulldown:{k:[{t:-8,l:[90,4,12,null],a:[172,178,24,10,0],g:1},{t:-14,hd:4,l:[90,4,12,null],a:[22,176,62,-10,0],g:1}],d:[1.3,1.2],h:[.3,.35],pin:'hip',ct:['hip'],base:.46,mach:'pulldown',cam:40},
+ calf:{k:[{a:[2,4,10,6,90],l:[0,0,6,0],g:.3},{a:[2,4,10,6,90],l:[0,0,6,-40],g:.3}],d:[.9,1.3],h:[.4,.2],pin:'toe',ct:['toe','toe2'],cam:70},
+ frontraise:{k:[{a:[4,4,8,-3,90],g:1},{a:[86,88,8,-3,90],g:1}],d:[1.1,1.5],h:[.3,.2],pin:'foot',ct:['foot','toe'],cam:60},
+ revfly:{k:[{t:62,hd:-28,l:[14,-4,6,0],a:[0,4,10,6,0],g:1},{t:62,hd:-28,l:[14,-4,6,0],a:[0,8,80,76,0],g:1}],d:[1.1,1.5],h:[.3,.2],pin:'foot',ct:['foot','toe'],cam:25},
+ tkick:{k:[{t:68,hd:-28,l:[16,-4,6,0],a:[-62,6,10,4,90],g:1},{t:68,hd:-28,l:[16,-4,6,0],a:[-66,-64,10,4,90],g:1}],d:[1,1.4],h:[.3,.2],pin:'foot',ct:['foot','toe'],cam:75},
+ wallsit:{k:[{t:0,hd:0,l:[88,0,10,0],a:[0,2,14,4,90],g:.2},{t:2,hd:-2,l:[86,-2,10,0],a:[0,2,14,4,90],g:.2}],d:[2.2,2.2],h:[0,0],pin:'foot',ct:['foot','toe'],cam:72},
+ gkick:{k:[{t:90,hd:-14,R:[0,-90,6,null],L:[0,-90,6,null],a:[0,0,12,4,90],g:0},{t:88,hd:-20,R:[-88,-178,6,null],L:[0,-90,6,null],a:[0,0,12,4,90],g:0}],d:[1,1.3],h:[.3,.2],pin:'Lknee',ct:['knee','hand'],lockH:1,cam:75},
+ birddog:{k:[{t:90,hd:-14,R:[0,-90,6,null],L:[0,-90,6,null],a:[0,0,12,4,90],g:0},{t:90,hd:-16,R:[-90,-92,6,null],L:[0,-90,6,null],aR:[0,0,12,4,90],aL:[90,92,12,4,90],g:.2}],d:[1.3,1.3],h:[.6,.2],pin:'Lknee',ct:['knee','hand'],lockH:'R',cam:70},
  pallof:{k:[{l:[10,-6,9,0],a:[-10,170,20,-40,90],g:1},{l:[10,-6,9,0],a:[88,88,4,-14,90],g:1}],d:[1,1.6],h:[.2,.6],pin:'foot',ct:['foot','toe'],band:'side',cam:20},
  pdip:{k:[{a:[-4,-4,16,0,-90],g:1,l:[6,-70,5,null]},{a:[-64,-4,16,0,-90],g:1,l:[6,-70,5,null],t:14}],d:[1.3,1],h:[.3,.15],pin:'hand',ct:['foot'],base:.75,lockH:1,pbars:1,cam:72},
  pbknee:{k:[{a:[-4,-4,16,0,-90],g:1,l:[6,-10,5,null]},{a:[-4,-4,16,0,-90],g:1,l:[96,6,6,null],sp:16,t:-6}],d:[1.2,1.3],h:[.3,.3],pin:'hand',ct:['foot'],base:.6,lockH:1,pbars:1,cam:68},
-};function h3pick(n,g){const x=exInfo(n,g),eq=x[1]||'',R=[[/TRX/,[[/חתירת/,'trxrow'],[/שכיבות/,'trxpush'],[/סקוואט/,'trxsquat'],[/פלאנק/,'trxplank']]],
+};function h3pick(n,g){const x=exInfo(n,g),eq=x[1]||'',kb=kbOf(n);if(kb)return kbMo(kb,eq);const R=[[/TRX/,[[/חתירת/,'trxrow'],[/שכיבות/,'trxpush'],[/סקוואט/,'trxsquat'],[/פלאנק/,'trxplank']]],
   [/כדור/,[[/גשר/,'ballbridge'],[/מתקפל/,'balltuck'],[/כפיפות/,'ballcrunch']]]];
   for(const r of R)if(r[0].test(n)){const m=r[1].find(a=>a[0].test(n));if(m)return m[1]}
   const L=[[/הרמות ברכיים במקבילים/,'pbknee'],[/^מקבילים( שליליים)?$/,'pdip'],[/הרחקת כתפיים/,'latraise'],[/פשיטת מרפקים בכבל/,'pushdown'],[/פאלוף/,'pallof'],[/פרפר|לחיצת חזה במכונה/,'bandpress'],[/לחיצת כתפיים במכונה/,'ohpress'],[/פולי עליון/,'pulldown'],[/חתירה בכבל/,'seatrow'],[/מגבת/,'bandrow'],[/משיכת פנים בכבל/,'facepull'],[/כפיפת מרפקים בכבל/,'curl'],[/לחיצת רגליים/,'legpress'],[/פשיטת ברכיים/,'legext'],[/נורדית/,'nordic'],[/כפיפת ברכיים/,'legcurl'],[/אופני כושר/,'bike'],[/מדרגות/,'stepup'],[/ספרינט/,'highknee'],[/מכשיר חתירה/,'erg'],[/אוסטרלית/,'invrow'],[/מהקיר/,'ipush'],[/פייק ברגליים/,'pike'],[/ארצ׳ר|פלאנש/,'pushup'],[/מפוצל|שרימפ/,'lunge'],[/נורדית/,'bridge'],[/באחיזה הפוכה/,'chinup'],[/^מתח/,'pullup'],[/הרמות ברכיים בתלייה/,'hangknee'],[/מטפס/,'climber'],[/ברפי/,'burpee'],[/קפיצות פיסוק/,'jack'],[/ברכיים גבוהות|ריצה במקום/,'highknee'],[/סקוואט קפיצה/,'jumpsq'],[/חבל/,'rope'],
@@ -1275,6 +1385,7 @@ const H3MO={
    [/חזה עם מוט/,'bbbench'],[/חזה על ספסל/,'benchpress'],[/חזה בגומייה/,'bandpress'],[/לחיצת חזה/,'floorpress'],[/כתפיים עם מוט/,'bbpress'],[/לחיצת כת/,'ohpress'],[/פשיטת מרפקים/,'ohext'],
    [/כפיפת/,'curl'],[/משיכת פנים/,'facepull'],[/חתירה הפוכה/,'invrow'],[/בהישענות/,'row1'],[/חתירה עם מוט/,'bbrow'],[/חתירה בגומייה/,'bandrow'],[/חתירה|חתירת/,'bentrow']];
   const m=L.find(a=>a[0].test(n));if(m)return m[1];
+  const k2=!X.some(a=>a[0]===n)&&kbMatch(n);if(k2)return kbMo(k2,eq);
   return({squat:'squat',hinge:'rdl',swing:'swing',pushup:'pushup',plank:'plank',press:'ohpress',curl:'curl',row:/band/.test(eq)?'bandrow':'bentrow',chest:/bench/.test(eq)?'benchpress':'floorpress',pull:'pullup',crunch:'crunch',bridge:'bridge',jump:'jack'})[pat(n,g)]||'squat'}
 /* ---- setup per exercise ---- */
 function h3mats(){if(H3.M)return H3.M;const M=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:new THREE.Color(c).convertSRGBToLinear(),roughness:.5,metalness:0},o||{}));
@@ -1330,7 +1441,7 @@ function h3setup(n,g){const sc=H3.scene,M=h3mats();H3.eq.forEach(o=>sc.remove(o.
   const g0={R:h3gc('Right'),L:h3gc('Left')};
   // equipment
   const add=(m,upd,stat)=>{sc.add(m);H3.eq.push({m,upd,stat});return m};
-  const both=/גביע|סווינג|פשיטת מרפקים/.test(n)&&!/barbell/.test(eq);
+  const both=(/גביע|סווינג|פשיטת מרפקים/.test(n)||['goblet','ohext','swing'].includes(mk))&&!/barbell/.test(eq);
   if(/barbell/.test(eq))add(h3bb(),()=>{if(mk==='bbsquat')return{p:h3bsq(),ax:new THREE.Vector3(0,0,1)};const a=h3gc('Right'),b=h3gc('Left');return{p:a.p.clone().add(b.p).multiplyScalar(.5),ax:a.p.clone().sub(b.p).normalize()}});
   else if(/dumbbell/.test(eq)){if(both)add(h3db(),()=>{const a=h3gc('Right'),b=h3gc('Left'),p=a.p.clone().add(b.p).multiplyScalar(.5);return{p:mk==='ohext'?p.addScaledVector(a.dir,-.02).add(new THREE.Vector3(0,-.11,0)):p.add(new THREE.Vector3(0,-.1,0)),ax:mk==='ohext'?a.dir.clone().negate():new THREE.Vector3(0,1,0)}});
     else['Right','Left'].forEach(S=>add(h3db(),()=>{const c=h3gc(S);return{p:c.p,ax:c.ax}}))}
