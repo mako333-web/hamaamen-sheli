@@ -264,6 +264,7 @@ nav button.on{color:var(--ac)}
 /* חלוניות נפתחות: אנימציה בפתיחה ובסגירה */
 .acc{overflow:hidden}
 /* auth */
+.cns{display:flex;gap:12px;align-items:flex-start;margin-top:12px;line-height:1.5}.cns input{width:24px;height:24px;flex:none;margin-top:2px;accent-color:var(--ac)}.cns .lk{display:inline;padding:0;min-height:0;text-decoration:underline;font:inherit;color:inherit}#cng:disabled{opacity:.45}
 .auth{display:flex;flex-direction:column;gap:18px;padding-top:20px}
 .brand{display:flex;flex-direction:column;align-items:center;gap:14px}
 .wm{direction:ltr;font-family:var(--fn);text-align:center}
@@ -360,7 +361,7 @@ const CD={name:'שחרור ומתיחות',set:1,reps:'3 דק׳',t:true,dur:180,
 
 /* ---------- state ---------- */
 let S={P:{},eq:[],log:[],setup:0,v:'wiz',q:0,msg:'',wk:0,mv:0,mo:0,sel:new Date().getDay(),cal:{fit:[],run:[],touched:0},cg:[],dm:{},wt:[],cx:[],fv:{eq:[],ex:[]},ld:{},bp:{},lv:{},lc:{},op:{},eg:'push',gb:'muscle',gnv:''};
-function ldS(o){S.P=o.P||{};S.eq=o.eq||[];S.log=o.log||[];S.setup=o.setup||0;S.cal=o.cal||{fit:[],run:[],touched:0};S.cg=o.cg||[];S.dm=o.dm||{};S.wt=o.wt||[];S.cx=o.cx||[];S.fv=o.fv||{eq:[],ex:[]};S.ld=o.ld||{};S.aw=o.aw||{};S.fb=o.fb||[];S.bp=o.bp||{};S.lv=o.lv||{};S.lc=o.lc||{};S.awt=o.awt||null;S.ldw=o.ldw??null;S.dlw=o.dlw??null;S.sore=o.sore||{};S.u=o.u||0}
+function ldS(o){S.P=o.P||{};S.eq=o.eq||[];S.log=o.log||[];S.setup=o.setup||0;S.cal=o.cal||{fit:[],run:[],touched:0};S.cg=o.cg||[];S.dm=o.dm||{};S.wt=o.wt||[];S.cx=o.cx||[];S.fv=o.fv||{eq:[],ex:[]};S.ld=o.ld||{};S.aw=o.aw||{};S.fb=o.fb||[];S.bp=o.bp||{};S.lv=o.lv||{};S.lc=o.lc||{};S.awt=o.awt||null;S.ldw=o.ldw??null;S.dlw=o.dlw??null;S.sore=o.sore||{};S.cn=o.cn||S.cn||null;S.u=o.u||0}
 try{ldS(JSON.parse(localStorage.getItem('fit1')||'{}'))}catch(e){}
 S.au={m:'in',u:'',st:1,err:'',busy:0};
 const A0=(()=>{try{return JSON.parse(localStorage.getItem('fit1auth')||sessionStorage.getItem('fit1auth')||'null')}catch(e){return null}})();
@@ -370,7 +371,7 @@ const CLD=()=>!!(window.claude&&claude.use);
 const FBC={apiKey:"AIzaSyDAUFpSsM9S3VBdncf4rqj1frT7F5UGRQU",authDomain:"hamaamen-sheli.firebaseapp.com",projectId:"hamaamen-sheli",storageBucket:"hamaamen-sheli.firebasestorage.app",messagingSenderId:"786855519280",appId:"1:786855519280:web:18f5045ecdc67034d339f5"};
 const FBON=()=>!!FBC&&!CLD();
 S.v=(AU.u||(A0&&A0.g)||(!CLD()&&!FBC))?(S.setup?'home':'wiz'):'auth';
-const blob=()=>({P:S.P,eq:S.eq,log:S.log,setup:S.setup,cal:S.cal,cg:S.cg,dm:S.dm,wt:S.wt,cx:S.cx,fv:S.fv,ld:S.ld,aw:S.aw,fb:S.fb,bp:S.bp,lv:S.lv,lc:S.lc,awt:S.awt,ldw:S.ldw,dlw:S.dlw,sore:S.sore,u:S.u});
+const blob=()=>({P:S.P,eq:S.eq,log:S.log,setup:S.setup,cal:S.cal,cg:S.cg,dm:S.dm,wt:S.wt,cx:S.cx,fv:S.fv,ld:S.ld,aw:S.aw,fb:S.fb,bp:S.bp,lv:S.lv,lc:S.lc,awt:S.awt,ldw:S.ldw,dlw:S.dlw,sore:S.sore,cn:S.cn,u:S.u});
 const save=()=>{S.u=Date.now();try{localStorage.setItem('fit1',JSON.stringify(blob()))}catch(e){}push()};
 const $=id=>document.getElementById(id);
 const fmt=s=>{s=Math.max(0,s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
@@ -788,7 +789,7 @@ function settings(){const P=S.P,OT=(k,t,n)=>`<div class="set"><div class="row"><
   ${ks.length?dt('ld','משקלי עבודה',`<p class="note">מה שיוצע בפעם הבאה. אפשר לתקן.</p><div>${ks.map((k,i)=>`<div class="er"><b>${esc(k)}</b><input aria-label="${esc(k)}: משקל עבודה בק״ג" id="ld${i}" class="n" type="number" inputmode="decimal" step="0.5" value="${S.ld[k].kg}" style="width:84px;flex:none"><button class="btn2" onclick="setLd(${i},${J(k)})">עדכן</button></div>`).join('')}</div>`):''}
   <p class="note">${mixA()?'':'בזמן אימון, כפתור האוזניות מסיים סט או מדלג על מנוחה. '}זו מסגרת כללית ולא ייעוץ אישי: בכאב חד או מצב רפואי, יש לעצור ולהתייעץ עם רופא.</p>
   <button class="ghost" onclick="S.q=0;S.v='wiz';R()">לעבור שוב על השאלון</button>
-  ${AU.fb?`<div class="set">${S.delAsk?`<p class="note">למחוק את החשבון ואת כל נתוני האימון מהענן? אי אפשר לבטל את זה.</p><div class="row"><button class="btn2 grow" onclick="S.delAsk=0;R()">ביטול</button><button class="btn2 grow" style="color:var(--bad,#e5484d)" onclick="fbDelete()">כן, למחוק</button></div>`:`<button class="ghost" onclick="S.delAsk=1;R()">מחיקת החשבון והנתונים</button>`}</div>`:''}
+  <div class="set">${S.delAsk?`<p class="note">${AU.fb?'למחוק את החשבון ואת כל נתוני האימון מהענן ומהמכשיר?':'למחוק את כל נתוני האימון מהמכשיר הזה?'} אי אפשר לבטל את זה.</p><div class="row"><button class="btn2 grow" onclick="S.delAsk=0;S.delErr='';R()">ביטול</button><button class="btn2 grow" style="color:var(--bad,#e5484d)" onclick="fbDelete()">כן, למחוק</button></div>`:`<button class="ghost" onclick="S.delAsk=1;R()">${AU.fb?'מחיקת החשבון והנתונים':'מחיקת כל הנתונים'}</button>`}${S.delErr?`<p class="note" role="alert" style="color:var(--bad)">${esc(S.delErr)}</p>`:''}</div>
   <p class="note lgl"><button class="ghost" onclick="legalGo()">פרטיות ותנאי שימוש · האפליקציה אינה מאמן מוסמך</button></p>`}
 
 /* ---------- assessment ---------- */
@@ -1737,12 +1738,19 @@ function fbStart(){if(!AU.fb&&S.v!=='auth')return;fbInit().then(fbListen).catch(
 // TODO(maor): כתובת זמנית! להחליף במייל אמיתי לפני השקה לקהל
 const CONTACT='example@example.co.il';
 let LGB='home';function legalGo(){LGB=S.v==='legal'?LGB:S.v;go('legal')}
-async function fbDelete(){try{if(AU.fb&&FB){await fbDoc().delete();try{await FB.auth.currentUser.delete()}catch(e){}}}catch(e){S.delAsk=0;S.msg='';R();return}S.delAsk=0;logout()}
+// מחיקה מלאה: המסמך בענן, משתמש ה-Google ב-Firebase, וכל מה שנשמר במכשיר
+function wipeLocal(){try{['fit1','fit1auth','fit1w','fit1wo','fit1c','odok'].forEach(k=>localStorage.removeItem(k));sessionStorage.removeItem('fit1auth')}catch(e){}}
+async function fbDelete(){S.delErr='';try{if(AU.fb&&FB){const u=FB.auth.currentUser;await fbDoc().delete();
+  // Google מבקשת כניסה טרייה לפני מחיקת משתמש. אם עבר זמן מאז הכניסה, מאמתים שוב ומוחקים
+  if(u)try{await u.delete()}catch(e){if(e&&e.code==='auth/requires-recent-login'){await u.reauthenticateWithPopup(new firebase.auth.GoogleAuthProvider());await u.delete()}else throw e}
+  try{await FB.auth.signOut()}catch(e){}AU.fb=0}}
+  catch(e){S.delErr='המחיקה לא הושלמה. צריך חיבור לאינטרנט ואישור בחלון של Google. אפשר לנסות שוב.';R();return}
+  S.delAsk=0;wipeLocal();location.reload()}
 // שם המפעיל (אדם או עסק) שיוצג בדף הפרטיות. ריק = "מפעיל האפליקציה"
 // TODO(maor): להוסיף שם מלא או שם עסק. החוק באירופה מחייב לציין מי אחראי למידע
 const OWNER='';
 function legal(){const li=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`,who=OWNER?esc(OWNER):'מפעיל האפליקציה';
-  return `<header class="top"><button class="ic" onclick="go(LGB)" aria-label="חזרה">${IC.cr}</button><div class="grow"><div class="eye">עודכן לאחרונה: 29 בנובמבר 2026</div><h1>פרטיות ותנאי שימוש</h1></div></header>
+  return `<header class="top"><button class="ic" onclick="go(LGB)" aria-label="חזרה">${IC.cr}</button><div class="grow"><div class="eye">עודכן לאחרונה: 30 בנובמבר 2026</div><h1>פרטיות ותנאי שימוש</h1></div></header>
   <section class="card lg"><h2>הבהרה חשובה</h2>
   <p>המאמן שלי הוא כלי עזר לאימון עצמי בבית. הוא <b>אינו מאמן כושר מוסמך, פיזיותרפיסט או רופא</b>, ואינו מחליף ייעוץ או ליווי מקצועי. התכניות, המשקלים המוצעים וההדמיות הם הערכה כללית שמבוססת על הפרטים שהוזנו, והם נוצרים אוטומטית בלי בדיקה של איש מקצוע.</p>
   ${li(['לפני שמתחילים, מומלץ להתייעץ עם רופא. במיוחד חשוב לעשות זאת כשיש מצב רפואי, פציעה, הריון, או אחרי תקופה ארוכה בלי פעילות.','בזמן אימון עוצרים מיד כשמופיעים כאב חד, סחרחורת, קוצר נשימה חריג או לחץ בחזה.','כדאי לבדוק שהציוד תקין ויציב, ולהתאמן במקום בטוח ומרווח. זיהוי הציוד מתמונה הוא הערכה, וכדאי לוודא שהציוד והמשקל נכונים.','השימוש באפליקציה, בתרגילים ובציוד הוא באחריות המשתמש בלבד. מפעילי האפליקציה אינם אחראים לפציעה, לנזק או לכל תוצאה של השימוש בה, ככל שהחוק מתיר.','האפליקציה מיועדת לגילאי 16 ומעלה. מתחת לגיל 18 משתמשים בה רק בהסכמת הורה.'])}</section>
@@ -1751,11 +1759,11 @@ function legal(){const li=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`,wh
   <section class="card lg"><h2>למה משתמשים במידע</h2>
   ${li(['כדי לבנות תכנית אימון, לעקוב אחרי ההתקדמות ולסנכרן בין מכשירים. זה הבסיס לעיבוד: הפעלת השירות שביקשת.','את המידע הרגיש על הגוף והבריאות מעבדים רק על סמך ההסכמה שלך, שניתנת כשמזינים אותו. אפשר לבטל אותה בכל רגע: מוחקים את השדה, או את כל החשבון.','אין באפליקציה פרסומות. לא מוכרים מידע, לא משתמשים בו לשיווק ולא בונים ממנו פרופיל לגורם אחר.'])}</section>
   <section class="card lg"><h2>מי עוד נוגע במידע</h2>
-  ${li(['<b>Google Firebase:</b> כניסה עם Google ושמירת החשבון. Google היא ספק שמעבד את המידע בשבילנו, לפי התנאים שלה, ועשויה לטפל בו גם מחוץ לאירופה במסגרת ההגנות שהחוק דורש.','<b>GitHub Pages:</b> אירוח האתר. כמו בכל אתר, השרת רואה כתובת IP ופרטי דפדפן.','<b>שירותי הורדה של ספריות וגופנים:</b> Google Fonts, cdnjs, jsDelivr, ו-Hugging Face (מודל זיהוי הציוד, רק כשמשתמשים בסריקה). הם מקבלים כתובת IP בזמן ההורדה, ולא את נתוני האימון.','מסירה לרשויות תיעשה רק אם החוק מחייב.'])}</section>
+  ${li(['<b>Google Firebase:</b> כניסה עם Google ושמירת החשבון. Google היא ספק שמעבד את המידע בשבילנו, לפי התנאים שלה, ועשויה לטפל בו גם מחוץ לאירופה במסגרת ההגנות שהחוק דורש.','<b>GitHub Pages:</b> אירוח האתר. כמו בכל אתר, השרת רואה כתובת IP ופרטי דפדפן.','<b>שירותי הורדה של ספריות וגופנים:</b> Google Fonts, Google gstatic (קוד הכניסה), cdnjs, jsDelivr, ו-Hugging Face (מודל זיהוי הציוד, רק כשמשתמשים בסריקה). הם מקבלים כתובת IP בזמן ההורדה, ולא את נתוני האימון.','מסירה לרשויות תיעשה רק אם החוק מחייב.'])}</section>
   <section class="card lg"><h2>כמה זמן המידע נשמר</h2>
   ${li(['בחשבון: כל עוד החשבון קיים. כשמוחקים את החשבון, הנתונים נמחקים מהענן מיד.','במכשיר: עד שמתנתקים, מוחקים את נתוני הדפדפן או מסירים את האפליקציה.'])}</section>
   <section class="card lg"><h2>הזכויות שלך</h2>
-  ${li(['<b>לעיין ולקבל עותק:</b> בהגדרות ← ״שמור גיבוי״ יורד קובץ עם כל הנתונים. אפשר להעביר אותו גם לשירות אחר.','<b>לתקן:</b> כל פרט אפשר לשנות בעצמך באפליקציה.','<b>למחוק:</b> בהגדרות ← ״מחיקת החשבון והנתונים״.','<b>לבטל הסכמה או להתנגד לשימוש:</b> מוחקים את המידע או את החשבון, או פונים אלינו.','בקשה שלא מסתדרת באפליקציה עצמה, פונים אלינו ונענה תוך 30 יום.','אפשר גם להתלונן לרשות להגנת הפרטיות בישראל, או לרשות הגנת המידע במדינה באירופה שבה גרים.'])}</section>
+  ${li(['<b>לעיין ולקבל עותק:</b> בהגדרות ← ״שמור גיבוי״ יורד קובץ עם כל הנתונים. אפשר להעביר אותו גם לשירות אחר.','<b>לתקן:</b> כל פרט אפשר לשנות בעצמך באפליקציה.','<b>למחוק:</b> בהגדרות ← ״מחיקת החשבון והנתונים״ (או ״מחיקת כל הנתונים״ כאורח). המחיקה כוללת את הנתונים בענן, את החשבון אצלנו ב-Firebase ואת מה שנשמר במכשיר.','<b>לבטל הסכמה או להתנגד לשימוש:</b> מוחקים את המידע או את החשבון, או פונים אלינו.','בקשה שלא מסתדרת באפליקציה עצמה, פונים אלינו ונענה תוך 30 יום.','אפשר גם להתלונן לרשות להגנת הפרטיות בישראל, או לרשות הגנת המידע במדינה באירופה שבה גרים.'])}</section>
   <section class="card lg"><h2>אבטחה</h2>
   ${li(['כל משתמש יכול לגשת רק לנתונים של עצמו. הסיסמה של Google לא מגיעה אלינו בשום שלב.','החיבור לשרתים מוצפן. אין שיטה מושלמת, ולכן לא כדאי לרשום בהערות מידע רפואי מפורט.','התנתקות מוחקת את הנתונים מהמכשיר.'])}</section>
   <section class="card lg"><h2>תנאי שימוש</h2>
@@ -1779,6 +1787,18 @@ function accGo(close,fn){const els=[...document.querySelectorAll('#app [data-acc
 function dSet(d,open){const b=d.querySelector(':scope>.body');if(open){d.open=true;accAnim(b,1)}else accAnim(b,0,()=>{d.open=false})}
 document.addEventListener('click',e=>{const sm=e.target.closest&&e.target.closest('#app details>summary');if(!sm)return;const d=sm.parentElement;e.preventDefault();
   if(d.open)return dSet(d,false);document.querySelectorAll('#app details[open]').forEach(o=>{if(o!==d&&!o.contains(d)&&!d.contains(o))dSet(o,false)});dSet(d,true)});
+/* ---------- הסכמה לתנאים ולמידע בריאותי (GDPR סעיף 9) ---------- */
+// CV = גרסת המדיניות. מעלים אותה רק בשינוי מהותי, וכולם יתבקשו לאשר שוב
+const CV=1;
+const cnLocal=()=>{try{return JSON.parse(localStorage.getItem('fit1c')||'null')}catch(e){return null}};
+const consOk=()=>{const c=S.cn||cnLocal();return !!(c&&c.v>=CV)};
+function consGo(){const c={v:CV,at:Date.now()};S.cn=c;try{localStorage.setItem('fit1c',JSON.stringify(c))}catch(e){}save();R()}
+function consUI(){return `<div class="auth"><div class="brand">${LG(84)}<div class="wm" role="heading" aria-level="1"><b>home gym</b><small>MY · COACH</small></div></div>
+  <section class="card lg"><h2>לפני שמתחילים</h2><p>כדי להתאים לך אימון, האפליקציה שומרת פרטים כמו גיל, גובה, משקל ומגבלות גופניות. זה מידע על הבריאות, ולכן צריך את ההסכמה שלך.</p>
+  <label class="cns"><input type="checkbox" id="cnb" onchange="$('cng').disabled=!this.checked"><span>קראתי ואני מסכים/ה ל<button class="ghost lk" onclick="event.preventDefault();legalGo()">תנאי השימוש ולמדיניות הפרטיות</button>, ולשמירת מידע על הגוף והבריאות שלי לצורך התאמת האימון.</span></label></section>
+  <button class="btn" id="cng" disabled onclick="if($('cnb').checked)consGo()">המשך</button>
+  <p class="note" style="text-align:center">אפשר לבטל את ההסכמה בכל רגע, במחיקת החשבון והנתונים בהגדרות.</p></div>`}
+
 /* ---------- render ---------- */
 function go(v){S.v=v;R()}
 function nav(){const o=document.querySelector('nav');if(o)o.remove();
@@ -1789,7 +1809,7 @@ function nav(){const o=document.querySelector('nav');if(o)o.remove();
 let lk=null;
 // טווחי מספרים (6–10) מתהפכים בטקסט מימין לשמאל; עוטפים אותם כבידוד LTR
 const nr=h=>h.replace(/(\d+(?:\.\d+)?)–(\d+(?:\.\d+)?)/g,'\u2066$1–$2\u2069');
-function R(){const fa=document.activeElement,fk=S.fx||(fa&&fa.dataset&&fa.dataset.f);S.fx=null;const y=window.scrollY,k=S.v+(S.v==='wiz'?':'+S.q:'')+(S.v==='work'&&w?':'+w.q+w.ph:'');$('app').innerHTML=nr(({wiz,home,equip,set:settings,work,assess,auth,legal})[S.v]());nav();try{f3mount()}catch(e){};wsave();window.scrollTo(0,k===lk?y:0);if(!fk&&lk!==null&&k!==lk){const h=document.querySelector('#app h1,#app [role=heading]');if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}}if(fk&&k===lk){const fe=document.querySelector(`[data-f="${fk}"]`);if(fe)fe.focus({preventScroll:true})}lk=k}
+function R(){const fa=document.activeElement,fk=S.fx||(fa&&fa.dataset&&fa.dataset.f);S.fx=null;const y=window.scrollY,k=S.v+(S.v==='wiz'?':'+S.q:'')+(S.v==='work'&&w?':'+w.q+w.ph:'');$('app').innerHTML=nr((!consOk()&&!['auth','legal','work'].includes(S.v)?consUI:({wiz,home,equip,set:settings,work,assess,auth,legal})[S.v])());nav();try{f3mount()}catch(e){};wsave();window.scrollTo(0,k===lk?y:0);if(!fk&&lk!==null&&k!==lk){const h=document.querySelector('#app h1,#app [role=heading]');if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}}if(fk&&k===lk){const fe=document.querySelector(`[data-f="${fk}"]`);if(fe)fe.focus({preventScroll:true})}lk=k}
 wrestore();R();resume();
 /* PWA: התקנה למסך הבית ועבודה בלי אינטרנט. בודקים עדכון בכל פעם שחוזרים לאפליקציה */
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(r=>{document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{})})}
