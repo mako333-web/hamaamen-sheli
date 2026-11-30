@@ -595,7 +595,7 @@ const RP0=()=>({b:'b',m:'m',a:'a'})[RL()]||'b';
 function longKm(r){let k=Math.min(LC[r.lv],LS[r.lv]*Math.pow(1.08,r.pi));const mx=Math.max(0,...S.log.filter(l=>l.k==='run'&&l.km&&Date.now()-l.d<30*864e5).map(l=>l.km));
   if(mx>=1)k=Math.min(k,Math.max(2,mx*1.1));if(r.cut)k*=.75;return Math.max(1.5,Math.round(k*2)/2)}
 function runPlan(o){const r=runInfo(o),p=r.pace,ez=p+RZ.E,lv=r.lv,jg=lv!=='b',cut=x=>r.cut?Math.max(1,Math.round(x*.75)):x,
-  seg=(name,set,dur,rest,x)=>Object.assign({name,set,t:true,dur,rest,gr:'run',reps:fmt(dur)+(set>1&&rest?' + '+fmt(rest)+(x&&x.rj?' ריצה קלה':' הליכה'):'')},x||{}),
+  tm=d=>d<60?d+' שנ׳':d%60?fmt(d)+' דק׳':d/60+' דק׳',seg=(name,set,dur,rest,x)=>Object.assign({name,set,t:true,dur,rest,gr:'run',reps:tm(dur)+(set>1&&rest?' + '+tm(rest)+(x&&x.rj?' ריצה קלה':' הליכה'):'')},x||{}),
   W=jg&&(r.ty==='I'||r.ty==='T')?seg('חימום – ריצה קלה',1,600,0,{reps:'10 דק׳',pmax:p+30,tips:[FEEL.E]}):seg('חימום – הליכה מהירה',1,300,0,{reps:'5 דק׳'}),
   C=seg('הליכה לשחרור',1,300,0,{reps:'5 דק׳'}),tips=[r.feel];let M=[];
   if(r.ty==='B'){const c=RB[Math.min(r.bi,RB.length-1)];M=[seg(c[0]>1?'ריצה קלה':'ריצה רציפה',cut(c[0]),c[1],c[2],{tips})]}
@@ -1190,7 +1190,7 @@ function gDone(){const g=w.g,sp=g.spl,best=sp.length>1?Math.min(...sp):0;
 /* מפת המסלול: Leaflet + אריחי OpenStreetMap, נטענים רק במסך הסיכום ורק אם "מסלול על מפה" פעיל.
    המסלול עצמו לא נשלח לשום שירות: שרת המפות מקבל רק בקשות לאריחים של האזור שמוצג. בלי רשת נשאר השרטוט */
 let LFp=null;
-function lfLoad(){if(window.L&&window.L.map)return Promise.resolve();if(LFp)return LFp;LFp=new Promise((ok,no)=>{const c=document.createElement('link');c.rel='stylesheet';c.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.appendChild(c);const x=document.createElement('script');x.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';x.onload=ok;x.onerror=()=>{LFp=null;no()};document.head.appendChild(x)});return LFp}
+function lfLoad(){if(window.L&&window.L.map)return Promise.resolve();if(LFp)return LFp;LFp=new Promise((ok,no)=>{const c=document.createElement('link');c.rel='stylesheet';c.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css';document.head.appendChild(c);const x=document.createElement('script');x.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js';x.onload=ok;x.onerror=()=>{LFp=null;no()};document.head.appendChild(x)});return LFp}
 function rMap(){const e0=$('rmap'),r=w&&w.g&&w.g.r;if(!e0||!r||r.length<2||S.P.map===0||!navigator.onLine)return;
   lfLoad().then(()=>{const e=$('rmap');if(!e||e._m)return;const Lf=window.L;e.classList.add('on');
     const m=Lf.map(e,{zoomControl:false,scrollWheelZoom:false,tap:false});e._m=m;
