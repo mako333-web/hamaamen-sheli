@@ -353,12 +353,12 @@ const LR={b:0,m:1,a:2},TIM=/פלאנק|הולו|ישיבה על קיר|הליכ�
 const G={strength:{s:3,r:'3–6',r2:'8–10',rest:150},muscle:{s:3,r:'6–10',r2:'12–15',rest:90},fat:{s:3,r:'12–15',r2:'15',rest:60},endur:{s:3,r:'15–20',r2:'20',rest:45}};
 const TPL={2:[['push','pull','legs','core'],['legs','pull','push','core']],3:[['push','pull','legs','core']],4:[['push','pull','push','pull','core'],['legs','legs','core','cardio']],5:[['push','pull','core'],['legs','legs','cardio'],['push','pull','push','pull'],['legs','legs','core'],['cardio','core','cardio','core']]};
 const ISO=new Set(['כפיפת מרפקים','פשיטת מרפקים מעל הראש','משיכת פנים בגומייה','הליכת צדים בגומייה','סיבוב גוף בגומייה','כפיפות בטן','כפיפות בטן על כדור','הרמות רגליים בשכיבה','מתקפל על כדור','הרמות ברכיים בתלייה','הרחקת כתפיים לצדדים','פשיטת ברכיים במכונה','כפיפת ברכיים במכונה','פרפר בכבלים','פשיטת מרפקים בכבל','כפיפת מרפקים בכבל','משיכת פנים בכבל','פאלוף בכבל','הרמות ברכיים במקבילים']);
-const PH=['בסיס','העמסה','שיא','הקלה'],RIRP={b:['3','2–3','2','4'],m:['2–3','2','1','3'],a:['2','1–2','0–1','3']};
+const PH=['בסיס','העמסה','שיא','הקלה'],RIRP={b:['3','2–3','2','3–4'],m:['2–3','2','1','3–4'],a:['2','1–2','1','3–4']};
 /* רמות פנימיות: בתוך כל רמה (מתחיל/בינוני/מתקדם) יש 3 דרגות, כלומר 9 דרגות בסך הכול.
    הדרגה קובעת נפח שבועי, סטים לתרגיל, כמה קרוב לכשל ומשקלי התחלה. נקבעת בבדיקת הרמה ומתעדכנת לבד:
    2 משובים "קל מדי" ברצף או מחזור שלם בלי תקיעות = דרגה למעלה, 2 משובים "קשה מדי" ברצף = דרגה למטה */
 const sub=()=>Math.max(1,Math.min(3,S.P.sub||2)),L9=()=>({b:0,m:3,a:6}[S.P.lvl]??0)+sub()-1,LNS=()=>LN[S.P.lvl]+' '+sub();
-const RIR9=[['3','3','2–3','4'],['3','2–3','2','4'],['2–3','2','1–2','4'],['2–3','2','1–2','3'],['2–3','2','1','3'],['2','1–2','1','3'],['2','1–2','0–1','3'],['2','1–2','0–1','3'],['1–2','1','0–1','3']];
+const RIR9=[['3','3','2–3','3–4'],['3','2–3','2','3–4'],['2–3','2','1–2','3–4'],['2–3','2','1–2','3–4'],['2–3','2','1','3–4'],['2','1–2','1','3–4'],['2','1–2','1','3–4'],['2','1–2','1','3–4'],['1–2','1','1','3–4']];
 // יעד סטים שבועי לשריר גדול בתחילת מחזור, לפי 9 הדרגות (מבוסס מחקר: 10–20 סטים לשריר בשבוע, עם עלייה בדרגה)
 const VT9=[10,11,12,13,14,15,16,17,18];
 const WU={name:'חימום דינמי',set:1,reps:'4 דק׳',t:true,dur:240,rest:0,gr:'warm',tips:['סיבובי כתפיים וידיים','סקוואט איטי לעומק מלא','לאנג׳ים עם סיבוב גוף','30 שניות קפיצות קלות']};
@@ -377,7 +377,7 @@ const CD={name:'שחרור ומתיחות',set:1,reps:'3 דק׳',t:true,dur:180,
 
 /* ---------- state ---------- */
 let S={P:{},eq:[],log:[],setup:0,v:'wiz',q:0,msg:'',wk:0,mv:0,mo:0,sel:new Date().getDay(),cal:{fit:[],run:[],touched:0},cg:[],dm:{},wt:[],cx:[],fv:{eq:[],ex:[]},ld:{},bp:{},lv:{},lc:{},op:{},eg:'push',gb:'muscle',gnv:''};
-function ldS(o){S.P=o.P||{};S.eq=o.eq||[];S.log=o.log||[];S.setup=o.setup||0;S.cal=o.cal||{fit:[],run:[],touched:0};S.cg=o.cg||[];S.dm=o.dm||{};S.wt=o.wt||[];S.cx=o.cx||[];S.fv=o.fv||{eq:[],ex:[]};S.ld=o.ld||{};S.aw=o.aw||{};S.fb=o.fb||[];S.bp=o.bp||{};S.lv=o.lv||{};S.lc=o.lc||{};S.awt=o.awt||null;S.ldw=o.ldw??null;S.dlw=o.dlw??null;S.sore=o.sore||{};S.cn=o.cn||S.cn||null;S.u=o.u||0}
+function ldS(o){S.P=o.P||{};S.eq=o.eq||[];S.log=o.log||[];S.setup=o.setup||0;S.cal=o.cal||{fit:[],run:[],touched:0};S.cg=o.cg||[];S.dm=o.dm||{};S.wt=o.wt||[];S.cx=o.cx||[];S.fv=o.fv||{eq:[],ex:[]};S.ld=o.ld||{};S.aw=o.aw||{};S.fb=o.fb||[];S.bp=o.bp||{};S.lv=o.lv||{};S.lc=o.lc||{};S.awt=o.awt||null;S.ldw=o.ldw??null;S.dlw=o.dlw??null;S.cyw=o.cyw??null;S.sore=o.sore||{};S.cn=o.cn||S.cn||null;S.u=o.u||0}
 try{ldS(JSON.parse(localStorage.getItem('fit1')||'{}'))}catch(e){}
 S.au={m:'in',u:'',st:1,err:'',busy:0};
 const A0=(()=>{try{return JSON.parse(localStorage.getItem('fit1auth')||sessionStorage.getItem('fit1auth')||'null')}catch(e){return null}})();
@@ -387,7 +387,7 @@ const CLD=()=>!!(window.claude&&claude.use);
 const FBC={apiKey:"AIzaSyDAUFpSsM9S3VBdncf4rqj1frT7F5UGRQU",authDomain:"hamaamen-sheli.firebaseapp.com",projectId:"hamaamen-sheli",storageBucket:"hamaamen-sheli.firebasestorage.app",messagingSenderId:"786855519280",appId:"1:786855519280:web:18f5045ecdc67034d339f5"};
 const FBON=()=>!!FBC&&!CLD();
 S.v=(AU.u||(A0&&A0.g)||(!CLD()&&!FBC))?(S.setup?'home':'wiz'):'auth';
-const blob=()=>({P:S.P,eq:S.eq,log:S.log,setup:S.setup,cal:S.cal,cg:S.cg,dm:S.dm,wt:S.wt,cx:S.cx,fv:S.fv,ld:S.ld,aw:S.aw,fb:S.fb,bp:S.bp,lv:S.lv,lc:S.lc,awt:S.awt,ldw:S.ldw,dlw:S.dlw,sore:S.sore,cn:S.cn,u:S.u});
+const blob=()=>({P:S.P,eq:S.eq,log:S.log,setup:S.setup,cal:S.cal,cg:S.cg,dm:S.dm,wt:S.wt,cx:S.cx,fv:S.fv,ld:S.ld,aw:S.aw,fb:S.fb,bp:S.bp,lv:S.lv,lc:S.lc,awt:S.awt,ldw:S.ldw,dlw:S.dlw,cyw:S.cyw,sore:S.sore,cn:S.cn,u:S.u});
 const save=()=>{S.u=Date.now();try{localStorage.setItem('fit1',JSON.stringify(blob()))}catch(e){}push()};
 const $=id=>document.getElementById(id);
 const fmt=s=>{s=Math.max(0,s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
@@ -427,16 +427,25 @@ function goalPick(){const a=gls(),q=Q[0];return `<div class="chips">${q.o.map(o=
 function gb(id){return G[id]?id:(S.cg.find(g=>g.id===id)||{}).base||'muscle'}
 // שבוע אימון = שבוע שבו באמת התאמנו, כך שהפסקה לא מקפיצה את מחזור ההעמסה וההקלה
 function fitWeek(){const f=S.log.filter(l=>l.k==='fit');if(!f.length)return 0;const t0=f[0].d,cw=Math.floor((Date.now()-t0)/6048e5);return new Set(f.map(l=>Math.floor((l.d-t0)/6048e5)).filter(x=>x<cw)).size}
-// מחזור העמסה לפי רמה: מתחיל 6 שבועות, בינוני 5, מתקדם 4 (כולל שבוע הקלה). הקלה מוקדמת כשיש קיפאון או עייפות מצטברת
+// מחזור העמסה לפי רמה: מתחיל 6 שבועות, בינוני 5, מתקדם 4 (בסיס, העמסה, שיא). בסוף מחזור מתחילים מחזור חדש.
+// שבוע הקלה בכוח לפי מוכנות ולא לפי לוח שנה (Coleman 2024): רק כשתרגילים נתקעים או שהמשוב "קשה מדי",
+// לא יותר מפעם ב־6 שבועות, ולמתחילים לא ב־8 השבועות הראשונים
 const CYC={b:6,m:5,a:4};
 function cyc(){return CYC[S.P.lvl]||5}
-function sinceDl(){return fitWeek()-(S.ldw??-1)-1}
-function deload(){const fw=fitWeek();return(S.dlw===fw||S.ldw===fw||sinceDl()>=cyc()-1)?1:0}
-function phase(){if(deload())return 3;return Math.min(2,Math.max(0,Math.floor(sinceDl()*3/Math.max(1,cyc()-1))))}
+function sinceDl(){return fitWeek()-Math.max(S.ldw??-1,(S.cyw??0)-1)-1}
+function deload(){const fw=fitWeek();return(S.dlw===fw||S.ldw===fw)?1:0}
+function phase(){if(deload())return 3;const s=sinceDl();if(s<0)return 2;return Math.min(2,Math.max(0,Math.floor(s*3/Math.max(1,cyc()-1))))}
+function dlOk(){const fw=fitWeek();return fw-(S.ldw??-1)>=6&&(S.P.lvl!=='b'||fw>=8)}
+// גיל 50 ומעלה (NSCA): RIR של 2–3, עד 3 סטים, תרגיל שיווי משקל בכל אימון, ריצה-הליכה כברירת מחדל, יום קשה אחד ברצף
+const o50=()=>+S.P.age>=50;
+// החודש הראשון באימונים: RIR של 2–3
+function m1(){const f=S.log.filter(l=>l.k==='fit');return !f.length||Date.now()-f[0].d<28*864e5}
+// חזרה אחרי הפסקה של שבועיים ומעלה: בשבוע הראשון 10% פחות משקל וסט אחד פחות
+function brk(){const f=S.log.filter(l=>l.k==='fit').map(l=>l.d).sort((a,b)=>a-b);if(!f.length)return 0;const now=Date.now(),B=14*864e5;if(now-f[f.length-1]>=B)return 1;const i=f.findIndex(d=>d>=now-7*864e5);return i>0&&f[i]-f[i-1]>=B?1:0}
 // בדיקה בסוף אימון: 2 תרגילים תקועים או 2 משובים "קשה מדי" מתוך 3 האחרונים → שבוע הקלה בשבוע האימונים הבא
-function needDl(){if(deload()||sinceDl()<2)return '';const now=Date.now(),st=Object.keys(S.ld).filter(k=>(S.ld[k].st||0)>=2&&now-((S.ld[k].h||[]).slice(-1)[0]||{d:0}).d<14*864e5),hf=(S.fb||[]).filter(x=>x.k==='fit').slice(-3).filter(x=>x.r==='hard').length;return st.length>=2?'כמה תרגילים נתקעו':hf>=2?'משוב קשה כמה פעמים ברצף':''}
+function needDl(){if(deload()||S.dlw>fitWeek()||!dlOk())return '';const now=Date.now(),st=Object.keys(S.ld).filter(k=>(S.ld[k].st||0)>=2&&now-((S.ld[k].h||[]).slice(-1)[0]||{d:0}).d<14*864e5),hf=(S.fb||[]).filter(x=>x.k==='fit').slice(-3).filter(x=>x.r==='hard').length;return st.length>=2?'כמה תרגילים נתקעו':hf>=2?'משוב קשה כמה פעמים ברצף':''}
 const RMX={strength:15,muscle:20,fat:25,endur:30};function rcap(hi,b){return Math.max(0,(RMX[gb(S.P.goal)]||20)-(hi-b))}
-function rir(){return(RIR9[L9()]||RIRP.b)[phase()]}
+function rir(){if(o50()||m1())return deload()?'3–4':'2–3';return(RIR9[L9()]||RIRP.b)[phase()]}
 function volAdj(){const f=(S.fb||[]).filter(x=>x.k==='fit').slice(-2);return f.length<2?0:f.every(x=>x.r==='easy')?1:f.every(x=>x.r==='hard')?-1:0}
 const isFav=y=>(S.P.nf||[]).includes(y[0])||S.fv.ex.includes(y[0])||y[1].split('+').some(k=>S.fv.eq.includes(k));
 const TP={sq:'ברכיים לכיוון הבהונות, גב ניטרלי ועומק מבוקר',hg:'המשקל קרוב לגוף, גב ניטרלי לאורך כל התנועה',bn:'כתפיים אחורה ומטה, מרפקים בזווית 45–70° מהגוף',db:'עמוד שדרה ניטרלי, בלי תנופה',push:'ירידה איטית ובשליטה, בלי לנעול מרפקים',pull:'התחל את המשיכה מהשכמות',legs:'משקל על כל כף הרגל, ברכיים יציבות',core:'בטן אסופה, בלי לקמר את הגב התחתון',cardio:'נשימה קבועה וקצב שאפשר להחזיק'};
@@ -450,7 +459,7 @@ function exMus(n,g){try{return mus(n,pat(n,g))||[[],[]]}catch(e){return[[],[]]}}
 // יעד סטים שבועי לפי הדרגה הפנימית (VT9: 10 עד 18); עולה במהלך המחזור (+0/+2/+4), חצי בשבוע הקלה. שריר קטן -2 (מקבל עבודה גם מתרגילים מורכבים).
 // דגש +4, נקודה חלשה מבדיקת הרמה +2, שריר שעדיין כאב בשבוע האחרון לא עולה ויורד ב־1
 function vTargets(){const P=S.P,base=VT9[L9()]||10,inc=[0,2,4,0][phase()],dl=deload(),fm=new Set(FOCM[P.focus]||[]),wk=new Set(FOCM[(P.assess||{}).weak]||[]),now=Date.now(),t={};
-  VM.forEach(m=>{const sore=now-((S.sore||{})[m]||0)<7*864e5;let v=base-(SMALL.has(m)?2:0)+(sore?-1:inc)+(fm.has(m)?4:0)+(wk.has(m)?2:0);if(dl)v=Math.round(v/2);t[m]=Math.max(2,Math.min(24,v))});return t}
+  VM.forEach(m=>{const sore=now-((S.sore||{})[m]||0)<7*864e5;let v=base-(SMALL.has(m)?2:0)+(sore?-1:inc)+(fm.has(m)?4:0)+(wk.has(m)?2:0);if(dl)v=Math.round(v*.6);t[m]=Math.max(2,Math.min(24,v))});return t}
 function volOf(out){const v={};VM.forEach(m=>v[m]=0);out.forEach(L=>L.forEach(c=>{if(c.gr==='cardio'||c.gr==='warm'||c.gr==='test')return;const m=exMus(c.name,c.gr);m[0].forEach(k=>{if(k in v)v[k]+=c.set});m[1].forEach(k=>{if(k in v)v[k]+=c.set*.5})}));return v}
 const dSets=L=>L.reduce((a,c)=>a+(c.gr==='cardio'?0:c.set),0);
 // הערכת זמן אימון: לכל סט 3.5 שנ׳ לחזרה + 15 שנ׳ התארגנות (או זמן התרגיל), ועוד מנוחה; 20 שנ׳ מעבר בין תרגילים; סט חימום לתרגיל המשקולות הראשון; חימום ושחרור
@@ -474,11 +483,53 @@ function volBal(out){const tg=vTargets(),anyS=out.some(L=>L.sh),bud=out.map(L=>d
 // 2–3 ימי כוח: יום שצמוד ליום כוח אחר הופך לפלג גוף עליון / תחתון, כדי שאותם שרירים לא יעבדו יומיים ברצף
 const DTPL={F:['push','pull','legs','core'],U:['push','pull','push','pull','core'],L:['legs','legs','core']},DTN={F:'גוף מלא',U:'פלג גוף עליון',L:'פלג גוף תחתון'};
 function fitDays(){return[...S.cal.fit].sort((a,b)=>a-b)}
+/* שיבוץ משותף לריצה ולכוח (Schumann 2022, Eddens 2018, Robineau 2016):
+   בלי ריצה קשה (אינטרוולים, טמפו, ארוכה) ביום שלפני אימון רגליים או אחריו, פלג גוף עליון ליד ריצה קשה,
+   ריצה ארוכה לא אחרי יום רגליים, ולא יותר משני ימים קשים ברצף (יום אחד למתחילים ול־50+) */
+const HARD=c=>'QITL'.includes(c),SCH={};
+function runPat(){const lv=RP0(),pw=Math.max(2,Math.min(7,S.cal.run.length));return lv==='a'&&pw===3?'ITL':RW[pw]}
+function perms(a){if(a.length<2)return[a.slice()];const o=[],seen=new Set();a.forEach((c,i)=>{if(seen.has(c))return;seen.add(c);perms([...a.slice(0,i),...a.slice(i+1)]).forEach(p=>o.push([c,...p]))});return o}
+function hardStreak(isH){let p=0;const mx=RP0()==='b'||o50()?1:2;if([0,1,2,3,4,5,6].every(isH))return 9;for(let d=0;d<7;d++){if(!isH(d)||isH((d+6)%7))continue;let L=0;while(isH((d+L)%7)&&L<7)L++;if(L>mx)p+=2*(L-mx)}return p}
+// איזו ריצה בכל יום ריצה בשבוע: בוחרים את הסידור עם הכי מעט התנגשויות עם ימי הכוח
+function runSched(){const R=[...S.cal.run].sort((a,b)=>a-b),F=fitDays(),pat=runPat(),key=R+'|'+F+'|'+pat+'|'+RP0()+'|'+o50();if(SCH[key])return SCH[key];
+  if(R.length<2)return SCH[key]=null;const base=pat.slice(0,R.length).split('');let best=base,bp=1e9;
+  perms(base).forEach(a=>{const hr=d=>{const i=R.indexOf(d);return i>=0&&HARD(a[i])};let p=0;
+    R.forEach((d,i)=>{const c=a[i];if(!HARD(c))return;const pr=(d+6)%7,nx=(d+1)%7;if(F.includes(pr))p+=c==='L'?3:2;if(F.includes(nx))p+=c==='L'?1.5:1;if(F.includes(d))p+=.5;if(hr(nx))p+=3});
+    p+=hardStreak(d=>F.includes(d)||hr(d));a.forEach((c,i)=>{if(c!==base[i])p+=.01});if(p<bp){bp=p;best=a}});
+  return SCH[key]=best}
+// ימי ריצה קשה בשבוע (ריצה-הליכה של מתחילים לא נחשבת קשה)
+function hardRuns(){const R=[...S.cal.run].sort((a,b)=>a-b),o=new Set();if(!R.length)return o;const ri=runInfo(0);if(ri.ty==='B')return o;const sa=runSched();
+  R.forEach((d,i)=>{if(sa?HARD(sa[i]):1)o.add(d)});return o}
+// כמה קשה לשים אימון רגליים ביום הזה: יום לפני ריצה קשה = 2 (לפני ארוכה 3), יום אחרי = 1, באותו יום = 0.5
+function legSev(d){const HR=hardRuns(),R=[...S.cal.run].sort((a,b)=>a-b),sa=runSched(),isL=x=>sa&&sa[R.indexOf(x)]==='L';let v=0;const nx=(d+1)%7,pr=(d+6)%7;if(HR.has(nx))v+=isL(nx)?3:2;if(HR.has(pr))v+=isL(pr)?1.5:1;if(HR.has(d))v+=.5;return v}
+// 2–3 ימי כוח: יום שצמוד ליום כוח אחר הופך לפלג גוף עליון / תחתון. ליד ריצה קשה עדיף פלג גוף עליון, כל עוד נשארים 2 ימים עם רגליים
 function dayTypes(){const f=fitDays(),n=f.length;if(n<2||n>3)return null;const t=f.map(()=>'F');
   for(let i=0;i<n;i++){const j=(i+1)%n;if(j===i||(f[j]-f[i]+7)%7!==1)continue;if(t[i]==='F'){t[i]='U';t[j]='L'}else if(t[j]==='F')t[j]=t[i]==='U'?'L':'U'}
+  const sv=f.map(legSev);
+  for(let i=0;i<n;i++){if(t[i]!=='L')continue;for(const j of[(i+1)%n,(i+n-1)%n])if(t[j]==='U'&&sv[j]<sv[i]&&((f[j]-f[i]+7)%7===1||(f[i]-f[j]+7)%7===1)){t[j]='L';t[i]='U';break}}
+  const legN=()=>t.filter(x=>x!=='U').length,c=f.map((_,i)=>i).filter(i=>t[i]==='F'&&sv[i]>=2).sort((a,b)=>sv[b]-sv[a]);
+  for(const i of c)if(legN()>2)t[i]='U';
   return t.some(x=>x!=='F')?t:null}
-function schedNote(){const f=fitDays(),t=dayTypes(),r=S.cal.run,a=[];if(t)a.push(f.map((d,i)=>`${HD[d]}: ${DTN[t[i]]}`).join(' · '));
-  f.forEach(d=>{if(r.includes((d+1)%7))a.push(`יום ${HD[(d+1)%7]} ריצה: באימון הכוח של יום ${HD[d]} יהיו פחות סטים לרגליים`);if(r.includes(d))a.push(`ביום ${HD[d]} יש גם כוח וגם ריצה: עדיף לרוץ אחרי הכוח או בהפרש של כמה שעות`)});return a}
+// 4–5 ימי כוח: איזו תבנית בכל יום, כך שימי הרגליים רחוקים מריצות קשות ולא צמודים זה לזה
+function tplIx(T){const f=fitDays(),n=f.length;if(n<4||!S.cal.run.length||T.length<2)return null;const base=f.map((_,d)=>d%T.length),lg=k=>T[k].includes('legs'),sv=f.map(legSev);let best=base,bp=1e9;
+  perms(base).forEach(a=>{let p=0;a.forEach((k,i)=>{if(!lg(k))return;p+=sv[i];const j=(i+1)%n;if(j!==i&&lg(a[j])&&(f[j]-f[i]+7)%7===1)p+=2});a.forEach((k,i)=>{if(k!==base[i])p+=.01});if(p<bp){bp=p;best=a}});return best}
+function schedNote(){const f=fitDays(),t=dayTypes(),R=[...S.cal.run].sort((a,b)=>a-b),sa=runSched(),HR=hardRuns(),gk=gb(gls()[0]||S.P.goal),a=[];
+  if(t)a.push(f.map((d,i)=>`${HD[d]}: ${DTN[t[i]]}`).join(' · '));
+  if(sa&&runInfo(0).ty!=='B')a.push('ריצות: '+R.map((d,i)=>`${HD[d]} ${sa[i]==='Q'?'אינטרוולים או טמפו':RN[sa[i]]}`).join(' · '));
+  const PL=plan();f.forEach((d,i)=>{if(PL[i]&&PL[i].preRun)a.push(`למחרת אימון הכוח של יום ${HD[d]} יש ריצה קשה, אז יהיו בו פחות סטים לרגליים`);if(S.cal.run.includes(d))a.push(`ביום ${HD[d]} יש גם כוח וגם ריצה: קודם כוח ואז ריצה, עדיף בהפרש של 6 שעות ומעלה`)});
+  const isH=d=>f.includes(d)||HR.has(d),mx=RP0()==='b'||o50()?1:2;if(hardStreak(isH)>0)a.push(`יש יותר ${mx===1?'מיום קשה אחד':'משני ימים קשים'} ברצף (אימון כוח או ריצה קשה). כדאי להזיז יום כדי שיהיה יום קל או מנוחה ביניהם.`);
+  // יחס ריצה וכוח לפי המטרה הראשית (STRRIDE, ACSM 2026)
+  const nf=f.length,nr=R.length;
+  if(gk==='endur'&&nf<2)a.push('למטרת סיבולת מומלצים לפחות 2 אימוני כוח בשבוע. אפשר גם 15 דק׳ כוח אחרי ריצה.');
+  if(gk==='fat'&&nf<2)a.push('לחיטוב מומלצים לפחות 2 אימוני כוח בשבוע, כדי לשמור על השריר בזמן הירידה בשומן.');
+  if(gk==='fat'&&!nr)a.push('לחיטוב מומלץ להוסיף ריצה או אירובי, למשל 10–20 דק׳ ריצה אחרי אימון כוח.');
+  if((gk==='muscle'||gk==='strength')&&!nr&&nf)a.push('אפשר להוסיף 10–15 דק׳ ריצה קלה בסוף אימון כוח, בלי לפגוע בבניית השריר.');
+  if(gHas('endur')&&gk!=='endur'&&(nf<2||nr<2))a.push('כשאחת המטרות היא סיבולת, מומלצים לפחות 2 אימוני כוח ו־2 ריצות בשבוע.');
+  return a}
+// גרסאות קשות יותר כשמגיעים ל־20 חזרות ומעלה עם הציוד הביתי
+const HVAR=['ירידה איטית של 3 שניות','עצירה של 2 שניות בתחתית','חזרה וחצי (יורדים עד הסוף, עולים חצי, יורדים שוב ועולים עד הסוף)','על רגל אחת או יד אחת, אם אפשר'];
+// תרגילי שיווי משקל לגיל 50+
+const BAL=['דדליפט רומני על רגל אחת (משקל גוף)','ציפור-כלב','גשר ישבן על רגל אחת','דדליפט רומני על רגל אחת'];
 /* ---------- טכניקות למתקדמים (סט אחרון של תרגיל בידוד, לא בשבוע הקלה) ---------- */
 const TECH={drop:['דרופ סט','בסוף הסט האחרון: מורידים כ־25% מהמשקל וממשיכים מיד עד חזרה אחת לפני כשל'],myo:['מיו־רפס','אחרי הסט האחרון: 15 שניות מנוחה, ואז עד 3 מיני־סטים של 3–5 חזרות עם 15 שניות ביניהם'],lp:['חזרות חלקיות','בסוף הסט האחרון: עוד 4–6 חזרות חלקיות בחצי התחתון של התנועה, בעמדה המתוחה']};
 // טווח חלופי לתרגיל שנתקע 3 אימונים ברצף
@@ -497,14 +548,14 @@ function plan(mo,lc,mA){
   S.avn=new Set(all.map(x=>x[0]));
   const base=ladPick(all),pool=base.filter(x=>!(x[0] in EZ&&lr>EZ[x[0]]));
   const dl=deload(),pk=phase()===2,nf=S.log.filter(l=>l.k==='fit').length,ssOn=1,str=gk==='strength';
-  const def=S.P.min||45,dMin=d=>(mA&&mA[d])||min,setsF=m=>Math.max(2,Math.min(5,g.s+(lvl==='a'?1:lvl==='b'?-1:0)+(sub()===3?1:0)-(m<=30?1:0)-dl+volAdj())),n=10;
+  const def=S.P.min||45,dMin=d=>(mA&&mA[d])||min,o5=o50(),bk=brk(),setsF=m=>{let s=Math.max(2,Math.min(5,g.s+(lvl==='a'?1:lvl==='b'?-1:0)+(sub()===3?1:0)-(m<=30?1:0)+volAdj()));if(o5)s=Math.min(s,fitWeek()<2?2:3);if(bk)s=Math.max(1,s-1);return dl?Math.max(1,Math.round(s*.6)):s},n=10;
   // ממלאים תרגילים לפי הערכת זמן אמיתית (זמן עבודה + מנוחה לכל סט), עד הזמן שבחרת. חימום ושחרור כ־7.5 דק׳
   const td=Math.max(20,({b:30,m:40,a:45}[lvl]||30)+5*Math.min(6,Math.floor(nf/3))-(dl?10:0));
-  const T=TPL[days]||TPL[3],out=[],DT=dayTypes(),FD=fitDays(),VTG=vTargets();
+  const T=TPL[days]||TPL[3],out=[],DT=dayTypes(),TX=tplIx(T),FD=fitDays(),VTG=vTargets();
   for(let d=0;d<days;d++){
     // אימון שקוצר מתחת לזמן הרגיל: התרגילים הראשיים נשמרים, ובתרגילי העזר המנוחה קצרה ברבע (אימון צפוף יותר)
     const md=dMin(d),sh=md<def-4,sets=setsF(md),bud=md*60-450;
-    const bt=DT?DTPL[DT[d]]:T[d%T.length],tpl=S.P.focus?[...bt,S.P.focus,S.P.focus]:bt,used=new Set(),usedP=new Set();let list=[],sd=0,mainN=0,rt=0;
+    const bt=DT?DTPL[DT[d]]:T[TX?TX[d]:d%T.length],tpl=S.P.focus?[...bt,S.P.focus,S.P.focus]:bt,used=new Set(),usedP=new Set();let list=[],sd=0,mainN=0,rt=0;
     for(let i=0;i<n;i++){
       let gr=tpl[i%tpl.length];if(gk==='fat'&&i%3===2)gr='cardio';else if(sec.has('fat')&&i%4===3)gr='cardio';
       const src=pool.length?pool:base;
@@ -526,18 +577,21 @@ function plan(mo,lc,mA){
       const main=str&&comp&&mainN<2;if(main){mainN++;if(!wt)gg={...g,rest:120}}else if(str)gg={...G.muscle,rest:iso?60:75};
       if(sec.has('strength')&&wt&&comp&&!sd){gg=G.strength;sd=1}else if(sec.has('muscle')&&iso)gg=G.muscle;
       const dur=td+(t&&sec.has('endur')?10:0),rst=Math.round((iso?gg.rest*.7:gg.rest)*(sec.has('endur')&&!comp?.8:1)*(sh&&!main?.75:1));
-      if(!t){const rg=String(iso?gg.r2:wt&&S.ld[x[0]]&&S.ld[x[0]].alt?(ALTR[gk]||gg.r):(!wt&&gg.r===G.strength.r?G.muscle.r:gg.r)).split('–').map(Number);lo=rg[0];hi=rg[rg.length-1];{const b0=S.bp[x[0]]||0,cp=rcap(hi,0),b=Math.min(b0,cp);if(!wt||b){lo=Math.max(1,lo+b);hi=Math.max(lo,hi+b)}if(b>0&&b>=cp)capT=1}}
+      let vr='';if(!t){let rs=iso?gg.r2:wt&&S.ld[x[0]]&&S.ld[x[0]].alt?(ALTR[gk]||gg.r):(!wt&&gg.r===G.strength.r?G.muscle.r:gg.r);if(o5&&!iso&&(gg.r===G.strength.r||gg.r===G.muscle.r))rs='8–12';const rg=String(rs).split('–').map(Number);lo=rg[0];hi=rg[rg.length-1];{const b0=S.bp[x[0]]||0,cp=rcap(hi,0),b=Math.min(b0,cp);if(!wt||b){lo=Math.max(1,lo+b);hi=Math.max(lo,hi+b)}if(b>0&&b>=cp)capT=1;
+        // תקרת משקל ביתית: מ־20 חזרות ומעלה עוברים לגרסה קשה יותר של אותו תרגיל (משקל קל בונה שריר רק קרוב לכשל)
+        if(b>0&&hi>=20)vr=HVAR[Math.min(HVAR.length-1,Math.floor((hi-20)/2))]}}
       const nset=Math.min(5,sets+(pk&&comp?1:0)+(main&&lvl!=='b'?1:0)),it=nset*((t?dur:Math.round((hi||10)*3.5)+15)+rst*(main?1:.6))+20;
       if(list.length>=(str&&md>=40?5:4)&&rt+it>bud*1.04)break;rt+=it;
-      list.push({w:wt?1:0,main:main?1:0,ek:(x[1].match(/dumbbell|kettle|barbell|machine|cable/)||[''])[0],lv:CH[x[0]],name:x[0],set:nset,reps:t?dur+' שנ׳':(lo===hi?String(lo):lo+'–'+hi),lo,hi,t,dur:t?dur:0,rest:rst,tech:L9()>=5&&iso&&!t&&!dl&&x[2]!=='core'?(wt?(/machine|cable/.test(x[1])?'drop':'myo'):'lp'):'',gr:x[2],tips:capT?[wt?'זה היעד הגבוה. כדי להתקדם הוסף משקולת כבדה יותר':'ירידה איטית של 3 שניות בכל חזרה, או תיק גב עם משקל',...tipsFor(x)].slice(0,2):tipsFor(x),comp,iso});
+      list.push({w:wt?1:0,main:main?1:0,ek:(x[1].match(/dumbbell|kettle|barbell|machine|cable/)||[''])[0],lv:CH[x[0]],name:x[0],set:nset,reps:t?dur+' שנ׳':(lo===hi?String(lo):lo+'–'+hi),lo,hi,t,dur:t?dur:0,rest:rst,hb:!t&&(S.bp[x[0]]||0)>0&&hi>15?1:0,vr,tech:L9()>=5&&!o5&&iso&&!t&&!dl&&x[2]!=='core'?(wt?(/machine|cable/.test(x[1])?'drop':'myo'):'lp'):'',gr:x[2],tips:vr?['גרסה קשה יותר: '+vr+'. עוצרים 0–2 חזרות לפני כשל',...tipsFor(x)].slice(0,2):capT?[wt?'זה היעד הגבוה. כדי להתקדם הוסף משקולת כבדה יותר':'ירידה איטית של 3 שניות בכל חזרה, או תיק גב עם משקל',...tipsFor(x)].slice(0,2):tipsFor(x),comp,iso});
     }
+    if(o5&&!list.some(c=>BAL.includes(c.name))){const x=BAL.map(n=>all.find(y=>y[0]===n)).find(Boolean);if(x)list.push({w:0,main:0,ek:'',lv:CH[x[0]],name:x[0],set:Math.max(1,Math.min(2,sets)),reps:'8–10',lo:8,hi:10,t:false,dur:0,rest:45,tech:'',gr:x[2],tips:['שיווי משקל: לאט ובשליטה. בהתחלה אפשר לגעת בקיר או בכיסא',...tipsFor(x)].slice(0,2),comp:false,iso:false,bal:1})}
     if(gk!=='fat'){const rk=c=>c.gr==='cardio'?3:c.gr==='core'?2:c.iso?1:0;list=list.map((c,j)=>[c,j]).sort((a,b)=>rk(a[0])-rk(b[0])||a[1]-b[1]).map(a=>a[0])}
     list.md=md;list.sh=sh;out.push(list);
   }
   // נפח שבועי לכל שריר (לא בשבוע הקלה), ואז שיבוץ: פחות סטים לרגליים ביום שלפני ריצה
   if(!dl)volBal(out);
   out.forEach((list,d)=>{const wd=FD.length===days?FD[d]:null;
-    if(wd!=null){if(S.cal.run.includes((wd+1)%7)&&list.some(c=>c.gr==='legs')){list.preRun=1;list.forEach(c=>{if(c.gr==='legs'&&!c.t&&c.set>2)c.set--})}if(S.cal.run.includes(wd))list.sameRun=1}
+    if(wd!=null){const HR=hardRuns();if(HR.has((wd+1)%7))list.forEach(c=>{if(c.gr==='legs'&&!c.t&&!c.bal&&c.set>2){c.set--;list.preRun=1}});if(S.cal.run.includes(wd))list.sameRun=1;if(DT&&DT[d]==='U'&&(HR.has(wd)||HR.has((wd+1)%7)))list.uRun=1}
     if(ssOn)ssMark(list)});
   return out;
 }
@@ -552,7 +606,7 @@ function dnW(k,ek){const l=awl(ek);if(l.length){const a=l.filter(x=>x<k);return 
 function baseKg(n){const m=WK.find(a=>a[0].test(n)),b=S.P.kg;return b>20&&b<300?(m?m[1]:.15)*b*(LM[S.P.lvl]||1)*(1+(sub()-2)*.08):null}
 function estKg(c){const b=baseKg(c.ln||c.name);return b==null?null:snapW(b*(S.P.ws||1),c.ek)}
 function sug(x){const l=S.ld[x.ln||x.name];return l?l.kg:estKg(x)}
-function sugW(x){const s=sug(x);return s!=null&&deload()&&!x.ln?snapW(s*.9,x.ek):s}
+function sugW(x){const s=sug(x);return s!=null&&brk()&&!x.ln&&S.ld[x.ln||x.name]?snapW(s*.9,x.ek):s}
 function isEst(x){return !S.ld[x.ln||x.name]}
 /* ציוד להכנה: לתרגיל אחד ולכל האימון */
 const EQN={lowbar:'מוט נמוך',park:'',bw:'',home:''};
@@ -585,25 +639,30 @@ const FEEL={B:'הריצה איטית מספיק כדי לדבר במשפטים. 
  I:'קשה: רק מילה או שתיים. הנשימה כבדה ומהירה, והדופק מטפס קרוב למקסימום בסוף כל חזרה. החזרה האחרונה קשה אבל באותו קצב כמו הראשונה. אם הקצב נופל בהרבה, לעצור.',
  R:'מהיר וחד אבל לא ספרינט מלא, בערך 90% מהמהירות. צעדים קלים ומהירים, ידיים עובדות. הנשימה נהיית כבדה רק אחרי כמה חזרות. בהתאוששות ריצה איטית מאוד, עד שהנשימה נרגעת.'};
 function rOff(D){const t=new Date(),a=new Date(t.getFullYear(),t.getMonth(),t.getDate());let c=0;for(let d=new Date(a),i=0;d<D&&i<400;d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1),i++)if(S.cal.run.includes(d.getDay())&&!S.log.some(l=>l.k==='run'&&l.dk===dk(d)))c++;return c}
-function runInfo(o){const lv=RP0(),n=S.log.filter(l=>l.k==='run').length+(o||0),pw=Math.max(2,Math.min(7,S.cal.run.length)),wk=Math.floor(n/pw),pos=n%pw,cut=wk>0&&wk%4===3,pi=Math.max(0,wk-Math.floor(wk/4)-(cut?1:0)),pace=S.P.pace||PD[lv]||450;
+function runInfo(o,wd){const lv=RP0(),n=S.log.filter(l=>l.k==='run').length+(o||0),pw=Math.max(2,Math.min(7,S.cal.run.length)),wk=Math.floor(n/pw),RR=[...S.cal.run].sort((a,b)=>a-b),sa=wd!=null&&RR.includes(wd)?runSched():null,pos=sa?RR.indexOf(wd):n%pw,cut=wk>0&&wk%4===3||!!(S.cal.fit.length&&deload()),pi=Math.max(0,wk-Math.floor(wk/4)-(cut?1:0)),pace=S.P.pace||PD[lv]||450;
   // מתחילים שעוד לא רצים 20 דקות ברצף: קודם בסיס של ריצה/הליכה
-  const bb=lv==='b'&&(S.P.rc||0)<20,base=bb&&pi<RB.length,pj=bb?Math.max(0,pi-RB.length):pi;let ty=base?'B':(lv==='a'&&pw===3?'ITL':RW[pw])[pos];if(ty==='Q')ty=wk%2?'T':'I';
-  const iv=ty==='I'?RI[lv][(pw===2?Math.floor(wk/2):wk)%3]:null,fl=iv&&iv[4]==='R'?'R':ty;
-  return{lv,wk,pos,pw,pi:pj,bi:pi,cut,pace,ty,iv,feel:FEEL[fl],label:RN[ty]+(iv?' · '+iv[0]:'')}}
+  // ריצה-הליכה קודם: מתחילים, וכל מי שמעל 50 ועדיין לא רץ 20 דקות ברצף
+  const bb=(lv==='b'||o50())&&(S.P.rc||0)<20,base=bb&&pi<RB.length,pj=bb?Math.max(0,pi-RB.length):pi,pat=runPat();let ty=base?'B':(sa||pat)[pos];
+  // אימון איכות (Q): מתקדמים מחליפים אינטרוולים וטמפו (קוטבי). מתחילים ובינוניים: פירמידלי, פעמיים טמפו ואז אינטרוולים (Rosenblat 2025)
+  const qe=pat.includes('Q')?(lv==='a'?2:3):1;if(ty==='Q')ty=lv==='a'?(wk%2?'T':'I'):(wk%3===2?'I':'T');
+  const iv=ty==='I'?RI[lv][Math.floor(wk/qe)%3]:null,fl=iv&&iv[4]==='R'?'R':ty;
+  return{lv,wk,pos,pw,pi:pj,bi:pi,cut,pace,ty,iv,qe,feel:FEEL[fl],label:RN[ty]+(iv?' · '+iv[0]:'')}}
 const RP0=()=>({b:'b',m:'m',a:'a'})[RL()]||'b';
 // הריצה הארוכה: עלייה הדרגתית, ולא יותר מ־10% מעל הריצה הכי ארוכה ב־30 הימים האחרונים (Frandsen 2025)
 function longKm(r){let k=Math.min(LC[r.lv],LS[r.lv]*Math.pow(1.08,r.pi));const mx=Math.max(0,...S.log.filter(l=>l.k==='run'&&l.km&&Date.now()-l.d<30*864e5).map(l=>l.km));
-  if(mx>=1)k=Math.min(k,Math.max(2,mx*1.1));if(r.cut)k*=.75;return Math.max(1.5,Math.round(k*2)/2)}
-function runPlan(o){const r=runInfo(o),p=r.pace,ez=p+RZ.E,lv=r.lv,jg=lv!=='b',cut=x=>r.cut?Math.max(1,Math.round(x*.75)):x,
+  if(mx>=1)k=Math.min(k,Math.max(2,mx*1.1));else{const pv=Math.max(0,...S.log.filter(l=>l.k==='run'&&l.km).map(l=>l.km));if(pv>=1)k=Math.min(k,Math.max(2,pv*.65))}if(r.cut)k*=.75;return Math.max(1.5,Math.round(k*2)/2)}
+// חוק ה־10% על כל ריצה (Frandsen 2025): ריצה קלה לא ארוכה ב־10% מהריצה הכי ארוכה ב־30 הימים האחרונים. אחרי 4 שבועות בלי ריצה: כ־65% מהקודמת
+function rMaxMin(){const r=S.log.filter(l=>l.k==='run'&&l.min),m30=Math.max(0,...r.filter(l=>Date.now()-l.d<30*864e5).map(l=>l.min)),all=Math.max(0,...r.map(l=>l.min));return m30?Math.floor((m30*1.1-10)/5)*5:all?Math.floor((all*.65-10)/5)*5:999}
+function runPlan(o,wd){const r=runInfo(o,wd),p=r.pace,ez=p+RZ.E,lv=r.lv,jg=lv!=='b',cut=x=>r.cut?Math.max(1,Math.round(x*.75)):x,
   tm=d=>d<60?d+' שנ׳':d%60?fmt(d)+' דק׳':d/60+' דק׳',seg=(name,set,dur,rest,x)=>Object.assign({name,set,t:true,dur,rest,gr:'run',reps:tm(dur)+(set>1&&rest?' + '+tm(rest)+(x&&x.rj?' ריצה קלה':' הליכה'):'')},x||{}),
   W=jg&&(r.ty==='I'||r.ty==='T')?seg('חימום – ריצה קלה',1,600,0,{reps:'10 דק׳',pmax:p+30,tips:[FEEL.E]}):seg('חימום – הליכה מהירה',1,300,0,{reps:'5 דק׳'}),
   C=seg('הליכה לשחרור',1,300,0,{reps:'5 דק׳'}),tips=[r.feel];let M=[];
   if(r.ty==='B'){const c=RB[Math.min(r.bi,RB.length-1)];M=[seg(c[0]>1?'ריצה קלה':'ריצה רציפה',cut(c[0]),c[1],c[2],{tips})]}
-  else if(r.ty==='I'){const v=r.iv,L=v[5],x=L[Math.min(L.length-1,Math.floor((r.pw===2?Math.floor(r.pi/2):r.pi)/3))],pc=p+RZ[v[4]],o2={rj:v[3],pc,tips};
+  else if(r.ty==='I'){const v=r.iv,L=v[5],x=L[Math.min(L.length-1,Math.floor(Math.floor(r.pi/r.qe)/3))],pc=p+RZ[v[4]],o2={rj:v[3],pc,tips};
     if(Array.isArray(x)){const k=cut(x[1]);for(let s=0;s<x[0];s++){if(s)M.push(seg('ריצה קלה בין הסדרות',1,180,0,{reps:'3 דק׳',tips:['ריצה איטית מאוד או הליכה, עד שהנשימה נרגעת לגמרי.']}));M.push(seg('סדרה '+(s+1)+' · '+v[0],k,v[1],v[2],o2))}}
     else M=[seg(v[0]+' בקצב '+fmt(pc),cut(x),v[1],v[2],o2)]}
   else if(r.ty==='T'){const x=RT[lv][Math.min(RT[lv].length-1,Math.floor(r.pi/2))];M=[x[0]>1?seg('טמפו בקצב '+fmt(p),cut(x[0]),x[1]*60,60,{rj:1,pc:p,tips}):seg('טמפו רציף בקצב '+fmt(p),1,(r.cut?Math.round(x[1]*.75):x[1])*60,0,{pc:p,tips})]}
-  else if(r.ty==='E'){const m=Math.min(RE[lv][1],RE[lv][0]+2.5*r.pi)*(r.cut?.8:1),mm=Math.round(m/5)*5;M=[seg('ריצה קלה',1,mm*60,0,{reps:mm+' דק׳ · '+fmt(ez)+' לק״מ או לאט יותר',pmax:p+30,tips})];
+  else if(r.ty==='E'){const m=Math.min(RE[lv][1],RE[lv][0]+2.5*r.pi,rMaxMin())*(r.cut?.8:1),mm=Math.max(15,Math.round(m/5)*5);M=[seg('ריצה קלה',1,mm*60,0,{reps:mm+' דק׳ · '+fmt(ez)+' לק״מ או לאט יותר',pmax:p+30,tips})];
     // האצות קצרות בסוף ריצה קלה: משפרות טכניקה ומהירות בלי עייפות
     if(jg)M.push(seg('האצות קצרות',lv==='a'?6:4,20,60,{tips:['האצה הדרגתית לכ־90% מהמהירות, צעדים קלים ומהירים, בלי להתאמץ עד הסוף. בין האצה להאצה הליכה.']}))}
   else{const km=longKm(r);M=[seg('ריצה ארוכה וקלה',1,Math.round(km*ez),0,{km,reps:km+' ק״מ · '+fmt(ez)+' לק״מ או לאט יותר',pmax:p+30,tips})]}
@@ -643,7 +702,7 @@ function sdm(n){accGo(S.dn?['dm:'+S.dn]:[],()=>{S.dn=S.dn===n?'':n})}
 function lvTxt(x){if(x.lv==null)return '';const c=LAD[x.lv];return `<small>שלב ${c.s.indexOf(x.name)+1} מתוך ${c.s.length} · ${c.n}</small>`}
 function setLc(k,v){if(v===(S.P.loc||'home'))delete S.lc[k];else S.lc[k]=v;save();R()}
 function kgTxt(x){const s=sugW(x);return s!=null?s+' ק״ג'+(isEst(x)?' · הערכה':''):'משקל לפי תחושה'}
-function exRow(x,tag){return `<button class="exr" onclick="sdm(${J(x.name)})" aria-expanded="${S.dn===x.name}"><span class="ix">${tag}</span><span class="nm">${esc(x.name)}${x.w?`<small>${kgTxt(x)}</small>`:lvTxt(x)}${x.tech?`<small class="tq">סט אחרון: ${TECH[x.tech][0]}</small>`:''}</span><span class="sp"><bdi dir="ltr">${x.set}×${x.reps}</bdi></span></button>${S.dn===x.name?demo(x.name,x.gr):''}`}
+function exRow(x,tag){return `<button class="exr" onclick="sdm(${J(x.name)})" aria-expanded="${S.dn===x.name}"><span class="ix">${tag}</span><span class="nm">${esc(x.name)}${x.w?`<small>${kgTxt(x)}</small>`:lvTxt(x)}${x.vr?`<small class="tq">גרסה קשה: ${esc(x.vr.split(' (')[0])}</small>`:''}${x.tech?`<small class="tq">סט אחרון: ${TECH[x.tech][0]}</small>`:''}</span><span class="sp"><bdi dir="ltr">${x.set}×${x.reps}</bdi></span></button>${S.dn===x.name?demo(x.name,x.gr):''}`}
 const muteRow=(n,r)=>`<div class="exr mute"><span class="ix">·</span><span class="nm">${n}</span><span class="sp">${r}</span></div>`;
 /* ---------- איך האימון אמור להרגיש: לפני האימון ובמהלכו ----------
    RIR = חזרות במאגר (כמה חזרות טובות עוד היית יכול לעשות). RPE = דירוג מאמץ מ־1 עד 10. מבחן הדיבור: כמה אפשר לדבר תוך כדי */
@@ -651,6 +710,9 @@ const musN=c=>exMus(c.dn||c.ln||c.name,c.pg||c.gr)[0].filter(m=>ML[m]).map(m=>ML
 function feelFit(L){const r=rir(),dl=deload(),pk=phase()===2,str=gb(gls()[0]||S.P.goal)==='strength',mn=L.filter(c=>c.main),ex=L.filter(c=>!c.t&&c.gr!=='cardio').slice(0,4),iso=L.filter(c=>c.iso&&!c.t),a=[];
   if(dl)a.push('<b>שבוע הקלה:</b> האימון אמור להרגיש קל יחסית, עם הרבה חזרות במאגר. זה בכוונה, כדי שהגוף יתאושש ויחזור חזק יותר.');
   else a.push(`<b>כל סט:</b> מסיימים כשנשארות בערך ${r} חזרות במאגר (RIR). 2–3 החזרות האחרונות צריכות להיות איטיות וקשות באמת, אבל בטכניקה נקייה. אם אחרי הסט היית יכול לעשות עוד 5 חזרות, המשקל או התרגיל קלים מדי.`);
+  {const hb=L.filter(c=>c.hb);if(!dl&&hb.length&&!o50())a.push(`<b>הרבה חזרות (${hb.map(c=>esc(c.name)).join(', ')}):</b> עם משקל קל השריר גדל רק כשמגיעים קרוב לכשל, אז כאן עוצרים 0–2 חזרות לפני כשל.${hb.some(c=>c.vr)?' מ־20 חזרות עוברים לגרסה קשה יותר של התרגיל.':''}`)}
+  if(o50())a.push('<b>מגיל 50:</b> לא מגיעים לכשל, נשארות 2–3 חזרות במאגר. בכל אימון יש תרגיל שיווי משקל, לאט ובשליטה.');
+  if(brk())a.push('<b>חזרה אחרי הפסקה:</b> השבוע סט אחד פחות ומשקלים קלים ב־10%. בשבוע הבא חוזרים לתכנית הרגילה.');
   if(str&&mn.length)a.push(`<b>תרגילים ראשיים (${mn.map(c=>esc(c.name)).join(', ')}):</b> כבד ומעט חזרות. לא מגיעים לכשל: מרגישים שהתנועה מאטה בחזרה האחרונה ועוצרים. המנוחה הארוכה מלאה, עד שהנשימה רגועה לגמרי.`);
   if(ex.length)a.push(`<b>איפה להרגיש:</b> ${ex.map(c=>`${esc(c.name)}: ${musN(c).join(', ')||'כל הגוף'}`).join(' · ')}. אם מרגישים בעיקר מקום אחר (למשל גב תחתון בסקוואט), כדאי להוריד משקל ולתקן טכניקה.`);
   if(!dl&&iso.length)a.push(`<b>כשל:</b> ${pk?'בשבוע השיא':'בסט האחרון'} של תרגילי הבידוד (${iso.map(c=>esc(c.name)).join(', ')}) אפשר להגיע עד חזרה אחת לפני כשל, כלומר הרגע שבו עוד חזרה כבר לא תצא נקייה. שריפה חזקה בשריר בסוף הסט = נכון.`);
@@ -678,15 +740,15 @@ function fitCard(L,mm,sdk,fi,ok,lc){
   <details class="in" ${S.op.tl?'open':''} ontoggle="S.op.tl=this.open"><summary>${IC.clock.replace('<svg','<svg width="16" height="16"')} כ־${estMin(L)} דק׳ · ${(LOC.find(o=>o[0]===lc)||LOC[0])[1]} · ${L.length} תרגילים${deload()?' · שבוע הקלה':''} <span style="margin-inline-start:auto;text-decoration:underline">שינוי</span></summary><div class="body">
   <div class="row" style="justify-content:space-between"><span>זמן שיש לי</span><div class="stp" role="group" aria-label="משך האימון"><button onclick="setDM(${mm-5},${J(sdk)})" aria-label="פחות זמן">−</button><span class="n">${mm} דק׳</span><button onclick="setDM(${mm+5},${J(sdk)})" aria-label="יותר זמן">+</button></div></div>
   <div class="fld"><span>איפה מתאמנים${dk(new Date())===sdk?' היום':''}?</span><div class="chips">${LOC.map(o=>`<button class="chip ${lc===o[0]?'on':''}" aria-pressed="${lc===o[0]}" onclick="setLc(${J(sdk)},${J(o[0])})">${o[1]}</button>`).join('')}</div></div></div></details>
-  ${L.sh?`<p class="note">האימון קוצר ל־${mm} דק׳: התרגילים הראשיים נשמרו, המנוחה בתרגילי העזר קצרה יותר, וחלק מהסטים החסרים עברו לאימוני הכוח האחרים השבוע.</p>`:''}${L.preRun?'<p class="note">מחר ריצה, אז היום יש פחות סטים לרגליים.</p>':''}${L.sameRun?'<p class="note">היום יש גם ריצה: עדיף לרוץ אחרי אימון הכוח או בהפרש של כמה שעות.</p>':''}
+  ${L.sh?`<p class="note">האימון קוצר ל־${mm} דק׳: התרגילים הראשיים נשמרו, המנוחה בתרגילי העזר קצרה יותר, וחלק מהסטים החסרים עברו לאימוני הכוח האחרים השבוע.</p>`:''}${L.uRun?'<p class="note">היום פלג גוף עליון, כדי שהרגליים יהיו רעננות לריצה הקשה.</p>':''}${L.preRun?'<p class="note">מחר ריצה קשה, אז היום יש פחות סטים לרגליים.</p>':''}${L.sameRun?'<p class="note">היום יש גם ריצה: קודם כוח ואז ריצה, עדיף בהפרש של 6 שעות ומעלה. ריצה קלה של 10–20 דק׳ מיד אחרי הכוח תמיד בסדר.</p>':''}${brk()?'<p class="note">חזרה אחרי הפסקה: השבוע סט אחד פחות ומשקלים קלים ב־10%, כדי לחזור בלי פציעה.</p>':''}
   ${feelUI('feelF',feelFit(L))}<div class="exl">${rows}</div>${prepList(L).length?`<p class="note"><b style="color:var(--ink)">להכין לפני האימון:</b> ${prepList(L).map(esc).join(' · ')}</p>`:''}<button class="btn" onclick="start(0,${fi},${mm},0,${J(lc)},${J(sdk)})">${IC.play} התחל אימון</button></section>`}
-function runCard(sd,ok){const ro=rOff(sd),Rp=runPlan(ro),ri=runInfo(ro),mins=Math.round(Rp.reduce((a,x)=>a+x.set*(x.dur+x.rest)-x.rest,0)/60);
+function runCard(sd,ok){const ro=rOff(sd),wd=sd.getDay(),Rp=runPlan(ro,wd),ri=runInfo(ro,wd),mins=Math.round(Rp.reduce((a,x)=>a+x.set*(x.dur+x.rest)-x.rest,0)/60);
   return `<section class="card"><div class="row"><div class="grow"><div class="eye">ריצה · שבוע ${ri.wk+1}</div><h2>${ri.label}</h2></div>${ok?`<span class="tag run">${IC.ck} בוצע</span>`:''}</div>
   <div class="meta"><span class="tag run">${IC.clock} ${mins} דק׳</span><span class="tag">${ri.pos+1} מתוך ${ri.pw} השבוע</span>${ri.cut?'<span class="tag run">שבוע הקלה</span>':''}</div>
   ${feelUI('feelR',RFEEL[runKind(ri,Rp)])}
   <div class="exl">${Rp.map((x,i)=>(i===0||i===Rp.length-1)?muteRow(x.name,x.reps):`<div class="exr"><span class="ix">${IC.bolt.replace('<svg','<svg width="14" height="14"')}</span><span class="nm">${x.name}</span><span class="sp">${x.set>1&&!x.km?x.set+'×':''}${x.reps}</span></div>`).join('')}</div>
   ${(()=>{const l=S.log.filter(x=>x.k==='run'&&x.km).pop();return l?`<p class="note">ריצה אחרונה: <b class="n">${l.km.toFixed(2)}</b> ק״מ · קצב <b class="n">${pcT(l.pace)}</b> לק״מ</p>`:'<p class="note">בריצה האפליקציה מודדת מרחק וקצב עם GPS ותבקש הרשאת מיקום. המדידה עובדת רק כשהמסך דולק והאפליקציה פתוחה.</p>'})()}
-  <button class="btn run" onclick="start(1,0,0,${ro})">${IC.play} התחל ריצה</button></section>`}
+  <button class="btn run" onclick="start(1,0,0,${ro},0,${J(dk(sd))})">${IC.play} התחל ריצה</button></section>`}
 function ASM(){return S.P.assess?'':`<button class="card" onclick="go('assess')"><div class="row"><span class="ic" style="background:rgba(212,242,74,.12);color:var(--ac)">${IC.bolt}</span><div class="grow"><b>בדיקת רמה</b><div class="note">אימון ראשון שמכייל את התכנית ואת המשקלים</div></div><span style="color:var(--mut)">${IC.cl.replace('<svg','<svg width="18" height="18"')}</span></div></button>`}
 // נפח שבועי לכל שריר מול היעד, ודוח השבוע הקודם: אימונים, סטים, שיאים ותרגילים שנתקעו
 function volCard(s0){const e=s0.getTime(),wk=7*864e5,inW=(a,b)=>S.log.filter(l=>l.k==='fit'&&l.d>=a&&l.d<b),cur=inW(e,e+wk),prev=inW(e-wk,e),done={};VM.forEach(m=>done[m]=0);
@@ -1016,8 +1078,9 @@ function audioMode(){try{if(navigator.audioSession)navigator.audioSession.type=m
 function ms(){if(!('mediaSession' in navigator)||!w||w.ph==='done'||mixA())return;
   try{const m=navigator.mediaSession;m.metadata=new MediaMetadata({title:cur().name,artist:st().wu?'סט חימום':'סט '+st().s+' מתוך '+cur().set,album:'המאמן שלי'});m.playbackState='playing';['play','pause','nexttrack'].forEach(a=>m.setActionHandler(a,act));m.setActionHandler('previoustrack',back);try{m.setActionHandler('stop',act)}catch(e){}}catch(e){}}
 function start(k,d,mm,o,lc,sdk){
-  let D=k===2?assessPlan(mm):k===1?runPlan(o):(plan(mm,lc,sdk?wkMA(sdk):null)[d]||[]);if(k===0)D=[...wuFor(D),...D,CD];
-  w={D,rk:k===1?runKind(runInfo(o),D):'',Q:steps(D,k),q:0,ph:'work',t:0,tt:0,el:0,t0:Date.now(),end:0,dn:0,fd:{},k:k===1?'run':'fit',as:k===2,res:{},kgs:{},sets:{},tip:0,ask:0};if(k===1)w.rty=runInfo(o).ty;setT(T0());
+  const rwd=k===1&&sdk?(([y,m,d])=>new Date(y,m-1,d).getDay())(String(sdk).split('-').map(Number)):undefined;
+  let D=k===2?assessPlan(mm):k===1?runPlan(o,rwd):(plan(mm,lc,sdk?wkMA(sdk):null)[d]||[]);if(k===0)D=[...wuFor(D),...D,CD];
+  w={D,rk:k===1?runKind(runInfo(o,rwd),D):'',Q:steps(D,k),q:0,ph:'work',t:0,tt:0,el:0,t0:Date.now(),end:0,dn:0,fd:{},k:k===1?'run':'fit',as:k===2,res:{},kgs:{},sets:{},tip:0,ask:0};if(k===1)w.rty=runInfo(o,rwd).ty;setT(T0());
   audioMode();INT=0;INTe=0;try{if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();ctx.resume&&ctx.resume()}catch(e){}watchCtx(ctx);vLoad();
   // ההקראה באייפון נפתחת רק אחרי לחיצה: משפט פתיחה קצר בתוך הלחיצה על "התחל"
   speak(k===2?'מתחילים בבדיקת רמה, קודם חימום':'מתחילים, קודם חימום',1,0,[k===2?'goT':'go'],4);
@@ -1132,7 +1195,7 @@ function end(ok){clearInterval(tm);gStop();vStop();if(w)w.el=Math.floor((Date.no
     if(w.k==='run'&&w.g&&w.g.d>=50){const LE=S.log[S.log.length-1],g=w.g;LE.km=Math.round(g.d/10)/100;if(w.rty)LE.rty=w.rty;LE.pace=Math.round(gAvg());LE.spl=g.spl.slice();LE.rt=rtCut(g.r,150);S.log.filter(l=>l.rt).slice(0,-20).forEach(l=>delete l.rt)}if(w.as)applyAssess(w.res);applyLoads();
     // יומן שבועי: סטים שבוצעו לכל שריר ושיאים; סימון שבוע הקלה; הקלה מוקדמת כשצריך
     if(w.k==='fit'){const LE=S.log[S.log.length-1],ms={};Object.keys(w.sd||{}).forEach(n=>{const c=w.D.find(x=>x.name===n);if(!c||c.gr==='cardio'||c.gr==='warm')return;const m=exMus(c.dn||c.ln||n,c.gr==='test'?(c.pg||'legs'):c.gr);m[0].forEach(k=>ms[k]=(ms[k]||0)+w.sd[n]);m[1].forEach(k=>ms[k]=(ms[k]||0)+w.sd[n]*.5)});LE.ms=ms;LE.pr=(w.prs||[]).length;LE.sets=w.dn;
-      if(deload()){if(S.ldw!==fitWeek()&&S.dlw!==fitWeek()&&sub()<3&&!(S.fb||[]).filter(x=>x.k==='fit').slice(-3).some(x=>x.r==='hard')){S.P.sub=sub()+1;S.P.subT=Date.now();w.dlm2='סיימת מחזור שלם בלי תקיעות: עלית לדרגה '+LNS()}S.ldw=fitWeek()}else{const why=needDl();if(why){S.dlw=fitWeek()+1;w.dlm=why}}}
+      if(deload())S.ldw=fitWeek();else{const why=needDl(),fw=fitWeek();if(why){S.dlw=fw+1;w.dlm=why}else if(sinceDl()>=cyc()-1&&S.cyw!==fw+1){S.cyw=fw+1;if(sub()<3&&!(S.fb||[]).filter(x=>x.k==='fit').slice(-3).some(x=>x.r==='hard')&&!Object.keys(S.ld).some(k=>(S.ld[k].st||0)>=2)){S.P.sub=sub()+1;S.P.subT=Date.now();w.dlm2='סיימת מחזור שלם בלי תקיעות: עלית לדרגה '+LNS()}}}}
     save();w.ph='done';beep(900,.5)}else{w=null;S.v='home'}
   try{au&&au.pause()}catch(e){}try{wl&&wl.release()}catch(e){}
   try{if('mediaSession'in navigator)navigator.mediaSession.playbackState='none'}catch(e){}
@@ -1169,7 +1232,7 @@ function work(){
     <div class="wact"><button class="btn run" onclick="act()">${nc?(c.gr==='run'?'להמשיך לרוץ':'אני מוכן'):'סיים אימון'}</button></div></div>`}
   const tags=[];
   if(c.set>1||s.wu)tags.push(`<span class="tag">${s.wu?'סט חימום':(c.gr==='run'?'חזרה':'סט')+' '+s.s+' מתוך '+c.set}</span>`);
-  if(!c.t&&!c.test&&!s.wu&&c.gr!=='warm')tags.push(`<span class="tag ac">${rir()} חזרות במאגר</span>`);
+  if(!c.t&&!c.test&&!s.wu&&c.gr!=='warm')tags.push(`<span class="tag ac">${c.hb&&!o50()?'0–2':rir()} חזרות במאגר</span>`);if(c.vr&&!s.wu)tags.push(`<span class="tag run">${esc(c.vr.split(' (')[0])}</span>`);
   if(!c.t&&!c.test&&!s.wu&&gHas('muscle'))tags.push('<span class="tag">ירידה איטית · 3 שנ׳</span>');
   const tq=c.tech&&!s.wu&&s.s===c.set?TECH[c.tech]:null;if(tq)tags.push(`<span class="tag run">${tq[0]}</span>`);
   const wk=s.wu&&c.w?sugW(c):null,showT=c.gr==='warm'||c.test||w.tip;
@@ -1207,7 +1270,7 @@ function doneUI(){const run=w.k==='run',mins=Math.max(1,Math.round(w.el/60)),vol
   ${w.prs&&w.prs.length?`<section class="card"><div class="eye">שיא אישי חדש</div><div class="meta">${w.prs.map(p=>`<span class="tag ac">${IC.bolt} ${esc(p)}</span>`).join('')}</div></section>`:''}
   ${w.as?asCard():''}
   ${w.dlm2?`<section class="card"><div class="eye">דרגה חדשה</div><p>${esc(w.dlm2)}. מעכשיו יהיו קצת יותר סטים בשבוע.</p></section>`:''}
-  ${w.dlm?`<section class="card"><div class="eye">שבוע הקלה</div><p>${esc(w.dlm)}, אז שבוע האימונים הבא יהיה שבוע הקלה: פחות סטים ומשקלים קלים יותר, כדי להתאושש ולחזור חזק יותר.</p></section>`:''}
+  ${w.dlm?`<section class="card"><div class="eye">שבוע הקלה</div><p>${esc(w.dlm)}, אז שבוע האימונים הבא יהיה שבוע הקלה: כ־40% פחות סטים, אותו משקל ועצירה רחוקה יותר מכשל, כדי להתאושש ולחזור חזק יותר.</p></section>`:''}
   ${w.lm&&w.lm.length?`<section class="card list"><div class="eye" style="padding-bottom:10px">בפעם הבאה</div>${w.lm.map(m=>`<div class="set"><div class="row"><b>${esc(m[0])}</b><span class="n ${m[2]>0?'up':m[2]<0?'dn':''}">${m[2]>0?'↑ ':m[2]<0?'↓ ':''}${m[1]}</span></div></div>`).join('')}</section>`:''}
   ${fbUI()}<button class="btn" onclick="w=null;S.v='home';R()">חזרה לתכנית</button>`}
 function asCard(){const A=S.P.assess||{},r=A.res||{},GW={push:'דחיפה (חזה, כתפיים, תלת־ראשי)',pull:'משיכה (גב ודו־ראשי)',legs:'רגליים',core:'ליבה'};
@@ -1225,7 +1288,7 @@ function asNext(){const P=S.P,gs=gls(),gk=gb(gs[0]||P.goal),g=G[gk]||G.muscle,F=
    `<b>לוח שבועי:</b> ${L.length} אימוני כוח בשבוע${F.length?' (ימי '+F.map(d=>DN[d]).join(', ')+')':''}, כל אחד כ־${mins.length?Math.min(...mins)+(Math.max(...mins)!==Math.min(...mins)?'–'+Math.max(...mins):''):P.min||45} דקות כולל חימום ממוקד ושחרור, עד ${sets} סטים באימון.`,
    `<b>רמה ${LNS()} (מתוך 3 דרגות ברמה):</b> יעד של כ־${VT9[L9()]} סטים בשבוע לכל שריר גדול בתחילת המחזור, ועד ${VT9[L9()]+4} בשבוע השיא. מסיימים כל סט כשנשארות בערך ${rir()} חזרות ״במאגר״ (כלומר, היית יכול לעשות עוד כמה חזרות בטכניקה טובה).`,
    `<b>התקדמות:</b> כשמגיעים לראש טווח החזרות בכל הסטים, בפעם הבאה המשקל עולה. בתרגילי משקל גוף עולים לגרסה קשה יותר בסולם. אם לא מגיעים לתחתית הטווח, יורדים.`,
-   `<b>מחזור:</b> העומס עולה בהדרגה במשך ${cyc()-1} שבועות, ואז שבוע הקלה עם פחות סטים כדי להתאושש. שבוע הקלה יכול להגיע מוקדם אם תרגילים נתקעים או שהמשוב ״קשה מדי״.`,
+   `<b>מחזור:</b> העומס עולה בהדרגה במשך ${cyc()} שבועות (בסיס, העמסה, שיא), ואז מתחיל מחזור חדש. שבוע הקלה מגיע רק כשצריך: כשתרגילים נתקעים או שהמשוב ״קשה מדי״ כמה פעמים, ולא יותר מפעם ב־6 שבועות${S.P.lvl==='b'?' (למתחילים לא ב־8 השבועות הראשונים)':''}.`,
    (P.assess||{}).weak?`<b>נקודה לשיפור:</b> ${GN2[P.assess.weak]} מקבלת עוד 2 סטים בשבוע.`:'',
    P.focus?`<b>דגש:</b> ${GN2[P.focus]} מקבל עוד נפח.`:'',
    lim.length?`<b>שמירה על:</b> ${[...new Set(lim)].map(x=>M[x]).join(', ')}. תרגילים שמעמיסים שם לא ייכנסו.`:'',
