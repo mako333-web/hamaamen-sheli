@@ -768,7 +768,7 @@ function settings(){const P=S.P,OT=(k,t,n)=>`<div class="set"><div class="row"><
    <div class="set"><b>דגש</b>${chs('focus',[['','ללא'],['push','חזה וכתפיים'],['pull','גב'],['legs','רגליים'],['core','בטן']])}</div>
   </section></div>
   <div class="grp"><h2>שליטה בזמן אימון (גם עם מוזיקה)</h2><section class="card list">
-   ${OT('vo','הקראה קולית','חצי זמן, כמה נשאר כל 10 שניות, וצפצוף ב־3 השניות האחרונות')}
+   ${OT('vo','הקראה קולית','חצי זמן, עוד 10 שניות, וצפצוף ב־3 השניות האחרונות')}
    ${OT('mus','מוזיקה ברקע','ההקראה והצפצופים מתערבבים עם המוזיקה ולא עוצרים אותה. באייפון צריך שמתג השקט יהיה כבוי')}
    <div class="set"><div class="row"><b>ידיים חופשיות<div class="note">כל סט נגמר לבד, עם צפצוף ספירה לאחור</div></b><div class="seg" style="width:120px"><button class="${P.hf?'':'on'}" aria-pressed="${!(P.hf)}" onclick="setP('hf',0)">כבוי</button><button class="${P.hf?'on':''}" aria-pressed="${!!(P.hf)}" onclick="setP('hf',1)">פעיל</button></div></div>${P.hf?`<div class="fld"><span>שניות לחזרה</span><div class="chips">${[2.5,3,3.5,4,5].map(v=>`<button class="chip ${(P.rs||3.5)===v?'on':''}" aria-pressed="${!!((P.rs||3.5)===v)}" onclick="setP('rs',${v})">${v}</button>`).join('')}</div></div>`:''}</div>
    <div class="set"><div class="row"><b>נגיעה בכל המסך<div class="note">נגיעה בכל מקום מסיימת סט או מדלגת על מנוחה</div></b><div class="seg" style="width:120px"><button class="${P.tap?'':'on'}" aria-pressed="${!(P.tap)}" onclick="setP('tap',0)">כבוי</button><button class="${P.tap?'on':''}" aria-pressed="${!!(P.tap)}" onclick="setP('tap',1)">פעיל</button></div></div></div>${SCUT?`
@@ -858,13 +858,13 @@ function silence(){const n=8000,b=new Uint8Array(44+n),dv=new DataView(b.buffer)
    היו מתנגנים כולם יחד ברגע החזרה (זה הצפצוף הלא ברור). QUIET = השעון מדביק את מה שעבר בזמן שהאפליקציה הייתה סגורה */
 let QUIET=0;
 function beep(f,d){if(QUIET||document.hidden||!ctx||ctx.state!=='running')return;try{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;g.gain.value=.25;o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+d)}catch(e){}try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}}
-/* הקראה קולית בעברית (גם כשמוזיקה מתנגנת): חצי זמן, כל 10 שניות כמה נשאר, וצפצוף בכל אחת מ־3 השניות האחרונות */
+/* הקראה קולית בעברית (גם כשמוזיקה מתנגנת): חצי זמן, עוד 10 שניות, וצפצוף בכל אחת מ־3 השניות האחרונות */
 let HEV=null;const heVoice=()=>{try{if(!HEV)HEV=speechSynthesis.getVoices().find(v=>/^(he|iw)/i.test(v.lang))||null}catch(e){}return HEV};
 try{speechSynthesis.addEventListener('voiceschanged',()=>{HEV=null;heVoice()})}catch(e){}
 const voOn=()=>S.P.vo!==0&&'speechSynthesis' in window;
 function speak(t,force){if(!voOn()||QUIET||(!force&&document.hidden))return;try{const u=new SpeechSynthesisUtterance(t),v=heVoice();u.lang=v?v.lang:'he-IL';if(v)u.voice=v;u.rate=1.05;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 function secTxt(t){const m=Math.floor(t/60),s=t%60;return 'עוד '+(m?(m===1?'דקה':m+' דקות')+(s?' ו־'+s+' שניות':''):s+' שניות')}
-function cue(t,T){if(t<=3){beep(500,.08);return}if(T<20||t>=T-2)return;const h=Math.round(T/2);if(t===h)speak('חצי זמן');else if(t%10===0&&Math.abs(t-h)>3)speak(secTxt(t))}
+function cue(t,T){if(t<=3){beep(500,.08);return}if(T<20||t>=T-2)return;const h=Math.round(T/2);if(t===h&&h>12)speak('חצי זמן');else if(t===10)speak('עוד 10 שניות')}
 /* מוזיקה ברקע (iPhone): הצפצופים וההקראה מתערבבים עם המוזיקה במקום לעצור אותה.
    בלי מוזיקה ברקע מנגנים שקט כדי שכפתור האוזניות ישלוט באימון */
 const mixA=()=>mfree()||S.P.mus!==0;
