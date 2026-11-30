@@ -967,7 +967,7 @@ try{const a=asess();a&&a.addEventListener&&a.addEventListener('statechange',()=>
 function wakeA(user){const a=asess();if((ctx&&ctx.state==='interrupted')||(a&&a.state==='interrupted'))return;if(user){INT=0;INTe=0}else if(intr())return;try{ctx&&ctx.resume&&ctx.resume()}catch(e){}try{au&&au.paused&&au.play().catch(()=>{})}catch(e){}}
 let lastBp=0;
 function beep(f,d){if(QUIET||document.hidden||!ctx||ctx.state!=='running'||intr())return;lastBp=Date.now()+d*1000;try{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;g.gain.value=.25;o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+d)}catch(e){}try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}}
-/* הקראה קולית בעברית: רק "חצי זמן", "עוד 10 שניות", הכרזת קילומטר בריצה, ו־3 צפצופים בסוף.
+/* הקראה קולית בעברית: רק "חצי מהזמן עבר", "עוד 10 שניות", הכרזת קילומטר בריצה, ו־3 צפצופים בסוף.
    הקלטות קול (תיקייה voice/) מתנגנות דרך מנגנון הצפצופים, ולכן מתערבבות עם המוזיקה ולא עוצרות אותה.
    כשאין הקלטה מתאימה, הטלפון מקריא בעצמו (באייפון זה עוצר את המוזיקה, מגבלה של Safari).
    כל ההקראות עוברות בתור אחד: אחת אחרי השנייה, אף פעם לא על הצפצופים של 3 השניות האחרונות */
@@ -1008,7 +1008,7 @@ function speak(t,force,km,parts,ttl){if(!voOn()||QUIET||intr()||(runQuiet()&&!km
   VQ.push({t,force,parts:parts&&parts.length?parts:null,at:Date.now(),exp:Date.now()+(ttl||20)*1000});vPump()}
 function secTxt(t){const m=Math.floor(t/60),s=t%60;return 'עוד '+(m?(m===1?'דקה':m+' דקות')+(s?' ו־'+s+' שניות':''):s+' שניות')}
 function cue(t,T){if(t<=3){beep(500,.08);return}if(T<20||t>=T-2)return;if(w&&w.g&&w.g.hold>Date.now())return;const h=Math.round(T/2);
-  if(t===h&&h>12)speak('חצי זמן',0,0,['half'],3);else if(t===10&&Math.abs(t-h)>3)speak(secTxt(10),0,0,['ten'],2)}
+  if(t===h&&h>12)speak('חצי מהזמן עבר',0,0,['half'],3);else if(t===10&&Math.abs(t-h)>3)speak(secTxt(10),0,0,['ten'],2)}
 /* מוזיקה ברקע (iPhone): הצפצופים וההקראה מתערבבים עם המוזיקה במקום לעצור אותה.
    בלי מוזיקה ברקע מנגנים שקט כדי שכפתור האוזניות ישלוט באימון */
 const mixA=()=>mfree()||S.P.mus!==0;
