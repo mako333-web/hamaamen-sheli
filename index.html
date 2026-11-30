@@ -979,7 +979,7 @@ const runQuiet=()=>!!(w&&w.k==='run'&&(w.D||[]).some(c=>c.km));
 const VC={b:{},ok:0,ld:0},VQ=[];let vBusy=0,vSrc=null,vEnd=0;
 const VKEYS=['half','ten','go','goT','km','pace','fast','slow','up','down','ok',...Array.from({length:60},(_,i)=>'n'+i)];
 function vLoad(){if(VC.ld||!ctx||!window.fetch)return;VC.ld=1;
-  fetch('voice/list.json').then(r=>r.ok?r.json():[]).then(L=>Promise.all((L||[]).filter(k=>VKEYS.includes(k)).map(k=>fetch('voice/'+k+'.mp3').then(r=>r.ok?r.arrayBuffer():null).then(a=>a&&new Promise(ok=>{try{const p=ctx.decodeAudioData(a,b=>{VC.b[k]=b;ok()},()=>ok());p&&p.catch&&p.catch(()=>ok())}catch(e){ok()}})).catch(()=>{})))).then(()=>{VC.ok=Object.keys(VC.b).length>0}).catch(()=>{})}
+  fetch('voice/list.json').then(r=>r.ok?r.json():[]).then(L=>Promise.all((L||[]).filter(k=>VKEYS.includes(k)).map(k=>fetch('voice/'+k+'.mp3').then(r=>r.ok?r.arrayBuffer():null).then(a=>a&&new Promise(ok=>{try{const p=ctx.decodeAudioData(a,b=>{VC.b[k]=b;ok()},()=>ok());p&&p.catch&&p.catch(()=>ok())}catch(e){ok()}})).catch(()=>{})))).then(()=>{VC.ok=Object.keys(VC.b).length>0;VC.done=1;vPump()}).catch(()=>{VC.done=1})}
 // משפט בהקלטות: קילומטר 3, קצב 5:20
 function numP(n){n=Math.round(n);return n>=0&&n<60?['n'+n]:null}
 function paceParts(s){s=Math.round(s);const m=Math.floor(s/60),x=s%60;if(m>=60)return [];return ['pace','n'+m,...(x<10?['n0','n'+x]:['n'+x])]}
@@ -990,6 +990,8 @@ function toBeeps(){if(!w||w.ph==='done'||w.ask||(w.ph==='rest'&&w.hold))return I
 function vPump(){if(vBusy&&Date.now()>vEnd+4000)vBusy=0;if(vBusy||!VQ.length)return;const now=Date.now();
   while(VQ.length&&VQ[0].exp<now)VQ.shift();if(!VQ.length)return;
   if(intr()||QUIET||now<lastBp+250)return;const it=VQ[0];if(!it.force&&document.hidden)return;
+  // ההקלטות עדיין נטענות (בתחילת אימון): מחכים להן ולא מקריאים בקול הטלפון שעוצר את המוזיקה
+  if(it.parts&&VC.ld&&!VC.done&&now-it.at<4000)return;
   const d=vDur(it);if(d>toBeeps())return;
   VQ.shift();vBusy=1;vEnd=now+d*1000;const done=()=>{vBusy=0;vSrc=null;setTimeout(vPump,150)};
   if(it.parts&&it.parts.every(k=>VC.b[k])&&ctx&&ctx.state==='running'){
@@ -1003,7 +1005,7 @@ setInterval(vPump,250);
 document.addEventListener('pointerdown',()=>{if(w&&w.ph!=='done')wakeA(1)},true);
 // speak(טקסט, force=גם כשהמסך כבוי, km=מותר גם בריצה שקטה, parts=מפתחות הקלטה). ttl = כמה שניות מותר לחכות בתור
 function speak(t,force,km,parts,ttl){if(!voOn()||QUIET||intr()||(runQuiet()&&!km)||(!force&&document.hidden))return;
-  VQ.push({t,force,parts:parts&&parts.length?parts:null,exp:Date.now()+(ttl||20)*1000});vPump()}
+  VQ.push({t,force,parts:parts&&parts.length?parts:null,at:Date.now(),exp:Date.now()+(ttl||20)*1000});vPump()}
 function secTxt(t){const m=Math.floor(t/60),s=t%60;return 'עוד '+(m?(m===1?'דקה':m+' דקות')+(s?' ו־'+s+' שניות':''):s+' שניות')}
 function cue(t,T){if(t<=3){beep(500,.08);return}if(T<20||t>=T-2)return;if(w&&w.g&&w.g.hold>Date.now())return;const h=Math.round(T/2);
   if(t===h&&h>12)speak('חצי זמן',0,0,['half'],3);else if(t===10&&Math.abs(t-h)>3)speak(secTxt(10),0,0,['ten'],2)}
