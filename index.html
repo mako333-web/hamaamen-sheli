@@ -172,6 +172,7 @@ details.in>.body{display:flex;flex-direction:column;gap:12px;padding-top:8px}
 .awr2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center}
 .awr2 b{font-weight:500}
 /* weights table: real <table> so screen readers announce column headers */
+.rmap.on{height:260px;border-radius:14px;overflow:hidden;margin-top:10px;background:var(--sf2)}.rmap.on>svg{display:none}.rmap .leaflet-control-attribution{font-size:10px}
 .sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .awtb{width:100%;border-collapse:collapse}
 .awtb caption{text-align:start}
@@ -561,12 +562,52 @@ function eqNeed(c){const k=eqKeys(c),kg=kgOf(c),h=kg?ldHint(c.ek,kg):'';return k
 function prepList(D){const m=new Map();(D||[]).forEach(c=>{if(c.gr==='warm'||c.gr==='run')return;const ks=eqKeys(c),kg=kgOf(c);ks.forEach((k,i)=>{if(!m.has(k))m.set(k,new Set());if(kg&&i===0)m.get(k).add(kg)})});
   return[...m].map(([k,v])=>k+(v.size?': '+[...v].sort((a,b)=>a-b).join(', ')+' ק״ג':''))}
 
-/* running */
-const RP={b:[[8,60,90],[6,120,90],[5,180,90],[4,300,120],[3,480,120],[2,720,120],[1,1200,0],[1,1500,0],[1,1800,0]],m:[[5,180,60],[4,300,60],[3,480,60],[2,720,60],[1,1200,0],[1,1500,0],[1,1800,0],[1,2100,0]],a:[[4,360,60],[3,600,60],[2,900,60],[1,1500,0],[1,1800,0],[1,2100,0],[1,2400,0],[1,2700,0]]};
-const PD={b:450,m:390,a:330},LS={b:2,m:4,a:6},LC={b:8,m:12,a:16};
+/* running: תכנית לפי מחקר (80/20 של Seiler, קצבים יחסיים בסגנון Daniels, אינטרוולים קצרים של Billat ו-Rønnestad).
+   קצב היעד בהגדרות (S.P.pace) = קצב טמפו (סף): אפשר להחזיק אותו בערך שעה. כל שאר הקצבים יחסיים אליו, בשניות לק״מ */
+const PD={b:450,m:390,a:330},RZ={E:60,T:0,I:-15,R:-25};
+// בסיס למתחילים: ריצה/הליכה [חזרות, ריצה, הליכה] עד 20 דקות רצופות
+const RB=[[8,60,90],[6,120,90],[5,180,90],[4,300,120],[3,480,120],[2,720,120]];
+// אינטרוולים, מתחלפים כל פעם: [שם, עבודה, התאוששות, ריצה קלה בהתאוששות, קצב, חזרות לפי התקדמות ([סדרות, חזרות] = סדרות עם 3 דק׳ ביניהן)]
+const RI={b:[['30 שניות מהר',30,60,0,'R',[6,8,10,12]],['דקה מהר',60,90,0,'I',[5,6,8]],['2 דקות',120,120,0,'I',[4,5,6]]],
+ m:[['30/30',30,30,1,'R',[10,12,15,18,20]],['דקה/דקה',60,60,1,'I',[6,8,10,12]],['3 דקות',180,120,1,'I',[4,5,6]]],
+ a:[['30/15',30,15,1,'R',[[2,10],[2,12],[3,10],[3,12],[3,13]]],['90 שניות',90,60,1,'I',[8,10,12]],['4 דקות',240,120,1,'I',[4,5,6]]]};
+// טמפו: [חזרות, דקות], דקה ריצה קלה ביניהן. חזרה אחת = טמפו רציף
+const RT={b:[[3,3],[3,4],[3,5],[2,8],[1,15],[1,18]],m:[[3,5],[3,6],[3,8],[2,12],[1,20],[1,25]],a:[[3,8],[4,8],[3,10],[2,15],[1,25],[1,30]]};
+const RE={b:[20,35],m:[30,45],a:[40,60]},LS={b:3,m:5,a:8},LC={b:10,m:16,a:22};
+// סדר הריצות בשבוע לפי מספר ימי ריצה. Q = אינטרוולים ופעם הבאה טמפו. רוב הריצות קלות (80/20)
+const RW={2:'QL',3:'QEL',4:'IETL',5:'IETEL',6:'IETEEL',7:'IETEEEL'};
+const RN={B:'ריצה והליכה',I:'אינטרוולים',T:'ריצת טמפו',E:'ריצה קלה',L:'ריצה ארוכה וקלה'};
+// איך זה צריך להרגיש: מבחן הדיבור, נשימה ודופק (באחוזים מהדופק המקסימלי, בערך)
+const FEEL={B:'הריצה איטית מספיק כדי לדבר במשפטים. בהליכה הנשימה נרגעת לגמרי לפני קטע הריצה הבא. אם אי אפשר לדבר בזמן הריצה, לרוץ לאט יותר.',
+ E:'קל ונינוח: אפשר לדבר במשפטים מלאים, הנשימה רגועה, דופק בערך 65–75% מהמקסימום. אם מתנשפים, להאט גם אם זה מרגיש איטי מדי. ככה בונים סיבולת בלי להתעייף.',
+ L:'קל ונינוח לאורך כל הדרך: אפשר לדבר במשפטים, דופק בערך 65–75% מהמקסימום. בסוף אמורה להיות עייפות נעימה ברגליים, לא תשישות. מים לפני, ואם יותר משעה גם תוך כדי.',
+ T:'״נוח־קשה״: אפשר להגיד כמה מילים, לא משפט שלם. נשימה עמוקה וקצבית, דופק בערך 85–90%. מרגיש שהיה אפשר להמשיך עוד קצת. אם בסוף נאלצים להאט, התחלת מהר מדי.',
+ I:'קשה: רק מילה או שתיים. הנשימה כבדה ומהירה, והדופק מטפס קרוב למקסימום בסוף כל חזרה. החזרה האחרונה קשה אבל באותו קצב כמו הראשונה. אם הקצב נופל בהרבה, לעצור.',
+ R:'מהיר וחד אבל לא ספרינט מלא, בערך 90% מהמהירות. צעדים קלים ומהירים, ידיים עובדות. הנשימה נהיית כבדה רק אחרי כמה חזרות. בהתאוששות ריצה איטית מאוד, עד שהנשימה נרגעת.'};
 function rOff(D){const t=new Date(),a=new Date(t.getFullYear(),t.getMonth(),t.getDate());let c=0;for(let d=new Date(a),i=0;d<D&&i<400;d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1),i++)if(S.cal.run.includes(d.getDay())&&!S.log.some(l=>l.k==='run'&&l.dk===dk(d)))c++;return c}
-function runInfo(o){const lv=RL(),P=RP[lv]||RP.b,n=S.log.filter(l=>l.k==='run').length+(o||0),pw=Math.max(2,S.cal.run.length),wk=Math.floor(n/pw),pos=n%pw,cut=wk>0&&wk%4===3,pi=Math.max(0,wk-Math.floor(wk/4)-(cut?1:0)),pace=S.P.pace||PD[lv]||450,easy=pace+45,lk=Math.min(LC[lv]||8,Math.round((LS[lv]||2)*Math.pow(1.1,pi)*(cut?.75:1)*2)/2),km=Math.max(1,Math.round(lk)),row=P[Math.min(P.length-1,pi)].slice();if(cut)row[0]=Math.max(1,Math.round(row[0]*.75));const kind=pos===0?'table':pos===pw-1?'long':'pace',mk=(name,k,d)=>({name,set:k,reps:k+' ק״מ · '+fmt(d)+' לק״מ',t:true,dur:d,rest:0,gr:'run',km:1});return{P,wk,pos,pw,s:row,cut,label:kind==='table'?'אינטרוולים':kind==='long'?'ריצה ארוכה וקלה':'ריצה בקצב יעד',pace:kind==='long'?mk('ריצה ארוכה וקלה',km,easy):kind==='pace'?mk('ריצה בקצב יעד',Math.max(1,Math.round(km*.6)),pace):null}}
-function runPlan(o){const r=runInfo(o),W={name:'חימום – הליכה מהירה',set:1,reps:'5 דק׳',t:true,dur:300,rest:0,gr:'run'},C={name:'הליכה לשחרור',set:1,reps:'5 דק׳',t:true,dur:300,rest:0,gr:'run'};if(r.pace)return[W,r.pace,C];const c=r.s;return[W,{name:c[0]>1?'ריצה קלה':'ריצה רציפה',set:c[0],reps:fmt(c[1])+' ריצה'+(c[2]?' + '+fmt(c[2])+' הליכה':''),t:true,dur:c[1],rest:c[2],gr:'run'},C]}
+function runInfo(o){const lv=RP0(),n=S.log.filter(l=>l.k==='run').length+(o||0),pw=Math.max(2,Math.min(7,S.cal.run.length)),wk=Math.floor(n/pw),pos=n%pw,cut=wk>0&&wk%4===3,pi=Math.max(0,wk-Math.floor(wk/4)-(cut?1:0)),pace=S.P.pace||PD[lv]||450;
+  // מתחילים שעוד לא רצים 20 דקות ברצף: קודם בסיס של ריצה/הליכה
+  const bb=lv==='b'&&(S.P.rc||0)<20,base=bb&&pi<RB.length,pj=bb?Math.max(0,pi-RB.length):pi;let ty=base?'B':(lv==='a'&&pw===3?'ITL':RW[pw])[pos];if(ty==='Q')ty=wk%2?'T':'I';
+  const iv=ty==='I'?RI[lv][(pw===2?Math.floor(wk/2):wk)%3]:null,fl=iv&&iv[4]==='R'?'R':ty;
+  return{lv,wk,pos,pw,pi:pj,bi:pi,cut,pace,ty,iv,feel:FEEL[fl],label:RN[ty]+(iv?' · '+iv[0]:'')}}
+const RP0=()=>({b:'b',m:'m',a:'a'})[RL()]||'b';
+// הריצה הארוכה: עלייה הדרגתית, ולא יותר מ־10% מעל הריצה הכי ארוכה ב־30 הימים האחרונים (Frandsen 2025)
+function longKm(r){let k=Math.min(LC[r.lv],LS[r.lv]*Math.pow(1.08,r.pi));const mx=Math.max(0,...S.log.filter(l=>l.k==='run'&&l.km&&Date.now()-l.d<30*864e5).map(l=>l.km));
+  if(mx>=1)k=Math.min(k,Math.max(2,mx*1.1));if(r.cut)k*=.75;return Math.max(1.5,Math.round(k*2)/2)}
+function runPlan(o){const r=runInfo(o),p=r.pace,ez=p+RZ.E,lv=r.lv,jg=lv!=='b',cut=x=>r.cut?Math.max(1,Math.round(x*.75)):x,
+  tm=d=>d<60?d+' שנ׳':d%60?fmt(d)+' דק׳':d/60+' דק׳',seg=(name,set,dur,rest,x)=>Object.assign({name,set,t:true,dur,rest,gr:'run',reps:tm(dur)+(set>1&&rest?' + '+tm(rest)+(x&&x.rj?' ריצה קלה':' הליכה'):'')},x||{}),
+  W=jg&&(r.ty==='I'||r.ty==='T')?seg('חימום – ריצה קלה',1,600,0,{reps:'10 דק׳',pmax:p+30,tips:[FEEL.E]}):seg('חימום – הליכה מהירה',1,300,0,{reps:'5 דק׳'}),
+  C=seg('הליכה לשחרור',1,300,0,{reps:'5 דק׳'}),tips=[r.feel];let M=[];
+  if(r.ty==='B'){const c=RB[Math.min(r.bi,RB.length-1)];M=[seg(c[0]>1?'ריצה קלה':'ריצה רציפה',cut(c[0]),c[1],c[2],{tips})]}
+  else if(r.ty==='I'){const v=r.iv,L=v[5],x=L[Math.min(L.length-1,Math.floor((r.pw===2?Math.floor(r.pi/2):r.pi)/3))],pc=p+RZ[v[4]],o2={rj:v[3],pc,tips};
+    if(Array.isArray(x)){const k=cut(x[1]);for(let s=0;s<x[0];s++){if(s)M.push(seg('ריצה קלה בין הסדרות',1,180,0,{reps:'3 דק׳',tips:['ריצה איטית מאוד או הליכה, עד שהנשימה נרגעת לגמרי.']}));M.push(seg('סדרה '+(s+1)+' · '+v[0],k,v[1],v[2],o2))}}
+    else M=[seg(v[0]+' בקצב '+fmt(pc),cut(x),v[1],v[2],o2)]}
+  else if(r.ty==='T'){const x=RT[lv][Math.min(RT[lv].length-1,Math.floor(r.pi/2))];M=[x[0]>1?seg('טמפו בקצב '+fmt(p),cut(x[0]),x[1]*60,60,{rj:1,pc:p,tips}):seg('טמפו רציף בקצב '+fmt(p),1,(r.cut?Math.round(x[1]*.75):x[1])*60,0,{pc:p,tips})]}
+  else if(r.ty==='E'){const m=Math.min(RE[lv][1],RE[lv][0]+2.5*r.pi)*(r.cut?.8:1),mm=Math.round(m/5)*5;M=[seg('ריצה קלה',1,mm*60,0,{reps:mm+' דק׳ · '+fmt(ez)+' לק״מ או לאט יותר',pmax:p+30,tips})];
+    // האצות קצרות בסוף ריצה קלה: משפרות טכניקה ומהירות בלי עייפות
+    if(jg)M.push(seg('האצות קצרות',lv==='a'?6:4,20,60,{tips:['האצה הדרגתית לכ־90% מהמהירות, צעדים קלים ומהירים, בלי להתאמץ עד הסוף. בין האצה להאצה הליכה.']}))}
+  else{const km=longKm(r);M=[seg('ריצה ארוכה וקלה',1,Math.round(km*ez),0,{km,reps:km+' ק״מ · '+fmt(ez)+' לק״מ או לאט יותר',pmax:p+30,tips})]}
+  return[W,...M,C]}
 
 /* ---------- wizard ---------- */
 function wtop(i){const tot=Q.length+2;return `<div class="row">${i?`<button class="ic" onclick="S.q--;R()" aria-label="חזרה">${IC.cr}</button>`:''}<div class="prog grow"><i style="width:${(i+1)/tot*100}%"></i></div><span class="eye n">${i+1}/${tot}</span></div>`}
@@ -617,7 +658,7 @@ function feelFit(L){const r=rir(),dl=deload(),pk=phase()===2,str=gb(gls()[0]||S.
   a.push('<b>מה לא בסדר:</b> כאב חד או דוקר במפרק, סחרחורת, או כאב שמחמיר. אז עוצרים את התרגיל.');
   return a}
 // סוג הריצה לפי שם האימון, כדי שיעבוד גם כשתוכנית הריצה משתנה
-function runKind(ri,Rp){const l=(ri&&ri.label)||'',m=(Rp||[])[1]||{};if(/קלה|רציפה|הליכה/.test(m.name||''))return m.set>1&&m.rest?'rw':'easy';return /ארוכ|קל|נפח|התאוששות/.test(l)?'easy':/קצב|טמפו|סף/.test(l)?'tempo':/אינטרוול|מהירות|גבעות|חזרות/.test(l)?(RL()==='b'&&m.rest&&m.rest>=60?'rw':'int'):'easy'}
+function runKind(ri,Rp){if(ri&&ri.ty)return({B:'rw',I:'int',T:'tempo',E:'easy',L:'easy'})[ri.ty]||'easy';const l=(ri&&ri.label)||'',m=(Rp||[])[1]||{};if(/קלה|רציפה|הליכה/.test(m.name||''))return m.set>1&&m.rest?'rw':'easy';return /ארוכ|קל|נפח|התאוששות/.test(l)?'easy':/קצב|טמפו|סף/.test(l)?'tempo':/אינטרוול|מהירות|גבעות|חזרות/.test(l)?(RL()==='b'&&m.rest&&m.rest>=60?'rw':'int'):'easy'}
 const RFEEL={
  int:['<b>בקטעים המהירים:</b> מאמץ 8–9 מתוך 10. נשימה כבדה ומהירה, אפשר להגיד רק מילה או שתיים. הדופק מגיע לכ־90% מהמקסימום לקראת סוף כל קטע.','<b>בהתאוששות:</b> הנשימה נרגעת עד שאפשר להגיד משפט קצר, ואז הקטע הבא.','<b>סימן שזה נכון:</b> הקטע האחרון קשה מאוד אבל באותו קצב כמו הראשון. אם הקצב נשבר באמצע, התחלת מהר מדי.'],
  rw:['<b>בקטעי הריצה:</b> מאמץ 5–6 מתוך 10. אפשר לדבר במשפטים קצרים. אם אי אפשר לדבר בכלל, להאט.','<b>בהליכה:</b> הליכה מהירה, הנשימה נרגעת לגמרי לפני הקטע הבא.','<b>סימן שזה נכון:</b> מסיימים עם תחושה שהיה אפשר לעשות עוד קטע אחד.'],
@@ -639,7 +680,7 @@ function fitCard(L,mm,sdk,fi,ok,lc){
   <div class="fld"><span>איפה מתאמנים${dk(new Date())===sdk?' היום':''}?</span><div class="chips">${LOC.map(o=>`<button class="chip ${lc===o[0]?'on':''}" aria-pressed="${lc===o[0]}" onclick="setLc(${J(sdk)},${J(o[0])})">${o[1]}</button>`).join('')}</div></div></div></details>
   ${L.sh?`<p class="note">האימון קוצר ל־${mm} דק׳: התרגילים הראשיים נשמרו, המנוחה בתרגילי העזר קצרה יותר, וחלק מהסטים החסרים עברו לאימוני הכוח האחרים השבוע.</p>`:''}${L.preRun?'<p class="note">מחר ריצה, אז היום יש פחות סטים לרגליים.</p>':''}${L.sameRun?'<p class="note">היום יש גם ריצה: עדיף לרוץ אחרי אימון הכוח או בהפרש של כמה שעות.</p>':''}
   ${feelUI('feelF',feelFit(L))}<div class="exl">${rows}</div>${prepList(L).length?`<p class="note"><b style="color:var(--ink)">להכין לפני האימון:</b> ${prepList(L).map(esc).join(' · ')}</p>`:''}<button class="btn" onclick="start(0,${fi},${mm},0,${J(lc)},${J(sdk)})">${IC.play} התחל אימון</button></section>`}
-function runCard(sd,ok){const ro=rOff(sd),Rp=runPlan(ro),ri=runInfo(ro),mins=Math.round(Rp.reduce((a,x)=>a+x.set*(x.dur+x.rest),0)/60);
+function runCard(sd,ok){const ro=rOff(sd),Rp=runPlan(ro),ri=runInfo(ro),mins=Math.round(Rp.reduce((a,x)=>a+x.set*(x.dur+x.rest)-x.rest,0)/60);
   return `<section class="card"><div class="row"><div class="grow"><div class="eye">ריצה · שבוע ${ri.wk+1}</div><h2>${ri.label}</h2></div>${ok?`<span class="tag run">${IC.ck} בוצע</span>`:''}</div>
   <div class="meta"><span class="tag run">${IC.clock} ${mins} דק׳</span><span class="tag">${ri.pos+1} מתוך ${ri.pw} השבוע</span>${ri.cut?'<span class="tag run">שבוע הקלה</span>':''}</div>
   ${feelUI('feelR',RFEEL[runKind(ri,Rp)])}
@@ -823,7 +864,7 @@ function settings(){const P=S.P,OT=(k,t,n)=>`<div class="set"><div class="row"><
    <div class="set"><b>דגש</b>${chs('focus',[['','ללא'],['push','חזה וכתפיים'],['pull','גב'],['legs','רגליים'],['core','בטן']])}</div>
   </section></div>
   <div class="grp"><h2>שליטה בזמן אימון (גם עם מוזיקה)</h2><section class="card list">
-   ${OT('vo','הקראה קולית','חצי זמן, עוד 10 שניות, וצפצוף ב־3 השניות האחרונות. בריצה: רק באינטרוולים, ובשאר הריצות רק כל קילומטר')}
+   ${OT('vo','הקראה קולית','חצי זמן, עוד 10 שניות, וצפצוף ב־3 השניות האחרונות. בריצה: רק באינטרוולים, ובשאר הריצות רק כל קילומטר ומשוב קצב כל 400 מ׳')}
    ${OT('mus','מוזיקה ברקע','ההקראה והצפצופים מתערבבים עם המוזיקה ולא עוצרים אותה. באייפון צריך שמתג השקט יהיה כבוי')}
    <div class="set"><div class="row"><b>ידיים חופשיות<div class="note">כל סט נגמר לבד, עם צפצוף ספירה לאחור</div></b><div class="seg" style="width:120px"><button class="${P.hf?'':'on'}" aria-pressed="${!(P.hf)}" onclick="setP('hf',0)">כבוי</button><button class="${P.hf?'on':''}" aria-pressed="${!!(P.hf)}" onclick="setP('hf',1)">פעיל</button></div></div>${P.hf?`<div class="fld"><span>שניות לחזרה</span><div class="chips">${[2.5,3,3.5,4,5].map(v=>`<button class="chip ${(P.rs||3.5)===v?'on':''}" aria-pressed="${!!((P.rs||3.5)===v)}" onclick="setP('rs',${v})">${v}</button>`).join('')}</div></div>`:''}</div>
    <div class="set"><div class="row"><b>נגיעה בכל המסך<div class="note">נגיעה בכל מקום מסיימת סט או מדלגת על מנוחה</div></b><div class="seg" style="width:120px"><button class="${P.tap?'':'on'}" aria-pressed="${!(P.tap)}" onclick="setP('tap',0)">כבוי</button><button class="${P.tap?'on':''}" aria-pressed="${!!(P.tap)}" onclick="setP('tap',1)">פעיל</button></div></div></div>${SCUT?`
@@ -831,7 +872,8 @@ function settings(){const P=S.P,OT=(k,t,n)=>`<div class="set"><div class="row"><
   </section></div>
   <div class="grp"><h2>לוח שבועי</h2><section class="card list"><div class="set"><b>ימי כוח</b>${days(0)}</div><div class="set"><b>ימי ריצה</b>${days(1)}</div>${schedNote().length?`<div class="set"><b>שיבוץ חכם</b>${schedNote().map(t=>`<p class="note">${t}</p>`).join('')}</div>`:''}</section></div>
   <div class="grp"><h2>ריצה וגוף</h2><section class="card list">
-   <div class="set"><div class="row"><b>קצב יעד לק״מ<div class="note">דקות לק״מ. פחות זמן = ריצה מהירה יותר</div></b><div class="stp"><button onclick="setP('pace',${Math.max(240,pc-10)})" aria-label="פחות זמן לק״מ, מהיר יותר">−</button><span class="n">${fmt(pc)}</span><button onclick="setP('pace',${Math.min(600,pc+10)})" aria-label="יותר זמן לק״מ, איטי יותר">+</button></div></div></div>
+   <div class="set"><div class="row"><b>קצב יעד (טמפו) לק״מ<div class="note">הקצב שאפשר להחזיק בערך שעה. ממנו נגזרים שאר הקצבים: ריצה קלה ‎+1:00‎, אינטרוולים ‎−0:15‎. פחות זמן = מהר יותר</div></b><div class="stp"><button onclick="setP('pace',${Math.max(240,pc-10)})" aria-label="פחות זמן לק״מ, מהיר יותר">−</button><span class="n">${fmt(pc)}</span><button onclick="setP('pace',${Math.min(600,pc+10)})" aria-label="יותר זמן לק״מ, איטי יותר">+</button></div></div></div>
+   ${OT('map','מסלול על מפה','בסיכום הריצה. המפה נטענת מ־OpenStreetMap, שרואה את האזור שמוצג (לא את המסלול עצמו). כבוי = שרטוט בלי מפה')}
    <div class="set"><div class="row"><b>משקל גוף</b><input aria-label="משקל גוף בק״ג" id="wk2" class="n" type="number" inputmode="decimal" step="0.1" value="${l?l.kg:''}" style="width:92px"><button class="btn2" onclick="sw()">עדכן</button></div>${S.wt.length>1?`<p class="note n">${(l.kg-f.kg>0?'+':'')+(l.kg-f.kg).toFixed(1)} ק״ג מהמדידה הראשונה</p>`:''}</div>
    <div class="set"><button class="row" onclick="go('assess')"><b>בדיקת רמה מחדש</b>${IC.cl}</button></div>${(P.assess||{}).res?`
    <div class="set"><button class="row" onclick="asDl()"><b>מסמך סיכום של בדיקת הרמה האחרונה</b>${IC.cl}</button></div>`:''}
@@ -973,7 +1015,7 @@ function ms(){if(!('mediaSession' in navigator)||!w||w.ph==='done'||mixA())retur
   try{const m=navigator.mediaSession;m.metadata=new MediaMetadata({title:cur().name,artist:st().wu?'סט חימום':'סט '+st().s+' מתוך '+cur().set,album:'המאמן שלי'});m.playbackState='playing';['play','pause','nexttrack'].forEach(a=>m.setActionHandler(a,act));m.setActionHandler('previoustrack',back);try{m.setActionHandler('stop',act)}catch(e){}}catch(e){}}
 function start(k,d,mm,o,lc,sdk){
   let D=k===2?assessPlan(mm):k===1?runPlan(o):(plan(mm,lc,sdk?wkMA(sdk):null)[d]||[]);if(k===0)D=[...wuFor(D),...D,CD];
-  w={D,rk:k===1?runKind(runInfo(o),D):'',Q:steps(D,k),q:0,ph:'work',t:0,tt:0,el:0,t0:Date.now(),end:0,dn:0,fd:{},k:k===1?'run':'fit',as:k===2,res:{},kgs:{},sets:{},tip:0,ask:0};setT(T0());
+  w={D,rk:k===1?runKind(runInfo(o),D):'',Q:steps(D,k),q:0,ph:'work',t:0,tt:0,el:0,t0:Date.now(),end:0,dn:0,fd:{},k:k===1?'run':'fit',as:k===2,res:{},kgs:{},sets:{},tip:0,ask:0};if(k===1)w.rty=runInfo(o).ty;setT(T0());
   audioMode();INT=0;INTe=0;try{if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();ctx.resume&&ctx.resume()}catch(e){}watchCtx(ctx);vLoad();
   // ההקראה באייפון נפתחת רק אחרי לחיצה: משפט פתיחה קצר בתוך הלחיצה על "התחל"
   speak(k===2?'מתחילים בבדיקת רמה, קודם חימום':'מתחילים, קודם חימום',1,0,[k===2?'goT':'go'],4);
@@ -1001,31 +1043,49 @@ function gErr(e){const g=w&&w.g;if(!g)return;g.st=e&&e.code===1?'deny':'weak';gU
 const gRun=()=>w.ph==='work'&&st().i>0&&st().i<w.D.length-1;
 function gPos(p){const g=w&&w.g;if(!g||w.ph==='done'||w.ask)return;const c=p.coords,t=Date.now(),acc=c.accuracy||999,pt=[c.latitude,c.longitude,t];
   if(acc>35){if(g.st!=='ok'||!g.last)g.st='weak';gUpd();return}
-  g.st='ok';const L=g.last;if(!L){g.last=pt;g.r.push([+pt[0].toFixed(5),+pt[1].toFixed(5)]);gUpd();return}
+  g.st='ok';gSeg();const L=g.last;if(!L){g.last=pt;g.r.push([+pt[0].toFixed(5),+pt[1].toFixed(5)]);gUpd();return}
   const d=hav(L,pt),dt=(t-L[2])/1000;if(dt<=0)return;
   if(d<Math.max(4,acc*.5))return;
   if(d/dt>9){if(++g.bad>=3){g.last=pt;g.bad=0}return}
   g.bad=0;g.d+=d;if(gRun()){g.rd+=d;g.rt+=dt}g.last=pt;
   g.sp.push([g.d,t]);while(g.sp.length>2&&t-g.sp[0][1]>30000)g.sp.shift();
   const lr=g.r[g.r.length-1];if(!lr||hav(lr,pt)>=12)g.r.push([+pt[0].toFixed(5),+pt[1].toFixed(5)]);
-  const k=Math.floor(g.d/1000);if(k>g.k){const s=(t-g.kt)/1000;g.k=k;g.kt=t;g.spl.push(Math.round(s));
-    const c2=cur(),tg=c2&&c2.km?c2.dur:0,df=tg?s-tg:0;g.hold=t+6000;
-    speak('קילומטר '+k+'. הקילומטר האחרון: '+pcSay(s)+(tg&&Math.abs(df)>10?(df<0?'. מהר מהיעד':'. איטי מהיעד'):''),0,1,numP(k)&&['km',...numP(k),...paceParts(s),...(tg&&Math.abs(df)>10?[df<0?'fast':'slow']:[])],25)}
+  const k=Math.floor(g.d/1000);if(k>g.k){const s=(t-g.kt)/1000,inS=g.kt>=(g.ts0||0);g.k=k;g.kt=t;g.spl.push(Math.round(s));g.pc0=g.d;g.pt0=t;
+    const c2=cur(),tg=inS&&w.ph==='work'&&c2.pc||0,df=tg?s-tg:0,tx='קילומטר '+k+'. הקילומטר האחרון: '+pcSay(s)+(tg&&Math.abs(df)>10?(df<0?'. מהר מהיעד':'. איטי מהיעד'):''),
+      cl=numP(k)&&['km',...numP(k),...paceParts(s),...(tg&&Math.abs(df)>10?[df<0?'fast':'slow']:[])];
+    // לא מדברים על הצפצופים של סוף הקטע: ההכרזה מחכה עד שהם נגמרים
+    if(gSay()){g.hold=t+6000;speak(tx,0,1,cl,25)}else g.kq=[tx,t,cl]}
+  else gPace(t);
+  // ריצה למרחק (ריצה ארוכה): הקטע נגמר כשה־GPS מודד את המרחק, לא כשהשעון נגמר
+  const c3=cur();if(w.ph==='work'&&c3.km&&g.d-g.s0>=c3.km*1000){gUpd();fin();return}
   gUpd()}
+/* משוב קצב: כל 400 מ׳ משווים את הקצב של 400 המטרים האחרונים (לא הממוצע מתחילת הריצה) ליעד.
+   סטייה של עד 8 שניות לק״מ = בקצב. בריצה קלה אומרים רק כשרצים מהר מדי */
+const PCK=400,PTOL=8;
+function gSeg(){const g=w&&w.g;if(!g)return;const k=w.q+w.ph;if(g.sk!==k){g.sk=k;g.s0=g.d;g.pc0=g.d;g.pt0=g.ts0=Date.now()}}
+const gKm=()=>!!(w&&w.g&&w.ph==='work'&&cur().km&&w.g.st==='ok'&&w.g.s0!=null&&w.g.d-w.g.s0<cur().km*1000);
+// מותר לדבר: לא ב־12 השניות האחרונות של קטע עם שעון (שם יש "עוד 10 שניות" וצפצופים)
+const gSay=()=>(w.ph==='work'&&(gKm()||!T0()))||w.t>12;
+function gPace(t){const g=w.g,c=cur();if(g.kq&&gSay()&&!(g.hold>t)){if(t-g.kq[1]<20000){g.hold=t+6000;speak(g.kq[0],0,1,g.kq[2],20)}g.kq=null}
+  if(w.ph!=='work')return;const tp=c.pc||0,mx=c.pmax||0;if(!tp&&!mx||g.d-g.pc0<PCK)return;
+  const s=(t-g.pt0)/1000/((g.d-g.pc0)/1000);g.pc0=g.d;g.pt0=t;
+  if(g.hold>t||!gSay()||(!gKm()&&T0()&&Math.abs(w.t-Math.round(w.tt/2))<=4))return;
+  let m=null;if(tp){const df=s-tp;m=df>PTOL?['להגביר קצב','up']:df<-PTOL?['להאט קצב','down']:['בקצב היעד','ok']}else if(s<mx-5)m=['להאט, זו ריצה קלה','down'];
+  if(m){g.hold=t+4000;g.lp=[Math.round(s),m[0]];speak(m[0],0,1,[m[1]],10)}}
 // קצב עכשיו: לפי 30 השניות האחרונות. אם לא זזת 10 שניות, מוצג קו
 function gNow(){const g=w.g,a=g.sp;if(a.length<2)return 0;const f=a[0],l=a[a.length-1];if(Date.now()-l[1]>10000||l[0]-f[0]<15)return 0;return (l[1]-f[1])/1000/((l[0]-f[0])/1000)}
 function gAvg(){const g=w.g;return g.rd>=50?g.rt/(g.rd/1000):g.d>=50?w.el/(g.d/1000):0}
 function gStat(){const g=w.g;return g.st==='deny'?'אין הרשאת מיקום. אפשר לאשר בהגדרות הטלפון: פרטיות > שירותי מיקום':g.st==='no'?'המכשיר לא תומך במיקום, רק השעון פועל':g.st==='weak'?'אות GPS חלש. כדאי להיות בשטח פתוח':g.st==='wait'?'מחפש GPS…':'GPS פעיל · השאר את המסך דולק'}
-function gPanel(){if(!w.g)return '';const c=cur(),tg=c&&c.km&&w.ph==='work'?c.dur:0;
-  return `<section class="card cc gps"><div class="stats"><div class="stat"><span>ק״מ</span><b id="gd" class="n">${kmT(w.g.d)}</b></div><div class="stat"><span>קצב עכשיו</span><b id="gp" class="n">${pcT(gNow())}</b></div><div class="stat"><span>קצב ממוצע</span><b id="ga" class="n">${pcT(gAvg())}</b></div></div>${tg?`<p class="note" style="text-align:center">קצב יעד: <b class="n">${fmt(tg)}</b> לק״מ</p>`:''}<p id="gs" class="note" style="text-align:center" aria-live="polite">${gStat()}</p></section>`}
-function gUpd(){if(!w||!w.g)return;const set=(id,v)=>{const e=$(id);if(e&&e.textContent!==v)e.textContent=v};set('gd',kmT(w.g.d));set('gp',pcT(gNow()));set('ga',pcT(gAvg()));set('gs',gStat())}
-// מסלול כקו על רקע ריק (בלי מפה, כדי לא לשלוח את המיקום לשירות מפות)
+function gPanel(){if(!w.g)return '';const c=cur(),wk=w.ph==='work',tg=wk&&c.pc||0,mx=wk&&c.pmax||0,km=wk&&c.km&&w.g.st==='ok'?Math.max(0,c.km-(w.g.d-(w.g.s0||0))/1000):-1;
+  return `<section class="card cc gps"><div class="stats"><div class="stat"><span>ק״מ</span><b id="gd" class="n">${kmT(w.g.d)}</b></div><div class="stat"><span>קצב עכשיו</span><b id="gp" class="n">${pcT(gNow())}</b></div><div class="stat"><span>קצב ממוצע</span><b id="ga" class="n">${pcT(gAvg())}</b></div></div>${tg?`<p class="note" style="text-align:center">קצב יעד: <b class="n">${fmt(tg)}</b> לק״מ${w.g.lp?` · 400 מ׳ אחרונים: <b id="gl" class="n">${fmt(w.g.lp[0])}</b>`:''}</p>`:mx?`<p class="note" style="text-align:center">קצב קל: <b class="n">${fmt(mx+30)}</b> לק״מ או לאט יותר</p>`:''}${km>=0?`<p class="note" style="text-align:center">נותרו <b id="gk" class="n">${km.toFixed(2)}</b> ק״מ</p>`:''}<p id="gs" class="note" style="text-align:center" aria-live="polite">${gStat()}</p></section>`}
+function gUpd(){if(!w||!w.g)return;const set=(id,v)=>{const e=$(id);if(e&&e.textContent!==v)e.textContent=v};set('gd',kmT(w.g.d));set('gp',pcT(gNow()));set('ga',pcT(gAvg()));set('gs',gStat());const c=cur();if(w.ph==='work'&&c.km&&w.g.st==='ok')set('gk',Math.max(0,c.km-(w.g.d-(w.g.s0||0))/1000).toFixed(2));if(w.g.lp)set('gl',fmt(w.g.lp[0]))}
+// מסלול כקו על רקע ריק: גיבוי כשאין רשת, כשהמפה כבויה, או עד שהמפה נטענת
 function rtSvg(r){if(!r||r.length<2)return '';const la=r.map(p=>p[0]),lo=r.map(p=>p[1]),k=Math.cos((Math.min(...la)+Math.max(...la))/2*Math.PI/180),x0=Math.min(...lo),y1=Math.max(...la),wd=Math.max((Math.max(...lo)-x0)*k,1e-5),ht=Math.max(y1-Math.min(...la),1e-5),sc=Math.min(280/wd,180/ht),ox=(300-wd*sc)/2,oy=(200-ht*sc)/2,P=r.map(p=>[(ox+(p[1]-x0)*k*sc).toFixed(1),(oy+(y1-p[0])*sc).toFixed(1)]),a=P[0],b=P[P.length-1];
   return `<svg viewBox="0 0 300 200" role="img" aria-label="שרטוט המסלול" style="width:100%;height:auto;display:block"><polyline points="${P.map(p=>p.join(',')).join(' ')}" fill="none" stroke="var(--ac)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${a[0]}" cy="${a[1]}" r="5" fill="var(--ink)"/><circle cx="${b[0]}" cy="${b[1]}" r="5" fill="var(--ac)" stroke="var(--ink)" stroke-width="2"/></svg>`}
 function rtCut(r,n){if(!r||r.length<=n)return r||[];const s=(r.length-1)/(n-1);return Array.from({length:n},(_,i)=>r[Math.round(i*s)])}
 function tick(){if(!w||w.ph==='done'||w.ask||wlost())return;const now=Date.now(),el=Math.floor((now-w.t0)/1000),pt=w.t;
   if(w.ph==='rest'&&w.hold)w.end=now+w.tt*1000;
-  if(w.ph==='rest'||T0()){w.t=Math.ceil((w.end-now)/1000);if(w.t!==pt&&w.t>0)cue(w.t,w.tt);if(w.t<=0){w.el=el;beep(900,.3);w.ph==='work'?fin():adv();return}}
+  if(w.ph==='rest'||T0()){w.t=Math.ceil((w.end-now)/1000);gSeg();const gk=gKm();if(w.t!==pt&&w.t>0&&!gk)cue(w.t,w.tt);if(w.t<=0&&gk){w.t=0;if(el!==w.el){w.el=el;upd()}return}if(w.t<=0){w.el=el;beep(900,.3);w.ph==='work'?fin():adv();return}}
   if(el===w.el&&w.t===pt)return;w.el=el;upd()}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'||!w||w.ph==='done')return;wlock();wakeA();QUIET=1;try{tick()}finally{QUIET=0}});
 function upd(){const a=$('tt'),b=$('el'),g=$('rg');if(a)a.textContent=fmt(w.t);if(b)b.textContent=fmt(w.el);if(g)g.setAttribute('stroke-dashoffset',552.9*(1-(w.tt?Math.max(0,w.t/w.tt):0)));gUpd()}
@@ -1067,7 +1127,7 @@ addEventListener('storage',e=>{if(e.key==='fit1wo'&&w&&w.ph!=='done')wlost()});
 function end(ok){clearInterval(tm);gStop();vStop();if(w)w.el=Math.floor((Date.now()-w.t0)/1000);
   if(ok){w.ask=0;S.log.push({d:Date.now(),min:Math.max(1,Math.round(w.el/60)),n:w.D.length,k:w.k,dk:dk(new Date())});
     // ריצה עם GPS: מרחק, קצב ממוצע, זמן לכל ק״מ ומסלול מקוצר. מסלול נשמר רק ל־20 הריצות האחרונות כדי שהגיבוי לא יתנפח
-    if(w.k==='run'&&w.g&&w.g.d>=50){const LE=S.log[S.log.length-1],g=w.g;LE.km=Math.round(g.d/10)/100;LE.pace=Math.round(gAvg());LE.spl=g.spl.slice();LE.rt=rtCut(g.r,150);S.log.filter(l=>l.rt).slice(0,-20).forEach(l=>delete l.rt)}if(w.as)applyAssess(w.res);applyLoads();
+    if(w.k==='run'&&w.g&&w.g.d>=50){const LE=S.log[S.log.length-1],g=w.g;LE.km=Math.round(g.d/10)/100;if(w.rty)LE.rty=w.rty;LE.pace=Math.round(gAvg());LE.spl=g.spl.slice();LE.rt=rtCut(g.r,150);S.log.filter(l=>l.rt).slice(0,-20).forEach(l=>delete l.rt)}if(w.as)applyAssess(w.res);applyLoads();
     // יומן שבועי: סטים שבוצעו לכל שריר ושיאים; סימון שבוע הקלה; הקלה מוקדמת כשצריך
     if(w.k==='fit'){const LE=S.log[S.log.length-1],ms={};Object.keys(w.sd||{}).forEach(n=>{const c=w.D.find(x=>x.name===n);if(!c||c.gr==='cardio'||c.gr==='warm')return;const m=exMus(c.dn||c.ln||n,c.gr==='test'?(c.pg||'legs'):c.gr);m[0].forEach(k=>ms[k]=(ms[k]||0)+w.sd[n]);m[1].forEach(k=>ms[k]=(ms[k]||0)+w.sd[n]*.5)});LE.ms=ms;LE.pr=(w.prs||[]).length;LE.sets=w.dn;
       if(deload()){if(S.ldw!==fitWeek()&&S.dlw!==fitWeek()&&sub()<3&&!(S.fb||[]).filter(x=>x.k==='fit').slice(-3).some(x=>x.r==='hard')){S.P.sub=sub()+1;S.P.subT=Date.now();w.dlm2='סיימת מחזור שלם בלי תקיעות: עלית לדרגה '+LNS()}S.ldw=fitWeek()}else{const why=needDl();if(why){S.dlw=fitWeek()+1;w.dlm=why}}}
@@ -1096,17 +1156,17 @@ function work(){
   if(w.ask)return `<div class="wo">${bar}<section class="card"><h2>לסיים את האימון?</h2><p class="note">אפשר לשמור את מה שעשית עד עכשיו.</p><button class="btn" onclick="end(true)">שמור וסיים</button><button class="btn2" onclick="end(false)">צא בלי לשמור</button><button class="ghost" style="align-self:center" onclick="askEnd(0)">המשך להתאמן</button></section></div>`;
   const wq=w.D.filter(x=>x.wq),wi=wq.indexOf(c),eye=c.gr==='warm'?(c.wq?`חימום ממוקד · ${wi+1} מתוך ${wq.length}`:'שחרור'):c.test?'מבחן':c.gr==='run'?'ריצה':`תרגיל ${xi+1} מתוך ${ex.length}${c.ss?' · סופרסט '+c.ss:''}`;
   if(rest){const nq=w.Q[w.q+1],nc=nq?w.D[nq.i]:null,same=nc===c,rv=((w.sets[c.name]||[])[s.s-1]||{}).reps,lo=c.lo!=null?Math.max(1,c.lo-3):0,hi=c.hi!=null?c.hi+3:0,hold=c.test&&w.hold;
-    const nn=nc?esc(nc.test?nc.name.replace('מבחן: ',''):nc.name):'',ninfo=nc?(nq.wu?'סט חימום':(nc.km?'ק״מ':'סט')+' '+nq.s+'/'+nc.set)+' · '+nc.reps:'';
+    const nn=nc?esc(nc.test?nc.name.replace('מבחן: ',''):nc.name):'',ninfo=nc?(nq.wu?'סט חימום':(nc.gr==='run'?'חזרה':'סט')+' '+nq.s+'/'+nc.set)+' · '+nc.reps:'';
     const demoN=nc&&!same&&(!['run','warm'].includes(nc.gr)||nc.dn)?`<div class="nxd">${fig(nc.dn||nc.ln||nc.name,nc.pg||nc.gr,1)}</div>`:'';
     return `<div class="wo rest cmp" onclick="tapAny(event)">${bar}
-    <div class="rhd">${ring(w.t,w.tt,hold?'ממתין':c.gr==='run'?'הליכה':'מנוחה',1)}<div class="rhb"><div class="eye">${hold?'מזינים תוצאה, ואז המנוחה מתחילה':c.gr==='run'?'הליכה':'מנוחה'}</div><button class="btn2" onclick="addR(15)">+15 שנ׳</button><button class="ghost" onclick="back()">${IC.cr} חזרה לסט</button></div></div>
+    <div class="rhd">${ring(w.t,w.tt,hold?'ממתין':c.gr==='run'?(c.rj?'ריצה קלה':'הליכה'):'מנוחה',1)}<div class="rhb"><div class="eye">${hold?'מזינים תוצאה, ואז המנוחה מתחילה':c.gr==='run'?(c.rj?'התאוששות · ריצה איטית מאוד':'הליכה'):'מנוחה'}</div><button class="btn2" onclick="addR(15)">+15 שנ׳</button><button class="ghost" onclick="back()">${IC.cr} חזרה לסט</button></div></div>
     ${c.gr==='run'?gPanel():''}
     ${tracked(c)&&!s.wu?`<section class="card cc"><div class="eye" style="text-align:center">כמה חזרות עשית ב${esc(c.name)}?</div><div class="rc">${Array.from({length:hi-lo+1},(_,i)=>lo+i).map(v=>`<button class="${rv===v?'on':''}" aria-pressed="${!!(rv===v)}" onclick="wrep(${v});R()">${v}</button>`).join('')}</div></section>`:''}
     ${c.test?`<section class="card cc"><label class="fld" for="tr"><span>התוצאה: ${esc(c.name.replace('מבחן: ',''))} (${c.key==='pl'?'שניות':'חזרות'})</span></label><div class="vin"><input id="tr" class="n" type="number" inputmode="numeric" pattern="[0-9]*" min="0" enterkeyhint="done" value="${esc(w.res[c.key]??'')}" oninput="w.res[${J(c.key)}]=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();asOk()}"><button class="okb ${hold?'':'on'}" onclick="asOk()" aria-label="אישור התוצאה">${IC.ck}</button></div><p id="trm" class="note" ${hold?'hidden':''}>${hold?'':'נשמר. אפשר לתקן ולאשר שוב.'}</p></section>`:''}
     ${nc?`<section class="nx2"><div class="row"><div class="grow"><div class="eye">${same?'הסט הבא':'התרגיל הבא'}</div><b>${nn}</b><div class="note n">${ninfo}</div></div></div><div class="note prep">להכין: ${esc(eqNeed(nc))}</div>${demoN}</section>`:''}
     <div class="wact"><button class="btn run" onclick="act()">${nc?(c.gr==='run'?'להמשיך לרוץ':'אני מוכן'):'סיים אימון'}</button></div></div>`}
   const tags=[];
-  if(c.set>1||s.wu)tags.push(`<span class="tag">${s.wu?'סט חימום':(c.km?'ק״מ':'סט')+' '+s.s+' מתוך '+c.set}</span>`);
+  if(c.set>1||s.wu)tags.push(`<span class="tag">${s.wu?'סט חימום':(c.gr==='run'?'חזרה':'סט')+' '+s.s+' מתוך '+c.set}</span>`);
   if(!c.t&&!c.test&&!s.wu&&c.gr!=='warm')tags.push(`<span class="tag ac">${rir()} חזרות במאגר</span>`);
   if(!c.t&&!c.test&&!s.wu&&gHas('muscle'))tags.push('<span class="tag">ירידה איטית · 3 שנ׳</span>');
   const tq=c.tech&&!s.wu&&s.s===c.set?TECH[c.tech]:null;if(tq)tags.push(`<span class="tag run">${tq[0]}</span>`);
@@ -1126,7 +1186,19 @@ function wph(){const c=cur(),e=$('wph');if(!e||!c)return;const t=ldHint(c.ek,w.k
 function gDone(){const g=w.g,sp=g.spl,best=sp.length>1?Math.min(...sp):0;
   return `<div class="stats"><div class="stat"><span>זמן</span><b class="n">${fmt(w.el)}</b></div><div class="stat"><span>ק״מ</span><b class="n">${kmT(g.d)}</b></div><div class="stat"><span>קצב ממוצע</span><b class="n">${pcT(gAvg())}</b></div></div>
   ${sp.length?`<section class="card list"><div class="eye" style="padding-bottom:10px">זמן לכל ק״מ</div>${sp.map((x,i)=>`<div class="set"><div class="row"><b>ק״מ ${i+1}</b><span class="n ${x===best?'up':''}">${fmt(x)}${x===best?' · הכי מהיר':''}</span></div></div>`).join('')}</section>`:''}
-  ${g.r.length>1?`<section class="card"><div class="eye">המסלול</div>${rtSvg(g.r)}</section>`:''}`}
+  ${g.r.length>1?`<section class="card"><div class="eye">המסלול</div><div id="rmap" class="rmap" dir="ltr">${rtSvg(g.r)}</div></section>${(setTimeout(rMap,0),'')}`:''}`}
+/* מפת המסלול: Leaflet + אריחי OpenStreetMap, נטענים רק במסך הסיכום ורק אם "מסלול על מפה" פעיל.
+   המסלול עצמו לא נשלח לשום שירות: שרת המפות מקבל רק בקשות לאריחים של האזור שמוצג. בלי רשת נשאר השרטוט */
+let LFp=null;
+function lfLoad(){if(window.L&&window.L.map)return Promise.resolve();if(LFp)return LFp;LFp=new Promise((ok,no)=>{const c=document.createElement('link');c.rel='stylesheet';c.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css';document.head.appendChild(c);const x=document.createElement('script');x.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js';x.onload=ok;x.onerror=()=>{LFp=null;no()};document.head.appendChild(x)});return LFp}
+function rMap(){const e0=$('rmap'),r=w&&w.g&&w.g.r;if(!e0||!r||r.length<2||S.P.map===0||!navigator.onLine)return;
+  lfLoad().then(()=>{const e=$('rmap');if(!e||e._m)return;const Lf=window.L;e.classList.add('on');
+    const m=Lf.map(e,{zoomControl:false,scrollWheelZoom:false,tap:false});e._m=m;
+    Lf.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(m);
+    Lf.polyline(r,{color:'#0b3b3c',weight:8,opacity:.85}).addTo(m);const ln=Lf.polyline(r,{color:'#d4f24a',weight:5}).addTo(m);
+    Lf.circleMarker(r[0],{radius:7,color:'#0b3b3c',weight:3,fillColor:'#fff',fillOpacity:1}).addTo(m).bindTooltip('התחלה');
+    Lf.circleMarker(r[r.length-1],{radius:7,color:'#0b3b3c',weight:3,fillColor:'#d4f24a',fillOpacity:1}).addTo(m).bindTooltip('סיום');
+    m.fitBounds(ln.getBounds(),{padding:[24,24]})}).catch(()=>{const e=$('rmap');if(e)e.classList.remove('on')})}
 function doneUI(){const run=w.k==='run',mins=Math.max(1,Math.round(w.el/60)),vol=Math.round(Object.values(w.sets).reduce((a,l)=>a+Array.from(l).filter(Boolean).reduce((b,x)=>b+(x.kg||0)*(x.reps||0),0),0));
   return `<div class="wh" style="padding-top:28px"><div class="okc">${IC.ck}</div><h1>${w.as?'בדיקת הרמה הושלמה':'כל הכבוד'}</h1><p class="note">${run?'ריצה':'אימון'} של ${mins} דקות נשמר</p></div>
   ${run&&w.g&&w.g.d>=50?gDone():`<div class="stats"><div class="stat"><span>דקות</span><b>${mins}</b></div><div class="stat"><span>${run?'קטעים':'סטים'}</span><b>${w.dn}</b></div><div class="stat"><span>${run?'תרגילים':'נפח (ק״ג)'}</span><b>${run?w.D.length:vol.toLocaleString('he-IL')}</b></div></div>`}
@@ -1859,11 +1931,11 @@ function legal(){const li=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`,wh
   <p>המאמן שלי הוא כלי עזר לאימון עצמי בבית. הוא <b>אינו מאמן כושר מוסמך, פיזיותרפיסט או רופא</b>, ואינו מחליף ייעוץ או ליווי מקצועי. התכניות, המשקלים המוצעים וההדמיות הם הערכה כללית שמבוססת על הפרטים שהוזנו, והם נוצרים אוטומטית בלי בדיקה של איש מקצוע.</p>
   ${li(['לפני שמתחילים, מומלץ להתייעץ עם רופא. במיוחד חשוב לעשות זאת כשיש מצב רפואי, פציעה, הריון, או אחרי תקופה ארוכה בלי פעילות.','בזמן אימון עוצרים מיד כשמופיעים כאב חד, סחרחורת, קוצר נשימה חריג או לחץ בחזה.','כדאי לבדוק שהציוד תקין ויציב, ולהתאמן במקום בטוח ומרווח. זיהוי הציוד מתמונה הוא הערכה, וכדאי לוודא שהציוד והמשקל נכונים.','השימוש באפליקציה, בתרגילים ובציוד הוא באחריות המשתמש בלבד. מפעילי האפליקציה אינם אחראים לפציעה, לנזק או לכל תוצאה של השימוש בה, ככל שהחוק מתיר.','האפליקציה מיועדת לגילאי 16 ומעלה. מתחת לגיל 18 משתמשים בה רק בהסכמת הורה.'])}</section>
   <section class="card lg"><h2>איזה מידע נשמר</h2>
-  ${li(['<b>כאורח:</b> נתוני האימון נשמרים רק בדפדפן במכשיר הזה, ולא נשלחים אלינו.','<b>עם חשבון Google:</b> נשמרים השם, כתובת המייל ומזהה החשבון, וגם נתוני האימון: פרופיל, ציוד, תכנית, משקלים, היסטוריה והערות. המידע נשמר בשירות Google Firebase, בשרתים באירופה (בלגיה).','<b>מידע על הגוף והבריאות:</b> גיל, גובה, משקל גוף, ומגבלות או כאבים שמסמנים. זה מידע רגיש, ולכן מזינים אותו רק אם רוצים, והוא משמש רק להתאמת האימון. אפשר להשאיר שדות ריקים, והתכנית תהיה פחות מותאמת.','<b>תמונות לזיהוי ציוד:</b> באתר, התמונה מעובדת בתוך המכשיר ולא נשלחת לשום מקום ולא נשמרת. בגרסה שפועלת בתוך Claude, התמונה נשלחת ל-Claude (חברת Anthropic) לצורך הזיהוי בלבד.','<b>מה לא נאסף:</b> אין מיקום, אין אנשי קשר, אין עוגיות פרסום ואין כלי מעקב או סטטיסטיקה.'])}</section>
+  ${li(['<b>כאורח:</b> נתוני האימון נשמרים רק בדפדפן במכשיר הזה, ולא נשלחים אלינו.','<b>עם חשבון Google:</b> נשמרים השם, כתובת המייל ומזהה החשבון, וגם נתוני האימון: פרופיל, ציוד, תכנית, משקלים, היסטוריה והערות. המידע נשמר בשירות Google Firebase, בשרתים באירופה (בלגיה).','<b>מידע על הגוף והבריאות:</b> גיל, גובה, משקל גוף, ומגבלות או כאבים שמסמנים. זה מידע רגיש, ולכן מזינים אותו רק אם רוצים, והוא משמש רק להתאמת האימון. אפשר להשאיר שדות ריקים, והתכנית תהיה פחות מותאמת.','<b>תמונות לזיהוי ציוד:</b> באתר, התמונה מעובדת בתוך המכשיר ולא נשלחת לשום מקום ולא נשמרת. בגרסה שפועלת בתוך Claude, התמונה נשלחת ל-Claude (חברת Anthropic) לצורך הזיהוי בלבד.','<b>מיקום בריצה:</b> רק בזמן אימון ריצה ורק אחרי שמאשרים הרשאת מיקום. ממנו מחושבים מרחק וקצב, ונשמר מסלול מקוצר של 20 הריצות האחרונות (באותו מקום כמו שאר הנתונים). מחוץ לריצה לא נאסף מיקום.','<b>מה לא נאסף:</b> אין אנשי קשר, אין עוגיות פרסום ואין כלי מעקב או סטטיסטיקה.'])}</section>
   <section class="card lg"><h2>למה משתמשים במידע</h2>
   ${li(['כדי לבנות תכנית אימון, לעקוב אחרי ההתקדמות ולסנכרן בין מכשירים. זה הבסיס לעיבוד: הפעלת השירות שביקשת.','את המידע הרגיש על הגוף והבריאות מעבדים רק על סמך ההסכמה שלך, שניתנת כשמזינים אותו. אפשר לבטל אותה בכל רגע: מוחקים את השדה, או את כל החשבון.','אין באפליקציה פרסומות. לא מוכרים מידע, לא משתמשים בו לשיווק ולא בונים ממנו פרופיל לגורם אחר.'])}</section>
   <section class="card lg"><h2>מי עוד נוגע במידע</h2>
-  ${li(['<b>Google Firebase:</b> כניסה עם Google ושמירת החשבון. Google היא ספק שמעבד את המידע בשבילנו, לפי התנאים שלה, ועשויה לטפל בו גם מחוץ לאירופה במסגרת ההגנות שהחוק דורש.','<b>GitHub Pages:</b> אירוח האתר. כמו בכל אתר, השרת רואה כתובת IP ופרטי דפדפן.','<b>שירותי הורדה של ספריות וגופנים:</b> Google Fonts, Google gstatic (קוד הכניסה), cdnjs, jsDelivr, ו-Hugging Face (מודל זיהוי הציוד, רק כשמשתמשים בסריקה). הם מקבלים כתובת IP בזמן ההורדה, ולא את נתוני האימון.','מסירה לרשויות תיעשה רק אם החוק מחייב.'])}</section>
+  ${li(['<b>Google Firebase:</b> כניסה עם Google ושמירת החשבון. Google היא ספק שמעבד את המידע בשבילנו, לפי התנאים שלה, ועשויה לטפל בו גם מחוץ לאירופה במסגרת ההגנות שהחוק דורש.','<b>GitHub Pages:</b> אירוח האתר. כמו בכל אתר, השרת רואה כתובת IP ופרטי דפדפן.','<b>שירותי הורדה של ספריות וגופנים:</b> Google Fonts, Google gstatic (קוד הכניסה), cdnjs, jsDelivr, ו-Hugging Face (מודל זיהוי הציוד, רק כשמשתמשים בסריקה). הם מקבלים כתובת IP בזמן ההורדה, ולא את נתוני האימון.','<b>OpenStreetMap (קרן OSM, בריטניה):</b> אריחי המפה בסיכום הריצה. השרת מקבל כתובת IP ואת האזור שמוצג על המפה, ולכן יכול להסיק בערך איפה רצת. המסלול עצמו ונתוני האימון לא נשלחים. אפשר לכבות בהגדרות ← ״מסלול על מפה״.','מסירה לרשויות תיעשה רק אם החוק מחייב.'])}</section>
   <section class="card lg"><h2>כמה זמן המידע נשמר</h2>
   ${li(['בחשבון: כל עוד החשבון קיים. כשמוחקים את החשבון, הנתונים נמחקים מהענן מיד.','במכשיר: עד שמתנתקים, מוחקים את נתוני הדפדפן או מסירים את האפליקציה.'])}</section>
   <section class="card lg"><h2>הזכויות שלך</h2>
