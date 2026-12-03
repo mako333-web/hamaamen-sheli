@@ -174,6 +174,8 @@ details.in>.body{display:flex;flex-direction:column;gap:12px;padding-top:8px}
 /* weights table: real <table> so screen readers announce column headers */
 .lgd{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:10px;font-size:13px}.lgd>span{display:inline-flex;align-items:center;gap:5px}.lgd i{display:inline-block;width:18px;height:6px;border-radius:3px}
 .sg.rs{padding:6px 0;border-top:0}.sg.sd{opacity:.75}.sg .row.note{justify-content:space-between}
+.rmw{position:relative}.rmw .rmap{position:relative;z-index:0}.r3{position:absolute;z-index:1;inset:0;top:10px;border-radius:14px;overflow:hidden;background:#dfe6df;opacity:0;pointer-events:none;transition:opacity .3s}.r3.on{opacity:1;pointer-events:auto}
+.r3b{position:absolute;top:20px;left:10px;z-index:2;min-height:40px;padding:8px 14px;border:0;border-radius:20px;background:#0b3b3c;color:#d4f24a;font:inherit;font-weight:700;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.35);cursor:pointer}.r3b[hidden]{display:none}.r3b:disabled{opacity:.8}
 .rmap.on{height:260px;border-radius:14px;overflow:hidden;margin-top:10px;background:var(--sf2)}.rmap.on>svg{display:none}.rmap .leaflet-control-attribution{font-size:10px}
 .sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .awtb{width:100%;border-collapse:collapse}
@@ -1380,7 +1382,7 @@ function gDone(){const g=w.g,sp=g.spl,best=sp.length>1?Math.min(...sp):0,sg=g.sg
   const kms=sp.length?sp.map((x,i)=>`<div class="set"><div class="row"><b>ק״מ ${i+1}</b><span class="n ${x===best?'up':''}">${fmt(x)}${x===best?' · הכי מהיר':''}</span></div></div>`).join(''):'';
   return `<div class="stats"><div class="stat"><span>זמן</span><b class="n">${fmt(w.el)}</b></div><div class="stat"><span>ק״מ</span><b class="n">${kmT(g.d)}</b></div><div class="stat"><span>${seg?'קצב בקטעי הריצה':'קצב ממוצע'}</span><b class="n">${pcT(gAvg())}</b></div></div>
   ${seg?`<section class="card list"><div class="eye" style="padding-bottom:10px">תוצאות לפי קטעים</div>${segRows(sg,w.D)}</section>${kms?dt('kms','זמן לכל ק״מ (כולל מנוחות)',`<div class="list">${kms}</div>`):''}`:kms?`<section class="card list"><div class="eye" style="padding-bottom:10px">זמן לכל ק״מ</div>${kms}</section>`:''}
-  ${g.r.length>1?`<section class="card"><div class="eye">המסלול${P?' לפי קצב':''}</div><div id="rmap" class="rmap" dir="ltr">${rtSvg(g.r,P)}</div>${rtLeg(P)}</section>${(setTimeout(rMap,0),'')}`:''}`}
+  ${g.r.length>1?`<section class="card"><div class="eye">המסלול${P?' לפי קצב':''}</div><div class="rmw"><div id="rmap" class="rmap" dir="ltr">${rtSvg(g.r,P)}</div><div id="r3" class="r3" dir="ltr" aria-hidden="true"></div><button id="r3b" class="r3b" hidden onclick="r3Tog()" aria-pressed="false">תלת־ממד</button></div>${rtLeg(P)}</section>${(setTimeout(rMap,0),'')}`:''}`}
 /* מפת המסלול: Leaflet + אריחי OpenStreetMap, נטענים רק במסך הסיכום ורק אם "מסלול על מפה" פעיל.
    המסלול עצמו לא נשלח לשום שירות: שרת המפות מקבל רק בקשות לאריחים של האזור שמוצג. בלי רשת נשאר השרטוט */
 let LFp=null;
@@ -1394,7 +1396,34 @@ function rMap(){const e0=$('rmap'),r=w&&w.g&&w.g.r;if(!e0||!r||r.length<2||S.P.m
     rtGrp(r,P).forEach(g=>Lf.polyline(g.pts.map(ll),{color:g.col||'#d4f24a',weight:5,lineCap:'round',lineJoin:'round'}).addTo(m));
     Lf.circleMarker(ll(r[0]),{radius:7,color:'#0b3b3c',weight:3,fillColor:'#fff',fillOpacity:1}).addTo(m).bindTooltip('התחלה');
     Lf.circleMarker(ll(r[r.length-1]),{radius:7,color:'#0b3b3c',weight:3,fillColor:'#d4f24a',fillOpacity:1}).addTo(m).bindTooltip('סיום');
-    m.fitBounds(ln.getBounds(),{padding:[24,24]})}).catch(()=>{const e=$('rmap');if(e)e.classList.remove('on')})}
+    m.fitBounds(ln.getBounds(),{padding:[24,24]});const b=$('r3b');if(b&&r3Can())b.hidden=false}).catch(()=>{const e=$('rmap');if(e)e.classList.remove('on')})}
+/* מפה בתלת־ממד: ברירת המחדל היא המפה השטוחה (Leaflet, קלה). כפתור "תלת־ממד" טוען את MapLibre (רק בפעם הראשונה),
+   פותח מעל המפה השטוחה מפה זהה באותה נקודה, ואז מטה אותה בהדרגה ומרים את התבליט (גבהים מ־AWS Terrain Tiles) והבניינים (OpenFreeMap).
+   לחיצה נוספת מחזירה את ההטיה לאפס, ובסוף המפה השטוחה חוזרת. בלי WebGL הכפתור לא מוצג */
+let MLp=null;const MLU='https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl';
+function r3Can(){try{const c=document.createElement('canvas');return !!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){return false}}
+function mlLoad(){if(window.maplibregl)return Promise.resolve();if(MLp)return MLp;MLp=new Promise((ok,no)=>{const c=document.createElement('link');c.rel='stylesheet';c.href=MLU+'.css';document.head.appendChild(c);const x=document.createElement('script');x.src=MLU+'.js';x.onload=ok;x.onerror=()=>{MLp=null;no()};document.head.appendChild(x)});return MLp}
+function r3Btn(on,busy){const b=$('r3b');if(!b)return;b.textContent=busy?'טוען…':on?'דו־ממד':'תלת־ממד';b.setAttribute('aria-pressed',String(!!on));b.disabled=!!busy}
+function r3Tog(){const e=$('rmap'),o=$('r3'),lm=e&&e._m;if(!e||!o||!lm||o._busy)return;const on=o.classList.contains('on');
+  if(on){o._busy=1;r3Btn(0,1);const m=o._m;m.easeTo({pitch:0,bearing:0,duration:1100});m.once('moveend',()=>{const c=m.getCenter();lm.setView([c.lat,c.lng],m.getZoom()+1,{animate:false});o.classList.remove('on');setTimeout(()=>{o._busy=0;r3Btn(0)},350)});return}
+  o._busy=1;r3Btn(0,1);mlLoad().then(()=>{const c=lm.getCenter(),z=lm.getZoom()-1;
+    const go=()=>{const m=o._m;m.jumpTo({center:[c.lng,c.lat],zoom:z,pitch:0,bearing:0});o.classList.add('on');
+      setTimeout(()=>{m.easeTo({pitch:62,bearing:-25,zoom:z+.2,duration:1400});m.once('moveend',()=>{o._busy=0;r3Btn(1)})},300)};
+    if(o._m)return go();
+    const r=w.g.r,P=rtPc(r),F=rtGrp(r,P).map(g=>({type:'Feature',properties:{c:g.col||'#d4f24a'},geometry:{type:'LineString',coordinates:g.pts.map(p=>[p[1],p[0]])}})),pt=(p,k)=>({type:'Feature',properties:{k},geometry:{type:'Point',coordinates:[p[1],p[0]]}}),T='https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
+    const m=new maplibregl.Map({container:o,attributionControl:{compact:true},center:[c.lng,c.lat],zoom:z,maxPitch:75,fadeDuration:0,
+      style:{version:8,sources:{osm:{type:'raster',tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],tileSize:256,maxzoom:19,attribution:'© OpenStreetMap'},
+        dem:{type:'raster-dem',tiles:[T],encoding:'terrarium',tileSize:256,maxzoom:14,attribution:'AWS Terrain Tiles'},
+        rt:{type:'geojson',data:{type:'FeatureCollection',features:F}},pt:{type:'geojson',data:{type:'FeatureCollection',features:[pt(r[0],0),pt(r[r.length-1],1)]}}},
+       terrain:{source:'dem',exaggeration:1.5},
+       sky:{'sky-color':'#9cc7e6','horizon-color':'#e8eef0','sky-horizon-blend':.6},
+       layers:[{id:'osm',type:'raster',source:'osm'},
+        {id:'rtc',type:'line',source:'rt',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#0b3b3c','line-width':8,'line-opacity':.85}},
+        {id:'rt',type:'line',source:'rt',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':['get','c'],'line-width':5}},
+        {id:'pt',type:'circle',source:'pt',paint:{'circle-radius':7,'circle-color':['match',['get','k'],0,'#ffffff','#d4f24a'],'circle-stroke-color':'#0b3b3c','circle-stroke-width':3}}]}});
+    // הבניינים נוספים רק אחרי שהמפה נטענה, כדי ששרת בניינים איטי או חסום לא יעכב את המעבר
+    o._m=m;m.on('error',()=>{});m.on('load',()=>{try{m.addSource('ofm',{type:'vector',url:'https://tiles.openfreemap.org/planet',attribution:'OpenFreeMap'});m.addLayer({id:'bld',type:'fill-extrusion',source:'ofm','source-layer':'building',minzoom:14,paint:{'fill-extrusion-color':'#d9d3c7','fill-extrusion-height':['coalesce',['get','render_height'],8],'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':.85}},'rtc')}catch(e){}go()});
+  }).catch(()=>{o._busy=0;const b=$('r3b');if(b){b.hidden=true}})}
 function doneUI(){const run=w.k==='run',mins=Math.max(1,Math.round(w.el/60)),vol=Math.round(Object.values(w.sets).reduce((a,l)=>a+Array.from(l).filter(Boolean).reduce((b,x)=>b+(x.kg||0)*(x.reps||0),0),0));
   return `<div class="wh" style="padding-top:28px"><div class="okc">${IC.ck}</div><h1>${w.as?'בדיקת הרמה הושלמה':'כל הכבוד'}</h1><p class="note">${run?'ריצה':'אימון'} של ${mins} דקות נשמר</p></div>
   ${run&&w.g&&w.g.d>=50?gDone():`<div class="stats"><div class="stat"><span>דקות</span><b>${mins}</b></div><div class="stat"><span>${run?'קטעים':'סטים'}</span><b>${w.dn}</b></div><div class="stat"><span>${run?'תרגילים':'נפח (ק״ג)'}</span><b>${run?w.D.length:vol.toLocaleString('he-IL')}</b></div></div>`}
@@ -2152,7 +2181,7 @@ function legal(){const li=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`,wh
   <section class="card lg"><h2>למה משתמשים במידע</h2>
   ${li(['כדי לבנות תכנית אימון, לעקוב אחרי ההתקדמות ולסנכרן בין מכשירים. זה הבסיס לעיבוד: הפעלת השירות שביקשת.','את המידע הרגיש על הגוף והבריאות מעבדים רק על סמך ההסכמה שלך, שניתנת כשמזינים אותו. אפשר לבטל אותה בכל רגע: מוחקים את השדה, או את כל החשבון.','אין באפליקציה פרסומות. לא מוכרים מידע, לא משתמשים בו לשיווק ולא בונים ממנו פרופיל לגורם אחר.'])}</section>
   <section class="card lg"><h2>מי עוד נוגע במידע</h2>
-  ${li(['<b>Google Firebase:</b> כניסה עם Google ושמירת החשבון. Google היא ספק שמעבד את המידע בשבילנו, לפי התנאים שלה, ועשויה לטפל בו גם מחוץ לאירופה במסגרת ההגנות שהחוק דורש.','<b>GitHub Pages:</b> אירוח האתר. כמו בכל אתר, השרת רואה כתובת IP ופרטי דפדפן.','<b>שירותי הורדה של ספריות וגופנים:</b> Google Fonts, Google gstatic (קוד הכניסה), cdnjs, jsDelivr, ו-Hugging Face (מודל זיהוי הציוד, רק כשמשתמשים בסריקה). הם מקבלים כתובת IP בזמן ההורדה, ולא את נתוני האימון.','<b>OpenStreetMap (קרן OSM, בריטניה):</b> אריחי המפה בסיכום הריצה. השרת מקבל כתובת IP ואת האזור שמוצג על המפה, ולכן יכול להסיק בערך איפה רצת. המסלול עצמו ונתוני האימון לא נשלחים. אפשר לכבות בהגדרות ← ״מסלול על מפה״.','מסירה לרשויות תיעשה רק אם החוק מחייב.'])}</section>
+  ${li(['<b>Google Firebase:</b> כניסה עם Google ושמירת החשבון. Google היא ספק שמעבד את המידע בשבילנו, לפי התנאים שלה, ועשויה לטפל בו גם מחוץ לאירופה במסגרת ההגנות שהחוק דורש.','<b>GitHub Pages:</b> אירוח האתר. כמו בכל אתר, השרת רואה כתובת IP ופרטי דפדפן.','<b>שירותי הורדה של ספריות וגופנים:</b> Google Fonts, Google gstatic (קוד הכניסה), cdnjs, jsDelivr, ו-Hugging Face (מודל זיהוי הציוד, רק כשמשתמשים בסריקה). הם מקבלים כתובת IP בזמן ההורדה, ולא את נתוני האימון.','<b>OpenStreetMap (קרן OSM, בריטניה):</b> אריחי המפה בסיכום הריצה. בתצוגת תלת־ממד (רק כשלוחצים עליה) גם גבהי השטח מ־AWS Terrain Tiles (Amazon) ובניינים מ־OpenFreeMap, באותו אופן. השרת מקבל כתובת IP ואת האזור שמוצג על המפה, ולכן יכול להסיק בערך איפה רצת. המסלול עצמו ונתוני האימון לא נשלחים. אפשר לכבות בהגדרות ← ״מסלול על מפה״.','מסירה לרשויות תיעשה רק אם החוק מחייב.'])}</section>
   <section class="card lg"><h2>כמה זמן המידע נשמר</h2>
   ${li(['בחשבון: כל עוד החשבון קיים. כשמוחקים את החשבון, הנתונים נמחקים מהענן מיד.','במכשיר: עד שמתנתקים, מוחקים את נתוני הדפדפן או מסירים את האפליקציה.'])}</section>
   <section class="card lg"><h2>הזכויות שלך</h2>
