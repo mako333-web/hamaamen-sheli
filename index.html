@@ -172,6 +172,8 @@ details.in>.body{display:flex;flex-direction:column;gap:12px;padding-top:8px}
 .awr2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center}
 .awr2 b{font-weight:500}
 /* weights table: real <table> so screen readers announce column headers */
+.lgd{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:10px;font-size:13px}.lgd>span{display:inline-flex;align-items:center;gap:5px}.lgd i{display:inline-block;width:18px;height:6px;border-radius:3px}
+.sg.rs{padding:6px 0;border-top:0}.sg.sd{opacity:.75}.sg .row.note{justify-content:space-between}
 .rmap.on{height:260px;border-radius:14px;overflow:hidden;margin-top:10px;background:var(--sf2)}.rmap.on>svg{display:none}.rmap .leaflet-control-attribution{font-size:10px}
 .sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .awtb{width:100%;border-collapse:collapse}
@@ -200,6 +202,7 @@ nav button.on{color:var(--ac)}
 /* workout */
 .wo{display:flex;flex-direction:column;gap:18px;min-height:calc(100vh - 40px)}
 .wbar{display:flex;align-items:center;gap:12px}
+.snd{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:8px;padding:10px 12px;border:0;border-radius:12px;background:#ffe3a3;color:#3d2a00;font:inherit;font-weight:600;font-size:14px;cursor:pointer}.snd[hidden]{display:none}
 .pg{flex:1;display:flex;gap:2px;height:4px}
 .pg i{flex:1;border-radius:2px;background:var(--sf2)}
 .pg i.ok{background:var(--ac)}
@@ -1047,8 +1050,21 @@ function intrOn(){if(INT)return;INT=1;vStop()}
 function intrOff(){if(!INT)return;INT=0;INTe=Date.now()+3000}
 function watchCtx(c){if(!c||c._wi)return;c._wi=1;try{c.addEventListener('statechange',()=>{c.state==='interrupted'?intrOn():c.state==='running'&&intrOff()})}catch(e){}}
 try{const a=asess();a&&a.addEventListener&&a.addEventListener('statechange',()=>{a.state==='interrupted'?intrOn():intrOff()})}catch(e){}
-// מעירים את השמע רק כשאין שיחה (בזמן שיחה הדפדפן מסמן את השמע 'interrupted'). לחיצה של המשתמש בתוך האפליקציה (user=1) מסיימת את מצב השיחה
-function wakeA(user){const a=asess();if((ctx&&ctx.state==='interrupted')||(a&&a.state==='interrupted'))return;if(user){INT=0;INTe=0}else if(intr())return;try{ctx&&ctx.resume&&ctx.resume()}catch(e){}try{au&&au.paused&&au.play().catch(()=>{})}catch(e){}}
+/* מעירים את השמע. באייפון השמע של האתר נקטע ('interrupted') לא רק בשיחה אלא גם כשעוברים לאפליקציית מוזיקה
+   או כשהמסך כבה, ולא חוזר לבד. לכן לחיצה של המשתמש (user=1) תמיד מנסה להחזיר אותו (בזמן שיחה אמיתית הטלפון פשוט מסרב),
+   ואם השמע עדיין תקוע יוצרים מנגנון שמע חדש. בלי לחיצה (חזרה לאפליקציה) לא מעירים בזמן שיחה */
+function aNew(){try{const o=ctx;ctx=new(window.AudioContext||window.webkitAudioContext)();watchCtx(ctx);try{o&&o.close&&o.close()}catch(e){}}catch(e){}}
+function wakeA(user){const a=asess();
+  if(!user){if((ctx&&ctx.state==='interrupted')||(a&&a.state==='interrupted')||intr())return}
+  else{INT=0;INTe=0;if(!ctx){aNew();vLoad()}}
+  try{const p=ctx&&ctx.resume&&ctx.resume();p&&p.then&&p.then(()=>{if(ctx.state==='running'){INT=0;sndUpd()}}).catch(()=>{})}catch(e){}
+  if(user)setTimeout(()=>{if(w&&w.ph!=='done'&&ctx&&ctx.state!=='running'&&!(a&&a.state==='interrupted')){aNew();try{ctx.resume()}catch(e){}}sndUpd()},600);
+  try{au&&au.paused&&au.play().catch(()=>{})}catch(e){}}
+// כשהשמע לא פועל באמצע אימון מוצג פס "הקול הופסק" במסך האימון. לחיצה עליו (כמו כל לחיצה במסך) מחזירה את הקול
+let sndBad=0;
+const sndOff=()=>!!(w&&w.ph!=='done'&&!document.hidden&&(!ctx||ctx.state!=='running'));
+function sndB(){return `<button id="snd" class="snd" onclick="wakeA(1)" ${sndOff()&&sndBad&&Date.now()-sndBad>1500?'':'hidden'}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M22 9l-6 6M16 9l6 6"/></svg> הקול הופסק · לחיצה כאן מחזירה צפצופים והקראות</button>`}
+function sndUpd(){const off=sndOff();if(!off){sndBad=0}else if(!sndBad)sndBad=Date.now();const e=$('snd');if(e)e.hidden=!(off&&Date.now()-sndBad>1500)}
 let lastBp=0;
 function beep(f,d){if(QUIET||document.hidden||!ctx||ctx.state!=='running'||intr())return;lastBp=Date.now()+d*1000;try{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;g.gain.value=.25;o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+d)}catch(e){}try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}}
 /* הקראה קולית בעברית: רק "חצי מהזמן עבר", "עוד 10 שניות", הכרזת קילומטר בריצה, ו־3 צפצופים בסוף.
@@ -1086,7 +1102,8 @@ function vPump(){if(vBusy&&Date.now()>vEnd+4000)vBusy=0;if(vBusy||!VQ.length)ret
   try{const u=new SpeechSynthesisUtterance(it.t),v=heVoice();u.lang=v?v.lang:'he-IL';if(v)u.voice=v;u.rate=1.05;u.onend=u.onerror=done;speechSynthesis.speak(u)}catch(e){done()}}
 setInterval(vPump,250);
 // כל נגיעה במסך בזמן אימון מעירה את השמע אם הוא נעצר (למשל אחרי שיחה), אבל לא בזמן שהשיחה עדיין פעילה
-document.addEventListener('pointerdown',()=>{if(w&&w.ph!=='done')wakeA(1)},true);
+// pointerdown לבד לא תמיד נחשב באייפון ללחיצה שמותר בה להפעיל שמע, לכן גם touchend ו־click
+['pointerdown','touchend','click'].forEach(ev=>document.addEventListener(ev,()=>{if(w&&w.ph!=='done')wakeA(1)},true));
 // speak(טקסט, force=גם כשהמסך כבוי, km=מותר גם בריצה שקטה, parts=מפתחות הקלטה). ttl = כמה שניות מותר לחכות בתור
 function speak(t,force,km,parts,ttl){if(!voOn()||QUIET||intr()||(runQuiet()&&!km)||(!force&&document.hidden))return;
   VQ.push({t,force,parts:parts&&parts.length?parts:null,at:Date.now(),exp:Date.now()+(ttl||20)*1000});vPump()}
@@ -1130,13 +1147,13 @@ function gErr(e){const g=w&&w.g;if(!g)return;g.st=e&&e.code===1?'deny':'weak';gU
 const gRun=()=>w.ph==='work'&&st().i>0&&st().i<w.D.length-1;
 function gPos(p){const g=w&&w.g;if(!g||w.ph==='done'||w.ask)return;const c=p.coords,t=Date.now(),acc=c.accuracy||999,pt=[c.latitude,c.longitude,t];
   if(acc>35){if(g.st!=='ok'||!g.last)g.st='weak';gUpd();return}
-  g.st='ok';gSeg();const L=g.last;if(!L){g.last=pt;g.r.push([+pt[0].toFixed(5),+pt[1].toFixed(5)]);gUpd();return}
+  g.st='ok';gSeg();const L=g.last;if(!L){g.last=pt;g.r.push(gPt(pt));gUpd();return}
   const d=hav(L,pt),dt=(t-L[2])/1000;if(dt<=0)return;
   if(d<Math.max(4,acc*.5))return;
   if(d/dt>9){if(++g.bad>=3){g.last=pt;g.bad=0}return}
   g.bad=0;g.d+=d;if(gRun()){g.rd+=d;g.rt+=dt}g.last=pt;
   g.sp.push([g.d,t]);while(g.sp.length>2&&t-g.sp[0][1]>30000)g.sp.shift();
-  const lr=g.r[g.r.length-1];if(!lr||hav(lr,pt)>=12)g.r.push([+pt[0].toFixed(5),+pt[1].toFixed(5)]);
+  const lr=g.r[g.r.length-1];if(!lr||hav(lr,pt)>=12)g.r.push(gPt(pt));
   const k=Math.floor(g.d/1000);if(k>g.k){const s=(t-g.kt)/1000,inS=g.kt>=(g.ts0||0);g.k=k;g.kt=t;g.spl.push(Math.round(s));g.pc0=g.d;g.pt0=t;
     const c2=cur(),tg=inS&&w.ph==='work'&&c2.pc||0,df=tg?s-tg:0,tx='קילומטר '+k+'. הקילומטר האחרון: '+pcSay(s)+(tg&&Math.abs(df)>10?(df<0?'. מהר מהיעד':'. איטי מהיעד'):''),
       cl=numP(k)&&['km',...numP(k),...paceParts(s),...(tg&&Math.abs(df)>10?[df<0?'fast':'slow']:[])];
@@ -1149,7 +1166,12 @@ function gPos(p){const g=w&&w.g;if(!g||w.ph==='done'||w.ask)return;const c=p.coo
 /* משוב קצב: כל 400 מ׳ משווים את הקצב של 400 המטרים האחרונים (לא הממוצע מתחילת הריצה) ליעד.
    סטייה של עד 8 שניות לק״מ = בקצב. בריצה קלה אומרים רק כשרצים מהר מדי */
 const PCK=400,PTOL=8;
-function gSeg(){const g=w&&w.g;if(!g)return;const k=w.q+w.ph;if(g.sk!==k){g.sk=k;g.s0=g.d;g.pc0=g.d;g.pt0=g.ts0=Date.now()}}
+/* נקודת מסלול: [רוחב, אורך, שניות מתחילת האימון, מטרים מצטברים, 1=הליכה/מנוחה (לא נצבע לפי קצב)]. הזמן והמרחק מאפשרים לצבוע את המסלול לפי הקצב */
+function gPt(pt){const g=w.g;return [+pt[0].toFixed(5),+pt[1].toFixed(5),Math.round((pt[2]-w.t0)/1000),Math.round(g.d),w.ph==='rest'||/הליכה/.test(cur().name)?1:0]}
+/* כל קטע של האימון (חימום, חזרה, מנוחה, שחרור) נשמר עם הזמן והמרחק שלו, כדי להציג תוצאות לפי קטעים ולא רק לפי ק״מ.
+   קטע = [מספר התרגיל בתכנית, מספר החזרה, 0=עבודה/1=מנוחה, שניות, מטרים] */
+function gSegEnd(){const g=w&&w.g;if(!g||g.sq==null)return;const t=Math.round((Date.now()-g.ts0)/1000),d=Math.round(g.d-g.s0),q=w.Q[g.sq];if(q&&t>=3)(g.sg=g.sg||[]).push([q.i,q.s,g.sph==='rest'?1:0,t,d]);g.sq=null}
+function gSeg(){const g=w&&w.g;if(!g)return;const k=w.q+w.ph;if(g.sk!==k){gSegEnd();g.sk=k;g.s0=g.d;g.pc0=g.d;g.pt0=g.ts0=Date.now();g.sq=w.q;g.sph=w.ph}}
 const gKm=()=>!!(w&&w.g&&w.ph==='work'&&cur().km&&w.g.st==='ok'&&w.g.s0!=null&&w.g.d-w.g.s0<cur().km*1000);
 // מותר לדבר: לא ב־12 השניות האחרונות של קטע עם שעון (שם יש "עוד 10 שניות" וצפצופים)
 const gSay=()=>(w.ph==='work'&&(gKm()||!T0()))||w.t>12;
@@ -1164,18 +1186,33 @@ function gNow(){const g=w.g,a=g.sp;if(a.length<2)return 0;const f=a[0],l=a[a.len
 function gAvg(){const g=w.g;return g.rd>=50?g.rt/(g.rd/1000):g.d>=50?w.el/(g.d/1000):0}
 function gStat(){const g=w.g;return g.st==='deny'?'אין הרשאת מיקום. אפשר לאשר בהגדרות הטלפון: פרטיות > שירותי מיקום':g.st==='no'?'המכשיר לא תומך במיקום, רק השעון פועל':g.st==='weak'?'אות GPS חלש. כדאי להיות בשטח פתוח':g.st==='wait'?'מחפש GPS…':'GPS פעיל · השאר את המסך דולק'}
 function gPanel(){if(!w.g)return '';const c=cur(),wk=w.ph==='work',tg=wk&&c.pc||0,mx=wk&&c.pmax||0,km=wk&&c.km&&w.g.st==='ok'?Math.max(0,c.km-(w.g.d-(w.g.s0||0))/1000):-1;
-  return `<section class="card cc gps"><div class="stats"><div class="stat"><span>ק״מ</span><b id="gd" class="n">${kmT(w.g.d)}</b></div><div class="stat"><span>קצב עכשיו</span><b id="gp" class="n">${pcT(gNow())}</b></div><div class="stat"><span>קצב ממוצע</span><b id="ga" class="n">${pcT(gAvg())}</b></div></div>${tg?`<p class="note" style="text-align:center">קצב יעד: <b class="n">${fmt(tg)}</b> לק״מ${w.g.lp?` · 400 מ׳ אחרונים: <b id="gl" class="n">${fmt(w.g.lp[0])}</b>`:''}</p>`:mx?`<p class="note" style="text-align:center">קצב קל: <b class="n">${fmt(mx+30)}</b> לק״מ או לאט יותר</p>`:''}${km>=0?`<p class="note" style="text-align:center">נותרו <b id="gk" class="n">${km.toFixed(2)}</b> ק״מ</p>`:''}<p id="gs" class="note" style="text-align:center" aria-live="polite">${gStat()}</p></section>`}
+  return `<section class="card cc gps"><div class="stats"><div class="stat"><span>ק״מ</span><b id="gd" class="n">${kmT(w.g.d)}</b></div><div class="stat"><span>קצב עכשיו</span><b id="gp" class="n">${pcT(gNow())}</b></div><div class="stat"><span>קצב ממוצע</span><b id="ga" class="n">${pcT(gAvg())}</b></div></div>${tg?`<p class="note" style="text-align:center">קצב יעד: <b class="n">${fmt(tg)}</b> לק״מ${w.g.lp?` · 400 מ׳ אחרונים: <b id="gl" class="n">${fmt(w.g.lp[0])}</b>`:''}</p>`:mx?`<p class="note" style="text-align:center">קצב קל: <b class="n">${fmt(mx+30)}</b> לק״מ או לאט יותר</p>`:''}${km>=0?`<p class="note" style="text-align:center">נותרו <b id="gk" class="n">${km.toFixed(2)}</b> ק״מ</p>`:''}<p id="gs" class="note" style="text-align:center" aria-live="polite">${gStat()}</p>${w.q===0?'<p class="note" style="text-align:center">לא שומעים צפצופים? באייפון במצב שקט (המתג בצד) הצלילים של האפליקציה מושתקים, גם כשמוזיקה מתנגנת.</p>':''}</section>`}
 function gUpd(){if(!w||!w.g)return;const set=(id,v)=>{const e=$(id);if(e&&e.textContent!==v)e.textContent=v};set('gd',kmT(w.g.d));set('gp',pcT(gNow()));set('ga',pcT(gAvg()));set('gs',gStat());const c=cur();if(w.ph==='work'&&c.km&&w.g.st==='ok')set('gk',Math.max(0,c.km-(w.g.d-(w.g.s0||0))/1000).toFixed(2));if(w.g.lp)set('gl',fmt(w.g.lp[0]))}
+/* צבע לפי קצב: לכל נקודה במסלול מחשבים קצב על כ־100 מ׳ סביבה (50 לפני, 50 אחרי) כדי שרעידות GPS לא יצבעו בטעות.
+   הצבעים יחסיים לריצה עצמה: 5 דרגות בין הקצב המהיר לאיטי שלה (בלי 10% הקיצוניים), מעוגלים ל־5 שניות.
+   קטעי הליכה/מנוחה באפור. מסלולים ישנים (בלי זמן לכל נקודה) נשארים בצבע אחד */
+const RPC=['#c62828','#ef7d1a','#e6c229','#3d9be0','#2e3fa0'],RRS='#9aa0a6';
+function rtPc(r){if(!r||r.length<3||!r.every(p=>p.length>=5))return null;const n=r.length,pc=new Array(n).fill(null);
+  for(let i=1;i<n;i++){if(r[i][4]){pc[i]=-1;continue}let j=i-1,k=i;while(j>0&&!r[j-1][4]&&r[i][3]-r[j][3]<50)j--;while(k<n-1&&!r[k+1][4]&&r[k][3]-r[i][3]<50)k++;
+    const dd=r[k][3]-r[j][3],dt=r[k][2]-r[j][2];if(dd>=30&&dt>0){const x=dt/dd*1000;if(x>120&&x<1500)pc[i]=x}}
+  const v=pc.filter(x=>x>0).sort((a,b)=>a-b);if(v.length<3)return null;const q=f=>v[Math.min(v.length-1,Math.floor(f*(v.length-1)))];
+  let lo=Math.floor(q(.1)/5)*5,hi=Math.ceil(q(.9)/5)*5;if(hi-lo<25){const m=(lo+hi)/2;lo=Math.floor((m-12.5)/5)*5;hi=lo+25}
+  const stp=Math.max(5,Math.round((hi-lo)/5/5)*5),E=[1,2,3,4].map(k=>lo+stp*k),bin=x=>x==null?null:x<0?-1:E.filter(e=>x>=e).length;
+  const lab=[`עד ${fmt(E[0])}`,...[0,1,2].map(k=>`${fmt(E[k])}–${fmt(E[k+1])}`),`${fmt(E[3])} ומעלה`];
+  return {c:pc.map(bin),lab,rest:pc.some(x=>x===-1)}}
+// קבוצות של נקודות רצופות באותו צבע, כדי לצייר כמה קווים במקום קו לכל נקודה
+function rtGrp(r,P){if(!P)return [{col:null,pts:r}];const G=[];for(let i=1;i<r.length;i++){const c=P.c[i],col=c==null?null:c<0?RRS:RPC[c],l=G[G.length-1];if(l&&l.col===col)l.pts.push(r[i]);else G.push({col,pts:[r[i-1],r[i]]})}return G}
+function rtLeg(P){if(!P)return '';return `<div class="lgd" role="list" aria-label="מקרא: קצב לק״מ"><span class="note">מהיר</span>${P.lab.map((l,i)=>`<span role="listitem"><i style="background:${RPC[i]}"></i><bdi class="n" dir="ltr">${l}</bdi></span>`).join('')}<span class="note">איטי</span>${P.rest?`<span role="listitem"><i style="background:${RRS}"></i>הליכה / מנוחה</span>`:''}</div><p class="note" style="margin-top:4px">צבע המסלול = הקצב שלך באותו מקום (דקות לק״מ)</p>`}
 // מסלול כקו על רקע ריק: גיבוי כשאין רשת, כשהמפה כבויה, או עד שהמפה נטענת
-function rtSvg(r){if(!r||r.length<2)return '';const la=r.map(p=>p[0]),lo=r.map(p=>p[1]),k=Math.cos((Math.min(...la)+Math.max(...la))/2*Math.PI/180),x0=Math.min(...lo),y1=Math.max(...la),wd=Math.max((Math.max(...lo)-x0)*k,1e-5),ht=Math.max(y1-Math.min(...la),1e-5),sc=Math.min(280/wd,180/ht),ox=(300-wd*sc)/2,oy=(200-ht*sc)/2,P=r.map(p=>[(ox+(p[1]-x0)*k*sc).toFixed(1),(oy+(y1-p[0])*sc).toFixed(1)]),a=P[0],b=P[P.length-1];
-  return `<svg viewBox="0 0 300 200" role="img" aria-label="שרטוט המסלול" style="width:100%;height:auto;display:block"><polyline points="${P.map(p=>p.join(',')).join(' ')}" fill="none" stroke="var(--ac)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${a[0]}" cy="${a[1]}" r="5" fill="var(--ink)"/><circle cx="${b[0]}" cy="${b[1]}" r="5" fill="var(--ac)" stroke="var(--ink)" stroke-width="2"/></svg>`}
+function rtSvg(r,P){if(!r||r.length<2)return '';const la=r.map(p=>p[0]),lo=r.map(p=>p[1]),k=Math.cos((Math.min(...la)+Math.max(...la))/2*Math.PI/180),x0=Math.min(...lo),y1=Math.max(...la),wd=Math.max((Math.max(...lo)-x0)*k,1e-5),ht=Math.max(y1-Math.min(...la),1e-5),sc=Math.min(280/wd,180/ht),ox=(300-wd*sc)/2,oy=(200-ht*sc)/2,xy=p=>(ox+(p[1]-x0)*k*sc).toFixed(1)+','+(oy+(y1-p[0])*sc).toFixed(1),a=xy(r[0]).split(','),b=xy(r[r.length-1]).split(',');
+  return `<svg viewBox="0 0 300 200" role="img" aria-label="שרטוט המסלול" style="width:100%;height:auto;display:block">${rtGrp(r,P).map(g=>`<polyline points="${g.pts.map(xy).join(' ')}" fill="none" stroke="${g.col||'var(--ac)'}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`).join('')}<circle cx="${a[0]}" cy="${a[1]}" r="5" fill="var(--ink)"/><circle cx="${b[0]}" cy="${b[1]}" r="5" fill="var(--ac)" stroke="var(--ink)" stroke-width="2"/></svg>`}
 function rtCut(r,n){if(!r||r.length<=n)return r||[];const s=(r.length-1)/(n-1);return Array.from({length:n},(_,i)=>r[Math.round(i*s)])}
 function tick(){if(!w||w.ph==='done'||w.ask||wlost())return;const now=Date.now(),el=Math.floor((now-w.t0)/1000),pt=w.t;
   if(w.ph==='rest'&&w.hold)w.end=now+w.tt*1000;
   if(w.ph==='rest'||T0()){w.t=Math.ceil((w.end-now)/1000);gSeg();const gk=gKm();if(w.t!==pt&&w.t>0&&!gk)cue(w.t,w.tt);if(w.t<=0&&gk){w.t=0;if(el!==w.el){w.el=el;upd()}return}if(w.t<=0){w.el=el;beep(900,.3);w.ph==='work'?fin():adv();return}}
   if(el===w.el&&w.t===pt)return;w.el=el;upd()}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'||!w||w.ph==='done')return;wlock();wakeA();QUIET=1;try{tick()}finally{QUIET=0}});
-function upd(){const a=$('tt'),b=$('el'),g=$('rg');if(a)a.textContent=fmt(w.t);if(b)b.textContent=fmt(w.el);if(g)g.setAttribute('stroke-dashoffset',552.9*(1-(w.tt?Math.max(0,w.t/w.tt):0)));gUpd()}
+function upd(){sndUpd();const a=$('tt'),b=$('el'),g=$('rg');if(a)a.textContent=fmt(w.t);if(b)b.textContent=fmt(w.el);if(g)g.setAttribute('stroke-dashoffset',552.9*(1-(w.tt?Math.max(0,w.t/w.tt):0)));gUpd()}
 function act(){if(!w||w.ph==='done')return;wakeA(1);w.ph==='work'?fin():adv()}
 function fin(){const s=st(),c=cur(),last=w.q===w.Q.length-1;w.fd=w.fd||{};if(!s.wu&&c.gr!=='warm'&&!w.fd[w.q]){w.fd[w.q]=1;if(s.sd!=='R'){w.dn++;w.sd=w.sd||{};w.sd[c.name]=(w.sd[c.name]||0)+1}
     // אחרי שלב הכיול לא שואלים כמה חזרות: נרשם היעד (אפשר לשנות במסך המנוחה). בשלב הכיול (2 האימונים הראשונים של כל תרגיל) מחכים לתשובה
@@ -1221,7 +1258,7 @@ addEventListener('storage',e=>{if(e.key==='fit1wo'&&w&&w.ph!=='done')wlost()});
 function end(ok){clearInterval(tm);gStop();vStop();if(w)w.el=Math.floor((Date.now()-w.t0)/1000);
   if(ok){w.ask=0;S.log.push({d:Date.now(),min:Math.max(1,Math.round(w.el/60)),n:w.D.length,k:w.k,dk:dk(new Date())});
     // ריצה עם GPS: מרחק, קצב ממוצע, זמן לכל ק״מ ומסלול מקוצר. מסלול נשמר רק ל־20 הריצות האחרונות כדי שהגיבוי לא יתנפח
-    if(w.k==='run'&&w.g&&w.g.d>=50){const LE=S.log[S.log.length-1],g=w.g;LE.km=Math.round(g.d/10)/100;if(w.rty)LE.rty=w.rty;LE.pace=Math.round(gAvg());LE.spl=g.spl.slice();LE.rt=rtCut(g.r,150);S.log.filter(l=>l.rt).slice(0,-20).forEach(l=>delete l.rt)}if(w.as)applyAssess(w.res);applyLoads();
+    if(w.k==='run'&&w.g&&w.g.d>=50){const LE=S.log[S.log.length-1],g=w.g;LE.km=Math.round(g.d/10)/100;if(w.rty)LE.rty=w.rty;LE.pace=Math.round(gAvg());gSegEnd();LE.spl=g.spl.slice();if(g.sg&&g.sg.length)LE.sg=g.sg.slice();LE.rt=rtCut(g.r,150);S.log.filter(l=>l.rt).slice(0,-20).forEach(l=>delete l.rt)}if(w.as)applyAssess(w.res);applyLoads();
     // יומן שבועי: סטים שבוצעו לכל שריר ושיאים; סימון שבוע הקלה; הקלה מוקדמת כשצריך
     if(w.k==='fit'){const LE=S.log[S.log.length-1],ms={};Object.keys(w.sd||{}).forEach(n=>{const c=w.D.find(x=>x.name===n);if(!c||c.gr==='cardio'||c.gr==='warm')return;const m=exMus(c.dn||c.ln||n,c.gr==='test'?(c.pg||'legs'):c.gr);m[0].forEach(k=>ms[k]=(ms[k]||0)+w.sd[n]);m[1].forEach(k=>ms[k]=(ms[k]||0)+w.sd[n]*.5)});LE.ms=ms;LE.pr=(w.prs||[]).length;LE.sets=w.dn;
       // האימון שבוצע בפועל נשמר ביומן, כדי שבתאריך הזה יוצג בדיוק מה שעשית (התכנית עצמה נבנית מחדש אחרי כל אימון)
@@ -1259,7 +1296,7 @@ function work(){
   if(rest){const nq=w.Q[w.q+1],nc=nq?w.D[nq.i]:null,same=nc===c,rv=((w.sets[c.name]||[])[s.s-1]||{}).reps,lo=c.lo!=null?Math.max(1,c.lo-3):0,hi=c.hi!=null?c.hi+3:0,hold=c.test&&w.hold;
     const nn=nc?esc(nc.test?nc.name.replace('מבחן: ',''):nc.name):'',ninfo=nc?(nq.wu?'סט חימום':(nc.gr==='run'?'חזרה':'סט')+' '+nq.s+'/'+nc.set)+(nq.sd?' · '+(nq.sd==='R'?'צד ימין':'צד שמאל'):'')+' · '+nc.reps:'';
     const demoN=nc&&!same&&(!['run','warm'].includes(nc.gr)||nc.dn)?`<div class="nxd">${fig(nc.dn||nc.ln||nc.name,nc.pg||nc.gr,1)}</div>`:'';
-    return `<div class="wo rest cmp" onclick="tapAny(event)">${bar}
+    return `<div class="wo rest cmp" onclick="tapAny(event)">${bar}${sndB()}
     <div class="rhd">${ring(w.t,w.tt,hold?'ממתין':s.sw?'החלפת צד':c.gr==='run'?(c.rj?'ריצה קלה':'הליכה'):'מנוחה',1)}<div class="rhb"><div class="eye">${hold?'מזינים תוצאה, ואז המנוחה מתחילה':c.gr==='run'?(c.rj?'התאוששות · ריצה איטית מאוד':'הליכה'):'מנוחה'}</div><button class="btn2" onclick="addR(15)">+15 שנ׳</button><button class="ghost" onclick="back()">${IC.cr} חזרה לסט</button></div></div>
     ${c.gr==='run'?gPanel():''}
     ${tracked(c)&&!s.wu?`<section class="card cc"><div class="eye" style="text-align:center">כמה חזרות עשית ב${esc(c.name)}?</div><div class="rc">${Array.from({length:hi-lo+1},(_,i)=>lo+i).map(v=>`<button class="${rv===v?'on':''}" aria-pressed="${!!(rv===v)}" onclick="wrep(${v});R()">${v}</button>`).join('')}</div></section>`:''}
@@ -1272,7 +1309,7 @@ function work(){
   if(!c.t&&!c.test&&!s.wu&&gHas('muscle'))tags.push('<span class="tag">ירידה איטית · 3 שנ׳</span>');
   const tq=c.tech&&!s.wu&&s.s===c.set?TECH[c.tech]:null;if(tq)tags.push(`<span class="tag run">${tq[0]}</span>`);
   const wk=s.wu&&c.w?sugW(c):null,showT=c.gr==='warm'||c.test||w.tip;
-  return `<div class="wo" onclick="tapAny(event)">${bar}<div class="wh"><div class="eye">${eye}</div><h1 class="wn">${esc(c.name)}</h1>${tags.length?`<div class="meta" style="justify-content:center">${tags.join('')}</div>`:''}${tq?`<p class="note">${tq[1]}</p>`:''}${s.s===1&&!s.wu&&eqKeys(c).length?`<p class="note">ציוד: ${esc(eqNeed(c))}</p>`:''}${!s.wu&&!tq&&!c.t&&!c.test&&!['warm','cardio','run'].includes(c.gr)&&c.set>1&&s.s===c.set?`<p class="note">${feelLast(c)}</p>`:''}</div>
+  return `<div class="wo" onclick="tapAny(event)">${bar}${sndB()}<div class="wh"><div class="eye">${eye}</div><h1 class="wn">${esc(c.name)}</h1>${tags.length?`<div class="meta" style="justify-content:center">${tags.join('')}</div>`:''}${tq?`<p class="note">${tq[1]}</p>`:''}${s.s===1&&!s.wu&&eqKeys(c).length?`<p class="note">ציוד: ${esc(eqNeed(c))}</p>`:''}${!s.wu&&!tq&&!c.t&&!c.test&&!['warm','cardio','run'].includes(c.gr)&&c.set>1&&s.s===c.set?`<p class="note">${feelLast(c)}</p>`:''}</div>
   ${['run','warm'].includes(c.gr)&&!c.dn?'':`<div>${fig(c.dn||c.ln||c.name,c.pg||c.gr,c.gr==='warm')}</div>`}
   ${c.wq&&wi===0&&prepList(w.D).length?`<section class="card cc"><div class="eye">בזמן החימום, להכין לאימון</div><p>${prepList(w.D).map(esc).join(' · ')}</p></section>`:''}
   ${c.gr==='run'?gPanel():''}${c.gr==='run'&&w.rk&&s.i>0&&s.i<w.D.length-1?`<p class="note" style="text-align:center">${RFL[w.rk]}</p>`:''}
@@ -1287,22 +1324,33 @@ function wIn(c){const v=w.kgs[c.name]??sugW(c)??'',al=awl(c.ek);
   if(!al.length&&c.ek==='kettle'&&curLoc()==='home')return `<div class="row" style="justify-content:center"><span class="tag">קטלבל${c.uni?' ביד אחת':''}</span></div><p class="note" style="text-align:center">כדי שאציע משקל, כדאי לסמן בהגדרות הציוד את משקלי הקטלבל שיש לך</p>`;
   return `<div class="fld" style="align-items:center"><span>משקל בק״ג${isEst(c)&&sugW(c)!=null?' · הערכה, תקן לפי הצורך':''}</span><div class="stp lg"><button onclick="wstep(-1)" aria-label="הורד משקל">−</button><input id="wv" type="number" inputmode="decimal" step="0.5" value="${v}" oninput="wset(this.value)" aria-label="משקל"><button onclick="wstep(1)" aria-label="הוסף משקל">+</button></div></div><p id="wph" class="note" style="text-align:center"${ldHint(c.ek,v)?'':' hidden'}>${ldHint(c.ek,v)}</p>`}
 function wph(){const c=cur(),e=$('wph');if(!e||!c)return;const t=ldHint(c.ek,w.kgs[c.name]);e.hidden=!t;e.textContent=t}
-// סיכום ריצה: זמן, מרחק, קצב, זמן לכל ק״מ ושרטוט המסלול
-function gDone(){const g=w.g,sp=g.spl,best=sp.length>1?Math.min(...sp):0;
-  return `<div class="stats"><div class="stat"><span>זמן</span><b class="n">${fmt(w.el)}</b></div><div class="stat"><span>ק״מ</span><b class="n">${kmT(g.d)}</b></div><div class="stat"><span>קצב ממוצע</span><b class="n">${pcT(gAvg())}</b></div></div>
-  ${sp.length?`<section class="card list"><div class="eye" style="padding-bottom:10px">זמן לכל ק״מ</div>${sp.map((x,i)=>`<div class="set"><div class="row"><b>ק״מ ${i+1}</b><span class="n ${x===best?'up':''}">${fmt(x)}${x===best?' · הכי מהיר':''}</span></div></div>`).join('')}</section>`:''}
-  ${g.r.length>1?`<section class="card"><div class="eye">המסלול</div><div id="rmap" class="rmap" dir="ltr">${rtSvg(g.r)}</div></section>${(setTimeout(rMap,0),'')}`:''}`}
+/* תוצאות לפי קטעים: בריצה עם כמה קטעים (אינטרוולים, טמפו בחלקים, האצות) מציגים כל חזרה עם הזמן, המרחק והקצב שלה,
+   ואת המנוחה שאחריה בשורה קטנה. בריצה כזו זמן לכל ק״מ מטעה (הוא מערבב ריצה ומנוחה), אז הוא עובר לרשימה מקופלת */
+const mT=d=>d>=1000?kmT(d)+' ק״מ':Math.round(d/10)*10+' מ׳';
+function segRows(sg,D){const last=D.length-1;return sg.map(([i,s,rs,t,d])=>{const c=D[i]||{},pc=d>=50?t/(d/1000):0,side=i===0||i===last;
+  if(rs)return `<div class="set sg rs"><div class="row"><span class="note">↳ ${c.rj?'ריצה קלה':'הליכה'} · <span class="n">${fmt(t)}</span>${d>=20?' · <span class="n">'+mT(d)+'</span>':''}</span></div></div>`;
+  const df=c.pc&&pc&&!side?Math.round(pc-c.pc):null,nm=(c.name||'').split(' בקצב ')[0]+(c.set>1?` · ${s}/${c.set}`:'');
+  return `<div class="set sg${side?' sd':''}"><div class="row"><b>${esc(nm)}</b><span class="n">${fmt(t)}</span></div><div class="row note"><span class="n">${d>=20?mT(d):'–'}</span><span>קצב <b class="n">${pcT(pc)}</b>${df!=null?` · <span class="${Math.abs(df)<=PTOL?'up':df<0?'up':'dn'}">${Math.abs(df)<=PTOL?'בקצב היעד':df<0?Math.abs(df)+' שנ׳ מהר מהיעד':df+' שנ׳ איטי מהיעד'}</span>`:''}</span></div></div>`}).join('')}
+const segOn=(sg,D)=>!!(sg&&sg.filter(x=>!x[2]&&x[0]>0&&x[0]<D.length-1).length>1);
+// סיכום ריצה: זמן, מרחק, קצב, תוצאות לפי קטעים או זמן לכל ק״מ, ומסלול צבוע לפי קצב
+function gDone(){const g=w.g,sp=g.spl,best=sp.length>1?Math.min(...sp):0,sg=g.sg||[],seg=segOn(sg,w.D),P=rtPc(g.r);
+  const kms=sp.length?sp.map((x,i)=>`<div class="set"><div class="row"><b>ק״מ ${i+1}</b><span class="n ${x===best?'up':''}">${fmt(x)}${x===best?' · הכי מהיר':''}</span></div></div>`).join(''):'';
+  return `<div class="stats"><div class="stat"><span>זמן</span><b class="n">${fmt(w.el)}</b></div><div class="stat"><span>ק״מ</span><b class="n">${kmT(g.d)}</b></div><div class="stat"><span>${seg?'קצב בקטעי הריצה':'קצב ממוצע'}</span><b class="n">${pcT(gAvg())}</b></div></div>
+  ${seg?`<section class="card list"><div class="eye" style="padding-bottom:10px">תוצאות לפי קטעים</div>${segRows(sg,w.D)}</section>${kms?dt('kms','זמן לכל ק״מ (כולל מנוחות)',`<div class="list">${kms}</div>`):''}`:kms?`<section class="card list"><div class="eye" style="padding-bottom:10px">זמן לכל ק״מ</div>${kms}</section>`:''}
+  ${g.r.length>1?`<section class="card"><div class="eye">המסלול${P?' לפי קצב':''}</div><div id="rmap" class="rmap" dir="ltr">${rtSvg(g.r,P)}</div>${rtLeg(P)}</section>${(setTimeout(rMap,0),'')}`:''}`}
 /* מפת המסלול: Leaflet + אריחי OpenStreetMap, נטענים רק במסך הסיכום ורק אם "מסלול על מפה" פעיל.
    המסלול עצמו לא נשלח לשום שירות: שרת המפות מקבל רק בקשות לאריחים של האזור שמוצג. בלי רשת נשאר השרטוט */
 let LFp=null;
 function lfLoad(){if(window.L&&window.L.map)return Promise.resolve();if(LFp)return LFp;LFp=new Promise((ok,no)=>{const c=document.createElement('link');c.rel='stylesheet';c.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css';document.head.appendChild(c);const x=document.createElement('script');x.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js';x.onload=ok;x.onerror=()=>{LFp=null;no()};document.head.appendChild(x)});return LFp}
 function rMap(){const e0=$('rmap'),r=w&&w.g&&w.g.r;if(!e0||!r||r.length<2||S.P.map===0||!navigator.onLine)return;
-  lfLoad().then(()=>{const e=$('rmap');if(!e||e._m)return;const Lf=window.L;e.classList.add('on');
+  lfLoad().then(()=>{const e=$('rmap');if(!e||e._m)return;const Lf=window.L,sv=e.querySelector(':scope>svg');if(sv)sv.remove();e.classList.add('on');
     const m=Lf.map(e,{zoomControl:false,scrollWheelZoom:false,tap:false});e._m=m;
     Lf.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(m);
-    Lf.polyline(r,{color:'#0b3b3c',weight:8,opacity:.85}).addTo(m);const ln=Lf.polyline(r,{color:'#d4f24a',weight:5}).addTo(m);
-    Lf.circleMarker(r[0],{radius:7,color:'#0b3b3c',weight:3,fillColor:'#fff',fillOpacity:1}).addTo(m).bindTooltip('התחלה');
-    Lf.circleMarker(r[r.length-1],{radius:7,color:'#0b3b3c',weight:3,fillColor:'#d4f24a',fillOpacity:1}).addTo(m).bindTooltip('סיום');
+    // ב־Leaflet נקודה עם יותר משני מספרים לא נקראת, לכן רק רוחב ואורך
+    const ll=p=>[p[0],p[1]],P=rtPc(r),ln=Lf.polyline(r.map(ll),{color:'#0b3b3c',weight:8,opacity:.85}).addTo(m);
+    rtGrp(r,P).forEach(g=>Lf.polyline(g.pts.map(ll),{color:g.col||'#d4f24a',weight:5,lineCap:'round',lineJoin:'round'}).addTo(m));
+    Lf.circleMarker(ll(r[0]),{radius:7,color:'#0b3b3c',weight:3,fillColor:'#fff',fillOpacity:1}).addTo(m).bindTooltip('התחלה');
+    Lf.circleMarker(ll(r[r.length-1]),{radius:7,color:'#0b3b3c',weight:3,fillColor:'#d4f24a',fillOpacity:1}).addTo(m).bindTooltip('סיום');
     m.fitBounds(ln.getBounds(),{padding:[24,24]})}).catch(()=>{const e=$('rmap');if(e)e.classList.remove('on')})}
 function doneUI(){const run=w.k==='run',mins=Math.max(1,Math.round(w.el/60)),vol=Math.round(Object.values(w.sets).reduce((a,l)=>a+Array.from(l).filter(Boolean).reduce((b,x)=>b+(x.kg||0)*(x.reps||0),0),0));
   return `<div class="wh" style="padding-top:28px"><div class="okc">${IC.ck}</div><h1>${w.as?'בדיקת הרמה הושלמה':'כל הכבוד'}</h1><p class="note">${run?'ריצה':'אימון'} של ${mins} דקות נשמר</p></div>
