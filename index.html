@@ -263,6 +263,9 @@ nav button.on{color:var(--ac)}
 .wo .big b{font-size:clamp(48px,14vw,64px)}.wo .big{padding:0;gap:2px}
 .wo .ring:not(.sm){width:min(180px,46vw)}.wo .ring:not(.sm) .rv b{font-size:44px}
 .wo .wh .note{margin:0;font-size:14px}
+/* חזרות ומשקל בשורה אחת */
+.wrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px}.wrow>.note{flex-basis:100%;margin:0}
+.wo .wrow .big b{font-size:clamp(34px,11vw,44px)}.wrow .stp.lg{height:52px}.wrow .stp.lg button{width:50px;height:52px}.wrow .stp.lg input{width:76px}
 .rdn{display:inline-flex;align-items:center;gap:6px;font-size:15px;color:var(--ac)}.rdn svg{width:18px;height:18px}
 .rlog{display:flex;flex-direction:row!important;align-items:center;gap:12px}
 .rlog b{font-size:20px}.rlog .btn2{width:auto;padding:0 16px;height:40px}
@@ -779,8 +782,9 @@ function fitCard(L,mm,sdk,fi,ok,lc){
   <details class="in" ${S.op.tl?'open':''} ontoggle="S.op.tl=this.open"><summary>${IC.clock.replace('<svg','<svg width="16" height="16"')} כ־${estMin(L)} דק׳ · ${(LOC.find(o=>o[0]===lc)||LOC[0])[1]} · ${L.length} תרגילים${deload()?' · שבוע הקלה':''} <span style="margin-inline-start:auto;text-decoration:underline">שינוי</span></summary><div class="body">
   <div class="row" style="justify-content:space-between"><span>זמן שיש לי</span><div class="stp" role="group" aria-label="משך האימון"><button onclick="setDM(${mm-5},${J(sdk)})" aria-label="פחות זמן">−</button><span class="n">${mm} דק׳</span><button onclick="setDM(${mm+5},${J(sdk)})" aria-label="יותר זמן">+</button></div></div>
   <div class="fld"><span>איפה מתאמנים${dk(new Date())===sdk?' היום':''}?</span><div class="chips">${LOC.map(o=>`<button class="chip ${lc===o[0]?'on':''}" aria-pressed="${lc===o[0]}" onclick="setLc(${J(sdk)},${J(o[0])})">${o[1]}</button>`).join('')}</div></div></div></details>
+  <button class="btn" onclick="start(0,${fi},${mm},0,${J(lc)},${J(sdk)})">${IC.play} התחל אימון</button>
   ${L.sh?`<p class="note">האימון קוצר ל־${mm} דק׳: התרגילים הראשיים נשמרו, המנוחה בתרגילי העזר קצרה יותר, וחלק מהסטים החסרים עברו לאימוני הכוח האחרים השבוע.</p>`:''}${L.uRun?'<p class="note">היום פלג גוף עליון, כדי שהרגליים יהיו רעננות לריצה הקשה.</p>':''}${L.preRun?'<p class="note">מחר ריצה קשה, אז היום יש פחות סטים לרגליים.</p>':''}${L.sameRun?'<p class="note">היום יש גם ריצה: קודם כוח ואז ריצה, עדיף בהפרש של 6 שעות ומעלה. ריצה קלה של 10–20 דק׳ מיד אחרי הכוח תמיד בסדר.</p>':''}${brk()?'<p class="note">חזרה אחרי הפסקה: השבוע סט אחד פחות ומשקלים קלים ב־10%, כדי לחזור בלי פציעה.</p>':''}
-  ${feelUI('feelF',feelFit(L))}<div class="exl">${rows}</div>${prepList(L).length?`<p class="note"><b style="color:var(--ink)">להכין לפני האימון:</b> ${prepList(L).map(esc).join(' · ')}</p>`:''}<button class="btn" onclick="start(0,${fi},${mm},0,${J(lc)},${J(sdk)})">${IC.play} התחל אימון</button></section>`}
+  ${feelUI('feelF',feelFit(L))}<div class="exl">${rows}</div>${prepList(L).length?`<p class="note"><b style="color:var(--ink)">להכין לפני האימון:</b> ${prepList(L).map(esc).join(' · ')}</p>`:''}</section>`}
 // אימון כוח שכבר בוצע בתאריך הזה: מוצג מה שנעשה בפועל, לא התכנית שנבנית מחדש
 function doneFit(L){const ex=L.ex||[],gs=[...new Set(ex.filter(x=>['push','pull','legs'].includes(x.g)).map(x=>GN[x.g]))],tot=ex.reduce((a,x)=>a+x.d,0);
   const rows=ex.map((x,i)=>{const rr=(x.r||[]).filter(Boolean),info=(x.d<x.s?x.d+' מתוך '+x.s+' סטים':x.s+' סטים')+(rr.length?' · '+rr.join(', ')+' חזרות':' · '+x.rp)+(x.kg?' · '+x.kg+' ק״ג':'');
@@ -819,9 +823,9 @@ function home(){
   if(!c)c=`<section class="card"><div class="eye">יום מנוחה</div><h2>אין אימון ביום ${HD[S.sel]}</h2><p class="note">ההתאוששות היא חלק מהאימון.</p><div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn2" onclick="tgd(0,${S.sel})">+ כוח בימי ${DN[S.sel]}</button><button class="btn2" onclick="tgd(1,${S.sel})">+ ריצה בימי ${DN[S.sel]}</button></div></section>`;
   const tm=new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()+1),title=dk(sd)===dk(t0)?'היום':dk(sd)===dk(tm)?'מחר':'יום '+HD[S.sel],wd=S.log.filter(l=>l.d>=s0.getTime()&&l.d<new Date(s0.getFullYear(),s0.getMonth(),s0.getDate()+7).getTime()).length;
   return `${hd(title,sd.toLocaleDateString('he-IL',{day:'numeric',month:'long'})+` · ${wd} מתוך ${fit.length+run.length} אימונים השבוע`)}
-  ${ASM()}
   <section class="cal"><div class="row"><button class="ic" onclick="wkn(-1)" aria-label="${S.mv?'חודש קודם':'שבוע קודם'}">${IC.cr}</button><b class="grow n" style="text-align:center;font-size:15px">${ct}</b><button class="ic" onclick="wkn(1)" aria-label="${S.mv?'חודש הבא':'שבוע הבא'}">${IC.cl}</button><button class="ic" onclick="tmv()" aria-label="${S.mv?'תצוגת שבוע':'תצוגת חודש'}">${S.mv?IC.cal:IC.grid}</button></div><div class="wk">${cg}</div></section>
   ${c}
+  ${ASM()}
   ${fit.length?volCard(s0):''}
   <p class="note lgl"><button class="ghost" onclick="legalGo()">פרטיות ותנאי שימוש · האפליקציה אינה מאמן מוסמך</button></p>`}
 
@@ -1342,14 +1346,14 @@ function work(){
   if(!c.t&&!c.test&&!s.wu&&c.gr!=='warm')tags.push(`<span class="tag ac" title="חזרות במאגר (RIR): כמה חזרות טובות עוד היית יכול לעשות בסוף הסט">עוצרים ${c.hb&&!o50()?'0–2':rir()} חזרות לפני כשל</span>`);if(c.vr&&!s.wu)tags.push(`<span class="tag run">${esc(c.vr.split(' (')[0])}</span>`);
   if(!c.t&&!c.test&&!s.wu&&gHas('muscle'))tags.push('<span class="tag">ירידה איטית · 3 שנ׳</span>');
   const tq=c.tech&&!s.wu&&s.s===c.set?TECH[c.tech]:null;if(tq)tags.push(`<span class="tag run">${tq[0]}</span>`);
-  const wk=s.wu&&c.w?sugW(c):null,showT=c.gr==='warm'||c.test||w.tip;
+  const wk=s.wu&&c.w?sugW(c):null,W=c.w&&!s.wu?wIn(c):'',rb=`<div class="big"><b>${s.wu?8:c.reps}</b><small>חזרות</small></div>`,showT=c.gr==='warm'||c.test||w.tip;
   return `<div class="wo" onclick="tapAny(event)">${bar}${sndB()}<div class="wh"><div class="eye">${eye}</div><h1 class="wn">${esc(c.name)}</h1>${tags.length?`<div class="meta" style="justify-content:center">${tags.join('')}</div>`:''}${tq?`<p class="note">${tq[1]}</p>`:''}${s.s===1&&!s.wu&&eqKeys(c).length?`<p class="note">ציוד: ${esc(eqNeed(c))}</p>`:''}${!s.wu&&!tq&&!c.t&&!c.test&&!['warm','cardio','run'].includes(c.gr)&&c.set>1&&s.s===c.set?`<p class="note">${feelLast(c)}</p>`:''}</div>
   ${['run','warm'].includes(c.gr)&&!c.dn?'':`<div>${fig(c.dn||c.ln||c.name,c.pg||c.gr,c.gr==='warm')}</div>`}
   ${c.wq&&wi===0&&prepList(w.D).length?`<section class="card cc"><div class="eye">בזמן החימום, להכין לאימון</div><p>${prepList(w.D).map(esc).join(' · ')}</p></section>`:''}
   ${c.gr==='run'?gPanel():''}${c.gr==='run'&&w.rk&&s.i>0&&s.i<w.D.length-1?`<p class="note" style="text-align:center">${RFL[w.rk]}</p>`:''}
-  ${c.t&&!s.wu?ring(w.t,w.tt,c.gr==='run'?'ריצה':'נותרו'):`<div class="big"><b>${s.wu?8:c.reps}</b><small>חזרות</small></div>`}
+  ${c.t&&!s.wu?ring(w.t,w.tt,c.gr==='run'?'ריצה':'נותרו'):W?`<div class="wrow">${rb}${W}</div>`:rb}
   ${AUTO()?`<div class="row" style="justify-content:center;flex-wrap:wrap;gap:8px"><span class="tag ac">ידיים חופשיות · נגמר בעוד <b id="tt" class="n">${fmt(w.t)}</b></span><button class="btn2" onclick="addR(10)">+10 שנ׳</button></div>`:''}
-  ${c.w?(s.wu?`<div class="row" style="justify-content:center"><span class="tag ac">${wk!=null?snapW(wk*.5,c.ek)+' ק״ג · ':''}כ־50% ממשקל העבודה</span></div>`:wIn(c)):''}
+  ${c.w?(s.wu?`<div class="row" style="justify-content:center"><span class="tag ac">${wk!=null?snapW(wk*.5,c.ek)+' ק״ג · ':''}כ־50% ממשקל העבודה</span></div>`:c.t?W:''):''}
   ${c.tips&&c.tips.length?`${c.gr==='warm'||c.test?'':`<button class="ghost" style="align-self:center" onclick="accGo(w.tip?['tip']:[],()=>{w.tip=!w.tip})" aria-expanded="${!!w.tip}">${w.tip?'הסתר טכניקה':'דגשי טכניקה'} ${IC.dn}</button>`}${showT?`<ul class="tips" ${w.tip?'data-acc="tip"':''}>${c.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}`:''}
   <div class="wact"><button class="btn" onclick="act()">${c.gr==='run'?'סיימתי קטע':c.t?'סיימתי':'סיימתי סט'}</button><div class="row" style="justify-content:space-between"><button class="ghost" onclick="back()" ${w.q?'':'disabled'}>${IC.cr} ${w.q&&w.Q[w.q-1].i===s.i?'סט קודם':'תרגיל קודם'}</button><button class="ghost" onclick="adv()">דלג ${IC.cl}</button></div></div></div>`}
 /* שני סרגלים למעלה: העליון = התרגילים של כל האימון (החימום הוא חלק אחד), התחתון = הסטים של התרגיל הנוכחי (בסופרסט: של הזוג) */
@@ -1361,7 +1365,7 @@ function wIn(c){const v=w.kgs[c.name]??sugW(c)??'',al=awl(c.ek);
   // משקל אחד בלבד (למשל קטלבל אחד): אין מה לשנות, רק מציגים אותו. ההתקדמות תהיה בחזרות
   if(al.length===1)return `<div class="row" style="justify-content:center"><span class="tag ac">${(E.find(e=>e[0]===c.ek)||[0,''])[1]} ${al[0]} ק״ג${c.uni?' · ביד אחת':''}</span></div>`;
   if(!al.length&&c.ek==='kettle'&&curLoc()==='home')return `<div class="row" style="justify-content:center"><span class="tag">קטלבל${c.uni?' ביד אחת':''}</span></div><p class="note" style="text-align:center">כדי שאציע משקל, כדאי לסמן בהגדרות הציוד את משקלי הקטלבל שיש לך</p>`;
-  return `<div class="fld" style="align-items:center"><span>משקל בק״ג${isEst(c)&&sugW(c)!=null?' · הערכה, תקן לפי הצורך':''}</span><div class="stp lg"><button onclick="wstep(-1)" aria-label="הורד משקל">−</button><input id="wv" type="number" inputmode="decimal" step="0.5" value="${v}" oninput="wset(this.value)" aria-label="משקל"><button onclick="wstep(1)" aria-label="הוסף משקל">+</button></div></div><p id="wph" class="note" style="text-align:center"${ldHint(c.ek,v)?'':' hidden'}>${ldHint(c.ek,v)}</p>`}
+  return `<div class="fld" style="align-items:center"><span>משקל בק״ג${isEst(c)&&sugW(c)!=null?' (הערכה)':''}</span><div class="stp lg"><button onclick="wstep(-1)" aria-label="הורד משקל">−</button><input id="wv" type="number" inputmode="decimal" step="0.5" value="${v}" oninput="wset(this.value)" aria-label="משקל"><button onclick="wstep(1)" aria-label="הוסף משקל">+</button></div></div><p id="wph" class="note" style="text-align:center"${ldHint(c.ek,v)?'':' hidden'}>${ldHint(c.ek,v)}</p>`}
 function wph(){const c=cur(),e=$('wph');if(!e||!c)return;const t=ldHint(c.ek,w.kgs[c.name]);e.hidden=!t;e.textContent=t}
 /* תוצאות לפי קטעים: בריצה עם כמה קטעים (אינטרוולים, טמפו בחלקים, האצות) מציגים כל חזרה עם הזמן, המרחק והקצב שלה,
    ואת המנוחה שאחריה בשורה קטנה. בריצה כזו זמן לכל ק״מ מטעה (הוא מערבב ריצה ומנוחה), אז הוא עובר לרשימה מקופלת */
