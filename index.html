@@ -45,7 +45,11 @@ svg{flex:none}
 .ghost svg{width:16px;height:16px}
 .ic{width:40px;height:40px;border-radius:12px;background:var(--sf2);display:inline-grid;place-items:center;color:var(--ink);flex:none}
 .ic svg{width:20px;height:20px}
-.card{background:var(--sf);border:1px solid var(--ln);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:14px;width:100%;text-align:start}
+.card{padding:14px 0 0;border:0;border-top:1px solid var(--ln);background:none;display:flex;flex-direction:column;gap:14px;width:100%;text-align:start}
+/* רק כרטיס האימון של היום מקבל תיבה; כל השאר מופרד בקו */
+.card.hero,.card.cc{background:var(--sf);border:1px solid var(--ln);border-radius:var(--r);padding:16px}
+.lst{display:flex;flex-direction:column;gap:14px;width:100%}
+.cal .ic{background:none}
 .card.list{gap:0}
 .row{display:flex;align-items:center;gap:12px}
 .grow{flex:1;min-width:0}
@@ -88,8 +92,7 @@ svg{flex:none}
 .nm small{font:500 13px/1.3 var(--fn);color:var(--ac)}
 .sp{font:500 14px/1.3 var(--fn);color:var(--mut);text-align:end;max-width:46vw}
 .exr.mute .nm{color:var(--mut);font-weight:400}
-.ssg{background:var(--sf2);border-radius:14px;padding:0 10px;margin:4px -8px}
-.ssg .exr{border-top-color:#1f4445}
+.ssg{padding-inline-start:10px;border-inline-start:3px solid var(--ac);margin:4px 0}
 .ssg .ix{color:var(--ac)}
 .ssh{font-size:12px;color:var(--mut);padding:8px 0 0}
 .ssh+.exr{border-top:0}
@@ -150,7 +153,7 @@ details.in>.body{display:flex;flex-direction:column;gap:12px;padding-top:8px}
 .sb svg{width:16px;height:16px}
 /* equipment */
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.tile{position:relative;min-height:80px;padding:12px;border-radius:14px;background:var(--sf);border:1px solid var(--ln);display:flex;align-items:flex-end;font-weight:500;font-size:14px;line-height:1.3;text-align:start;transition:transform .12s}
+.tile{position:relative;min-height:96px;padding:44px 12px 12px;border-radius:14px;background:var(--sf);border:1px solid var(--ln);display:flex;align-items:flex-end;font-weight:500;font-size:14px;line-height:1.3;text-align:start;transition:transform .12s}
 .tile.on{border-color:var(--ac);background:rgba(212,242,74,.07)}
 .ck{position:absolute;top:10px;inset-inline-start:10px;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--ln);display:grid;place-items:center;color:transparent}
 .tic{position:absolute;top:10px;inset-inline-end:10px;width:28px;height:28px;color:var(--mut)}
@@ -780,11 +783,11 @@ function fitCard(L,mm,sdk,fi,ok,lc){
   let rows=muteRow('חימום ממוקד לשרירים של היום',wuMin(L)+' דק׳'),j=0,num=0;
   while(j<L.length){const x=L[j],y=L[j+1];if(x.ss&&y&&y.ss===x.ss){rows+=`<div class="ssg"><div class="ssh">סופרסט · מנוחה אחרי הזוג</div>${exRow(x,String(++num))}${exRow(y,String(++num))}</div>`;j+=2}else{rows+=exRow(x,String(++num));j++}}
   rows+=muteRow('שחרור ומתיחות','3 דק׳');
-  return `<section class="card"><div class="row"><div class="grow"><div class="eye">אימון כוח ${'אבגדה'[fi]||''}׳</div><h2>${ti}</h2></div>${ok?`<span class="tag ac">${IC.ck} בוצע</span>`:''}</div>
+  return `<section class="card hero"><div class="row"><div class="grow"><div class="eye">אימון כוח ${'אבגדה'[fi]||''}׳</div><h2>${ti}</h2></div>${ok?`<span class="tag ac">${IC.ck} בוצע</span>`:''}</div>
   <details class="in" ${S.op.tl?'open':''} ontoggle="S.op.tl=this.open"><summary>${IC.clock.replace('<svg','<svg width="16" height="16"')} כ־${estMin(L)} דק׳ · ${(LOC.find(o=>o[0]===lc)||LOC[0])[1]} · ${L.length} תרגילים${deload()?' · שבוע הקלה':''} <span style="margin-inline-start:auto;text-decoration:underline">שינוי</span></summary><div class="body">
   <div class="row" style="justify-content:space-between"><span>זמן שיש לי</span><div class="stp" role="group" aria-label="משך האימון"><button onclick="setDM(${mm-5},${J(sdk)})" aria-label="פחות זמן">−</button><span class="n">${mm} דק׳</span><button onclick="setDM(${mm+5},${J(sdk)})" aria-label="יותר זמן">+</button></div></div>
   <div class="fld"><span>איפה מתאמנים${dk(new Date())===sdk?' היום':''}?</span><div class="chips">${LOC.map(o=>`<button class="chip ${lc===o[0]?'on':''}" aria-pressed="${lc===o[0]}" onclick="setLc(${J(sdk)},${J(o[0])})">${o[1]}</button>`).join('')}</div></div></div></details>
-  <button class="btn" onclick="start(0,${fi},${mm},0,${J(lc)},${J(sdk)})">${IC.play} התחל אימון</button>
+  <button class="btn" onclick="start(0,${fi},${mm},0,${J(lc)},${J(sdk)})">${IC.play} התחל אימון</button></section><section class="lst">
   ${L.sh?`<p class="note">האימון קוצר ל־${mm} דק׳: התרגילים הראשיים נשמרו, המנוחה בתרגילי העזר קצרה יותר, וחלק מהסטים החסרים עברו לאימוני הכוח האחרים השבוע.</p>`:''}${L.uRun?'<p class="note">היום פלג גוף עליון, כדי שהרגליים יהיו רעננות לריצה הקשה.</p>':''}${L.preRun?'<p class="note">מחר ריצה קשה, אז היום יש פחות סטים לרגליים.</p>':''}${L.sameRun?'<p class="note">היום יש גם ריצה: קודם כוח ואז ריצה, עדיף בהפרש של 6 שעות ומעלה. ריצה קלה של 10–20 דק׳ מיד אחרי הכוח תמיד בסדר.</p>':''}${brk()?'<p class="note">חזרה אחרי הפסקה: השבוע סט אחד פחות ומשקלים קלים ב־10%, כדי לחזור בלי פציעה.</p>':''}
   ${feelUI('feelF',feelFit(L))}<div class="exl">${rows}</div>${L.some(x=>x.w&&isEst(x)&&sugW(x)!=null)?'<p class="note">⁦~⁩ משקל משוער, אפשר לתקן באימון.</p>':''}${prepList(L).length?`<p class="note"><b style="color:var(--ink)">להכין לפני האימון:</b> ${prepList(L).map(esc).join(' · ')}</p>`:''}</section>`}
 // אימון כוח שכבר בוצע בתאריך הזה: מוצג מה שנעשה בפועל, לא התכנית שנבנית מחדש
@@ -795,9 +798,9 @@ function doneFit(L){const ex=L.ex||[],gs=[...new Set(ex.filter(x=>['push','pull'
   <div class="meta"><span class="tag">${L.min} דק׳</span><span class="tag">${tot} סטים</span>${L.pr?`<span class="tag ac">${L.pr} שיאים</span>`:''}${L.fb?`<span class="tag">${({easy:'היה קל מדי',ok:'היה מתאים',hard:'היה קשה מדי'})[L.fb]||''}</span>`:''}</div>
   <div class="exl">${rows}</div>${L.nt?`<p class="note"><b style="color:var(--ink)">ההערה שלך:</b> ${esc(L.nt)}</p>`:''}</section>`}
 function runCard(sd,ok){const ro=rOff(sd),wd=sd.getDay(),Rp=runPlan(ro,wd),ri=runInfo(ro,wd),mins=Math.round(Rp.reduce((a,x)=>a+x.set*(x.dur+x.rest)-x.rest,0)/60);
-  return `<section class="card"><div class="row"><div class="grow"><div class="eye">ריצה · שבוע ${ri.wk+1}</div><h2>${ri.label}</h2></div>${ok?`<span class="tag run">${IC.ck} בוצע</span>`:''}</div>
+  return `<section class="card hero"><div class="row"><div class="grow"><div class="eye">ריצה · שבוע ${ri.wk+1}</div><h2>${ri.label}</h2></div>${ok?`<span class="tag run">${IC.ck} בוצע</span>`:''}</div>
   <div class="meta"><span class="tag run">${IC.clock} ${mins} דק׳</span><span class="tag">${ri.pos+1} מתוך ${ri.pw} השבוע</span>${ri.cut?'<span class="tag run">שבוע הקלה</span>':''}</div>
-  <button class="btn run" onclick="start(1,0,0,${ro},0,${J(dk(sd))})">${IC.play} התחל ריצה</button>
+  <button class="btn run" onclick="start(1,0,0,${ro},0,${J(dk(sd))})">${IC.play} התחל ריצה</button></section><section class="lst">
   ${feelUI('feelR',RFEEL[runKind(ri,Rp)])}
   <div class="exl">${Rp.map((x,i)=>(i===0||i===Rp.length-1)?muteRow(x.name,x.reps):`<div class="exr"><span class="ix">${IC.bolt.replace('<svg','<svg width="14" height="14"')}</span><span class="nm">${x.name}</span><span class="sp">${x.set>1&&!x.km?x.set+'×':''}${x.reps}</span></div>`).join('')}</div>
   ${(()=>{const l=S.log.filter(x=>x.k==='run'&&x.km).pop();return l?`<p class="note">ריצה אחרונה: <b class="n">${l.km.toFixed(2)}</b> ק״מ · קצב <b class="n">${pcT(l.pace)}</b> לק״מ</p>`:'<p class="note">בריצה האפליקציה מודדת מרחק וקצב עם GPS ותבקש הרשאת מיקום. המדידה עובדת רק כשהמסך דולק והאפליקציה פתוחה.</p>'})()}
