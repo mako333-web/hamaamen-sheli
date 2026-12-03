@@ -207,9 +207,9 @@ nav button.on{color:var(--ac)}
 .pgs{flex:1;display:flex;flex-direction:column;gap:5px;min-width:0}
 .pgs .pg{flex:none}
 .pgx{height:7px;gap:3px}.pgx i{border-radius:4px}
-.pgx i.ok{background:var(--run)}.pgx i.now{background:var(--ink)}
+.pgs .pgx i.ok{background:var(--run)}.pgs .pgx i.now{background:var(--ink)}
 .pgs2{height:4px;gap:4px}
-.pgs2 i.ok{background:var(--ac)}.pgs2 i.now{background:rgba(212,242,74,.45)}
+.pgs .pgs2 i.ok{background:var(--ac)}.pgs .pgs2 i.now{background:rgba(212,242,74,.45)}
 .pg i{flex:1;border-radius:2px;background:var(--sf2)}
 .pg i.ok{background:var(--ac)}
 .pg i.now{background:var(--ink)}
@@ -258,7 +258,7 @@ nav button.on{color:var(--ac)}
 #app:has(.wo){padding-bottom:12px;padding-top:max(10px,env(safe-area-inset-top,0px))}
 .wo:not(.cmp){gap:10px;min-height:calc(100dvh - 24px)}
 .wo .wh{gap:6px}.wo .wn{font-size:clamp(22px,6.4vw,28px);line-height:1.15}
-.wo .fg3:not(.sm){height:clamp(170px,32dvh,300px)}
+.wo .fg3:not(.sm){height:clamp(150px,28dvh,280px)}
 .wo .dv{padding:0;gap:4px}.wo .cap{font-size:12px;margin:0}
 .wo .big b{font-size:clamp(48px,14vw,64px)}.wo .big{padding:0;gap:2px}
 .wo .ring:not(.sm){width:min(180px,46vw)}.wo .ring:not(.sm) .rv b{font-size:44px}
@@ -267,6 +267,9 @@ nav button.on{color:var(--ac)}
 .rlog{display:flex;flex-direction:row!important;align-items:center;gap:12px}
 .rlog b{font-size:20px}.rlog .btn2{width:auto;padding:0 16px;height:40px}
 .okc.sm{width:40px;height:40px;flex:none}.okc.sm svg{width:22px;height:22px}
+.wo:not(.cmp) .wact{position:sticky;bottom:0;background:var(--bg);padding-top:8px;padding-bottom:env(safe-area-inset-bottom,0px);z-index:2}
+@media (max-height:740px){.wo .fg3:not(.sm){height:clamp(120px,24dvh,200px)}.wo .dv .cap+.cap,.wo .dv p.cap:last-child{display:none}.wo .big b{font-size:44px}.wo .big small{font-size:12px}
+  .wo .stp.lg{height:48px}.wo .stp.lg button{width:48px;height:48px}.wo .stp.lg input{font-size:22px}.wo .wh .note{font-size:13px}.wo .tag{padding:5px 9px;font-size:12px}.wo .ring:not(.sm){width:min(150px,40vw)}.wo .ring:not(.sm) .rv b{font-size:36px}}
 .rhd{display:flex;align-items:center;justify-content:center;gap:16px}
 .rhb{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}
 .rhb .eye{max-width:46vw}
@@ -1327,7 +1330,7 @@ function work(){
     const nn=nc?esc(nc.test?nc.name.replace('מבחן: ',''):nc.name):'',ninfo=nc?(nq.wu?'סט חימום':(nc.gr==='run'?'חזרה':'סט')+' '+nq.s+'/'+nc.set)+(nq.sd?' · '+(nq.sd==='R'?'צד ימין':'צד שמאל'):'')+' · '+nc.reps:'';
     const demoN=nc&&!same&&(!['run','warm'].includes(nc.gr)||nc.dn)?`<div class="nxd">${fig(nc.dn||nc.ln||nc.name,nc.pg||nc.gr,1)}</div>`:'';
     return `<div class="wo rest cmp" onclick="tapAny(event)">${bar}${sndB()}
-    <div class="rhd">${ring(w.t,w.tt,hold?'ממתין':s.sw?'החלפת צד':c.gr==='run'?(c.rj?'ריצה קלה':'הליכה'):wu?'התארגנות':'מנוחה',1)}<div class="rhb"><div class="eye">${hold?'מזינים תוצאה, ואז המנוחה מתחילה':c.gr==='run'?(c.rj?'התאוששות · ריצה איטית מאוד':'הליכה'):wu?'מתכוננים לתרגיל הבא':'מנוחה'}</div>${c.gr==='run'||wu?'':`<b class="rdn">${IC.ck} ${s.wu?'סט חימום':(c.set>1?'סט '+s.s+' מתוך '+c.set:esc(c.name))+(s.sd?(s.sd==='R'?' · צד ימין':' · צד שמאל'):'')} הושלם</b>`}<button class="btn2" onclick="addR(15)">+15 שניות מנוחה</button></div></div>
+    <div class="rhd">${ring(w.t,w.tt,hold?'ממתין':s.sw?'החלפת צד':c.gr==='run'?(c.rj?'ריצה קלה':'הליכה'):wu?'התארגנות':'מנוחה',1)}<div class="rhb"><div class="eye">${hold?'מזינים תוצאה, ואז המנוחה מתחילה':c.gr==='run'?(c.rj?'התאוששות · ריצה איטית מאוד':'הליכה'):wu?'מתכוננים לתרגיל הבא':s.sw?'מחליפים צד':nc&&same?'לפני הסט הבא':'לפני התרגיל הבא'}</div>${c.gr==='run'||wu||c.test?'':`<b class="rdn">${IC.ck} ${s.wu?'סט חימום':(c.set>1?'סט '+s.s+' מתוך '+c.set:esc(c.name))+(s.sd?(s.sd==='R'?' · צד ימין':' · צד שמאל'):'')} הושלם</b>`}${hold?'':`<button class="btn2" onclick="addR(15)">+15 שניות${wu||c.gr==='run'?'':' מנוחה'}</button>`}</div></div>
     ${c.gr==='run'?gPanel():''}
     ${tracked(c)&&!s.wu?(w.rx===w.q||!rv?`<section class="card cc"><div class="eye" style="text-align:center">כמה חזרות עשית ב${esc(c.name)}?</div><div class="rc">${Array.from({length:hi-lo+1},(_,i)=>lo+i).map(v=>`<button class="${rv===v?'on':''}${v>c.hi?' ov':''}" aria-pressed="${!!(rv===v)}" onclick="wpick(${v})">${v}</button>`).join('')}</div><p class="note" style="text-align:center">היעד: ${c.lo}–${c.hi}. יצא יותר מ־${c.hi}? סימן שאפשר להכביד</p></section>`
       :`<section class="card cc rlog"><span class="okc sm">${IC.ck}</span><div class="grow"><b class="n">${rv} חזרות${s.sd?(s.sd==='R'?' · ימין':' · שמאל'):''}</b>${rv>c.hi?'<div class="note">מעל הטווח: בפעם הבא נכביד</div>':wauto()?'<div class="note">נרשם לפי היעד. עשית אחרת? לחץ שינוי</div>':''}</div><button class="btn2" onclick="w.rx=w.q;R()" aria-label="שינוי מספר החזרות">שינוי</button></section>`):''}
