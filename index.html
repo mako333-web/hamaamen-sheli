@@ -300,8 +300,8 @@ nav button.on{color:var(--ac)}
 .cns{display:flex;gap:12px;align-items:flex-start;margin-top:12px;line-height:1.5}.cns input{width:24px;height:24px;flex:none;margin-top:2px;accent-color:var(--ac)}.cns .lk{display:inline;padding:0;min-height:0;text-decoration:underline;font:inherit;color:inherit}#cng:disabled{opacity:.45}
 .auth{display:flex;flex-direction:column;gap:18px;padding-top:20px}
 .brand{display:flex;flex-direction:column;align-items:center;gap:14px}
-.wm{font-family:var(--fd);text-align:center}
-.wm b{display:block;font-size:42px;font-weight:400;line-height:1.1;color:var(--ink)}
+.wm{direction:ltr;font-family:var(--fn);text-align:center}
+.wm b{display:block;font-size:clamp(32px,10vw,40px);line-height:1;letter-spacing:-1px;color:var(--ink)}
 .wm small{display:block;margin-top:8px;font-size:14px;font-weight:500;letter-spacing:6px;color:var(--ac)}
 .d{min-height:44px;justify-content:center}
 .chip,.seg button{min-height:44px}
@@ -1347,7 +1347,7 @@ function work(){
   const tags=[];
   if(c.set>1||s.wu)tags.push(`<span class="tag">${s.wu?'סט חימום':(c.gr==='run'?'חזרה':'סט')+' '+s.s+' מתוך '+c.set}</span>`);if(s.sd&&!s.wu)tags.push(`<span class="tag ac">${s.sd==='R'?'צד ימין':'צד שמאל'}</span>`);
   const xt=[],wrk=!s.wu&&c.gr!=='warm';if(wrk&&s.s===1&&eqKeys(c).length)xt.push('ציוד: '+eqNeed(c));
-  if(!c.t&&!c.test&&wrk)xt.push(`עוצרים ${c.hb&&!o50()?'0–2':rir()} חזרות לפני כשל`);if(c.vr&&!s.wu)xt.push('גרסה קשה: '+c.vr);
+  if(!c.t&&!c.test&&wrk)tags.push(`<span class="tag ac">עוצרים ${c.hb&&!o50()?'0–2':rir()} חזרות לפני כשל</span>`);if(c.vr&&!s.wu)xt.push('גרסה קשה: '+c.vr);
   if(!c.t&&!c.test&&!s.wu&&gHas('muscle'))xt.push('ירידה איטית: 3 שניות');
   const tq=c.tech&&!s.wu&&s.s===c.set?TECH[c.tech]:null;
   const wk=s.wu&&c.w?sugW(c):null,W=c.w&&!s.wu?wIn(c):'',rb=`<div class="big"><b>${s.wu?8:c.reps}</b><small>חזרות</small></div>`,showT=c.gr==='warm'||c.test||w.tip;
@@ -1640,14 +1640,14 @@ function figSvg(n,g,sm){const k=pat(n,g),P=PS[k],A=P[0],B=P[1],sg=['chest','crun
  ix=a=>p=>pts(p,a),MU=mus(n,k),pulse='<animate attributeName="stroke-opacity" values=".75;1;.75" dur="1.6s" repeatCount="indefinite"/>',
  cir=(i,r,fill,stc)=>`<circle r="${r}" fill="${fill}"${stc?` stroke="${stc}" stroke-width="2"`:''} cx="${A[i][0]}" cy="${A[i][1]}">${an('cx',mv(A[i][0],B[i][0]))}${an('cy',mv(A[i][1],B[i][1]))}</circle>`,
  x=exInfo(n,g),wt=/dumbbell|kettle|barbell/.test(x[1])&&!/סווינג/.test(n)?cir(6,5.5,'#fff','#8fb0ab'):'',
- body='#3a6264',arm='#5a8a8d',ms2=Object.keys(MD).map(m=>{const pr=MU[0].includes(m),sc=MU[1].includes(m);return pl(p=>mpts(p,m,sg),pr?'#D4F24A':sc?'#7fe3d4':'#4f7a7c',MD[m][5],pr?1:sc?.85:.4,pr||sc?pulse:'')}).join(''),
- cap=`<p class="cap"><b style="color:#D4F24A">●</b> ${MU[0].map(m=>ML[m]).join(', ')}${MU[1].length?` &nbsp; <b style="color:#7fe3d4">●</b> ${MU[1].map(m=>ML[m]).join(', ')}`:''}</p>`;
+ body='#3a6264',arm='#5a8a8d',ms2=Object.keys(MD).map(m=>{const pr=MU[0].includes(m),sc=MU[1].includes(m);return pl(p=>mpts(p,m,sg),pr?'#FF3B45':sc?'#F0958F':'#4f7a7c',MD[m][5],pr?1:sc?.85:.4,pr||sc?pulse:'')}).join(''),
+ cap=`<p class="cap"><b style="color:#FF3B45">●</b> ${MU[0].map(m=>ML[m]).join(', ')}${MU[1].length?` &nbsp; <b style="color:#F0958F">●</b> ${MU[1].map(m=>ML[m]).join(', ')}`:''}</p>`;
  return `<svg class="fg${sm?' sm':''}" viewBox="0 0 200 160" role="img" aria-label="הדגמת תנועה: ${esc(n)}"><line x1="10" y1="141" x2="190" y2="141" stroke="#1c4446" stroke-width="2"/>${k==='pull'?'<line x1="60" y1="10" x2="140" y2="10" stroke="#8fb0ab" stroke-width="3" stroke-linecap="round"/>':''}${k==='chest'?'<rect x="52" y="127" width="112" height="7" rx="3" fill="#1c4446"/>':''}${pl(ix([2,3]),body,15)}${pl(ix([3,4]),body,10)}${cir(4,5,body)}${pl(ix([1,2]),body,20)}${cir(0,8.5,body)}${pl(ix([1,5]),arm,9)}${pl(ix([5,6]),arm,7)}${cir(6,4,arm)}${ms2}${wt}</svg>${cap}`}
 function demo(n,g){const t=tipsFor(exInfo(n,g));return `<div class="dv" data-acc="${esc('dm:'+n)}">${fig(n,g)}${kbUI(n)}${t.length?`<ul class="tips">${t.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div>`}
 /* ---------- 3D muscle figure (écorché style, animated per exercise) ---------- */
 const F3={r:null,scene:null,cam:null,key:'',t0:0,yaw:0,drag:null,parts:[],eq:[],live:false};
 function fig(n,g,sm){const k=pat(n,g),MU=mus(n,k);
-  const cap=`<p class="cap"><b style="color:#D4F24A">●</b> עיקרי: ${MU[0].map(m=>ML[m]).join(', ')}${MU[1].length?` &nbsp; <b style="color:#7fe3d4">●</b> משני: ${MU[1].map(m=>ML[m]).join(', ')}`:''}</p>`;
+  const cap=`<p class="cap"><b style="color:#FF3B45">●</b> עיקרי: ${MU[0].map(m=>ML[m]).join(', ')}${MU[1].length?` &nbsp; <b style="color:#F0958F">●</b> משני: ${MU[1].map(m=>ML[m]).join(', ')}`:''}</p>`;
   if(!f3ok())return figSvg(n,g,sm);
   return `<div class="fg3${sm?' sm':''}" data-n="${esc(n)}" data-g="${esc(g||'')}" role="img" aria-label="הדמיית תנועה: ${esc(n)}"></div>${cap}${sm?'':'<p class="cap" style="font-size:12px">גרירה לצדדים מסובבת את הדמות</p>'}`}
 let F3OK=null;
@@ -1665,8 +1665,8 @@ function f3init(){if(F3.r)return true;try{
 // materials
 const F3M={};function f3mat(){if(F3M.base)return F3M;const fib=(()=>{const c=document.createElement('canvas');c.width=128;c.height=32;const x=c.getContext('2d');x.fillStyle='#d0d0d0';x.fillRect(0,0,128,32);for(let i=0;i<128;i+=2){const l=150+Math.random()*105|0;x.fillStyle=`rgb(${l},${l},${l})`;x.fillRect(i,0,1+(Math.random()*2|0),32)}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t})();
   const M=(c,o)=>{const m=new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.5,metalness:0},o||{}));m.color.convertSRGBToLinear();if(m.emissive)m.emissive.convertSRGBToLinear();return m};
-  Object.assign(F3M,{base:M(0x9b2418,{map:fib}),deep:M(0x5a120c,{map:fib,roughness:.7}),tendon:M(0xe6d9c3,{roughness:.4}),
-   pri:M(0xc8ea2a,{map:fib,emissive:0x2c3a00,emissiveIntensity:.5}),sec:M(0x34c9b4,{map:fib,emissive:0x06302a,emissiveIntensity:.4}),
+  Object.assign(F3M,{base:M(0x7d858b,{map:fib}),deep:M(0x4d5459,{map:fib,roughness:.7}),tendon:M(0xe6d9c3,{roughness:.4}),
+   pri:M(0xe01b24,{map:fib,emissive:0x3a0508,emissiveIntensity:.5}),sec:M(0xf0958f,{map:fib,emissive:0x301412,emissiveIntensity:.4}),
    iron:M(0x2a2e31,{roughness:.35,metalness:.6}),chrome:M(0xc9ced3,{roughness:.18,metalness:1}),rubber:M(0x15181a,{roughness:.85}),
    pad:M(0x1b1d20,{roughness:.6}),steel:M(0x6f777d,{roughness:.3,metalness:.8}),band:M(0xe8743b,{roughness:.6}),ball:M(0x3b6fd8,{roughness:.45}),strap:M(0x202326,{roughness:.8}),yel:M(0xf2c230,{roughness:.5})});return F3M}
 // unit spindle along +Y (0..1)
@@ -1832,10 +1832,10 @@ function h3prep(g,bb){const m=g.scene,B=H3.B;m.updateMatrixWorld(true);
   const k2=new THREE.DirectionalLight(0x8fe8dc,.55);k2.position.set(-3,2,-2.5);sc.add(k2);const k3=new THREE.DirectionalLight(0xffffff,.3);k3.position.set(-1,1.2,3);sc.add(k3);const k4=new THREE.DirectionalLight(0xffe6d6,.7);k4.position.set(-2.5,3,-3.5);sc.add(k4);
   const fl=new THREE.Mesh(new THREE.CircleGeometry(9,64),new THREE.MeshStandardMaterial({color:new THREE.Color(0x0e3132).convertSRGBToLinear(),roughness:1}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;sc.add(fl);
   H3.scene=sc}
-function h3colour(MU){if(H3.ten)return h3colourBody(MU);const n=H3.col.count,a=H3.col.array,c=new THREE.Color(),base=new THREE.Color(0xc9ab95).convertSRGBToLinear(),pri=new THREE.Color(0xc6ec1f).convertSRGBToLinear(),sec=new THREE.Color(0x2ec4ae).convertSRGBToLinear(),mus=new THREE.Color(0xb98572).convertSRGBToLinear();
+function h3colour(MU){if(H3.ten)return h3colourBody(MU);const n=H3.col.count,a=H3.col.array,c=new THREE.Color(),base=new THREE.Color(0xa9b0b5).convertSRGBToLinear(),pri=new THREE.Color(0xe01b24).convertSRGBToLinear(),sec=new THREE.Color(0xf0958f).convertSRGBToLinear(),mus=new THREE.Color(0x8a9298).convertSRGBToLinear();
   const P=MU[0],S2=MU[1];for(let i=0;i<n;i++){c.copy(base);let tot=0;H3MU.forEach(k=>{const w=H3.mw[k][i];if(w>.001)tot=Math.max(tot,w)});c.lerp(mus,Math.min(1,tot)*.35);
     S2.forEach(k=>{const w=H3.mw[k][i];if(w>.001)c.lerp(sec,Math.min(1,w))});P.forEach(k=>{const w=H3.mw[k][i];if(w>.001)c.lerp(pri,Math.min(1,w))});a[i*3]=c.r;a[i*3+1]=c.g;a[i*3+2]=c.b}H3.col.needsUpdate=true}
-function h3colourBody(MU){const n=H3.col.count,a=H3.col.array,C=x=>new THREE.Color(x).convertSRGBToLinear(),mus=C(0xa4584a),ten=C(0xd3c3ae),pri=C(0xc6ec1f),sec=C(0x2ec4ae),c=new THREE.Color();
+function h3colourBody(MU){const n=H3.col.count,a=H3.col.array,C=x=>new THREE.Color(x).convertSRGBToLinear(),mus=C(0x7d858b),ten=C(0xb4babd),pri=C(0xe01b24),sec=C(0xf0958f),c=new THREE.Color();
   const P=MU[0],S2=MU[1];for(let i=0;i<n;i++){c.copy(H3.ten[i]?ten:mus);S2.forEach(k=>{if(H3.mw[k][i])c.copy(sec)});P.forEach(k=>{if(H3.mw[k][i])c.copy(pri)});if(!H3.ten[i])c.multiplyScalar(.86+H3.sh[i]/255*.28);a[i*3]=c.r;a[i*3+1]=c.g;a[i*3+2]=c.b}H3.col.needsUpdate=true}
 /* ---- pose maths ---- */
 // אם ספריית התלת-ממד לא נטענה (אין רשת / חסימה) האפליקציה ממשיכה לעבוד עם ההדמיה הדו-ממדית
@@ -2089,7 +2089,7 @@ const sha=async s=>hex(await crypto.subtle.digest('SHA-256',enc(s)));
 async function pbk(pw,salt){const k=await crypto.subtle.importKey('raw',enc(pw),'PBKDF2',false,['deriveBits']);return hex(await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc(salt),iterations:100000,hash:'SHA-256'},k,256))}
 async function getDb(){if(AU.db)return AU.db;try{if(window.claude&&claude.use)AU.db=await claude.use('db')}catch(e){}return AU.db}
 let pt=null;function push(){if(!AU.u)return;clearTimeout(pt);if(AU.fb){pt=setTimeout(fbPush,1500);return}pt=setTimeout(async()=>{try{const db=await getDb();if(db)await db.collection('accounts').doc(AU.id).update({s:JSON.stringify(blob()),upd:S.u})}catch(e){}},1500)}
-function auth(){if(FBON())return fbAuthUI();const A=S.au,up=A.m==='up';return `<div class="auth"><div class="brand">${LG(84)}<div class="wm" role="heading" aria-level="1"><b>המאמן שלי</b></div><p class="note">${up?'פותחים חשבון חדש':'ברוך שובך'}</p></div>
+function auth(){if(FBON())return fbAuthUI();const A=S.au,up=A.m==='up';return `<div class="auth"><div class="brand">${LG(84)}<div class="wm" role="heading" aria-level="1"><b>MY HOME GYM</b><small>COACH</small></div><p class="note">${up?'פותחים חשבון חדש':'ברוך שובך'}</p></div>
 <section class="card"><div class="seg"><button class="${up?'':'on'}" aria-pressed="${!(up)}" onclick="am('in')">התחברות</button><button class="${up?'on':''}" aria-pressed="${!!(up)}" onclick="am('up')">הרשמה</button></div>
 <label class="fld"><span>שם משתמש</span><input id="au1" autocomplete="username" value="${esc(A.u)}"></label><label class="fld"><span>סיסמה</span><input id="au2" type="password" autocomplete="${up?'new-password':'current-password'}"></label>${up?`<label class="fld"><span>אימות סיסמה</span><input id="au3" type="password" autocomplete="new-password"></label>`:''}
 <div><button id="au4" class="chip ${A.st?'on':''}" onclick="astay()">${A.st?IC.ck:''} השאר אותי מחובר</button></div>
@@ -2129,7 +2129,7 @@ function fbInit(){if(FBP)return FBP;const b='https://www.gstatic.com/firebasejs/
   FBP=ldJs(b+'firebase-app-compat.js').then(()=>Promise.all([ldJs(b+'firebase-auth-compat.js'),ldJs(b+'firebase-firestore-compat.js')])).then(()=>{firebase.initializeApp(FBC);FB={auth:firebase.auth(),db:firebase.firestore()};return FB}).catch(e=>{FBP=null;throw e});return FBP}
 const fbDoc=()=>FB.db.collection('users').doc(AU.id);
 async function fbPush(){if(!AU.fb||!AU.id||!FB)return;try{await fbDoc().set({s:JSON.stringify(blob()),upd:S.u||Date.now(),name:AU.u},{merge:true})}catch(e){}}
-function fbAuthUI(){const A=S.au;return `<div class="auth"><div class="brand">${LG(84)}<div class="wm" role="heading" aria-level="1"><b>המאמן שלי</b></div><p class="note">התכנית וההתקדמות שלך, בכל טלפון</p></div>
+function fbAuthUI(){const A=S.au;return `<div class="auth"><div class="brand">${LG(84)}<div class="wm" role="heading" aria-level="1"><b>MY HOME GYM</b><small>COACH</small></div><p class="note">התכנית וההתקדמות שלך, בכל טלפון</p></div>
 <section class="card"><p class="note">נכנסים עם חשבון Google. הסיסמה נשארת אצל Google, ואנחנו שומרים רק את נתוני האימון שלך.</p>
 <div><button id="au4" class="chip ${A.st?'on':''}" aria-pressed="${!!A.st}" onclick="astay()">${A.st?IC.ck:''} השאר אותי מחובר</button><p class="note">${A.st?'הכניסה תישמר גם אחרי סגירת האפליקציה.':'אחרי סגירת הדפדפן צריך להתחבר שוב. מתאים למכשיר משותף.'}</p></div>
 ${A.err?`<p class="err" role="alert">${esc(A.err)}</p>`:''}<button class="btn" ${A.busy?'disabled':''} onclick="fbGo()">${A.busy?'מתחבר…':'כניסה עם Google'}</button></section>
@@ -2217,7 +2217,7 @@ const CV=1;
 const cnLocal=()=>{try{return JSON.parse(localStorage.getItem('fit1c')||'null')}catch(e){return null}};
 const consOk=()=>{const c=S.cn||cnLocal();return !!(c&&c.v>=CV)};
 function consGo(){const c={v:CV,at:Date.now()};S.cn=c;try{localStorage.setItem('fit1c',JSON.stringify(c))}catch(e){}save();R()}
-function consUI(){return `<div class="auth"><div class="brand">${LG(84)}<div class="wm" role="heading" aria-level="1"><b>המאמן שלי</b></div></div>
+function consUI(){return `<div class="auth"><div class="brand">${LG(84)}<div class="wm" role="heading" aria-level="1"><b>MY HOME GYM</b><small>COACH</small></div></div>
   <section class="card lg"><h2>לפני שמתחילים</h2><p>כדי להתאים לך אימון, האפליקציה שומרת פרטים כמו גיל, גובה, משקל ומגבלות גופניות. זה מידע על הבריאות, ולכן צריך את ההסכמה שלך.</p>
   <label class="cns"><input type="checkbox" id="cnb" onchange="$('cng').disabled=!this.checked"><span>קראתי ואני מסכים/ה ל<button class="ghost lk" onclick="event.preventDefault();legalGo()">תנאי השימוש ולמדיניות הפרטיות</button>, ולשמירת מידע על הגוף והבריאות שלי לצורך התאמת האימון.</span></label></section>
   <button class="btn" id="cng" disabled onclick="if($('cnb').checked)consGo()">המשך</button>
