@@ -204,10 +204,16 @@ nav button.on{color:var(--ac)}
 .wbar{display:flex;align-items:center;gap:12px}
 .snd{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:8px;padding:10px 12px;border:0;border-radius:12px;background:#ffe3a3;color:#3d2a00;font:inherit;font-weight:600;font-size:14px;cursor:pointer}.snd[hidden]{display:none}
 .pg{flex:1;display:flex;gap:2px;height:4px}
+.pgs{flex:1;display:flex;flex-direction:column;gap:5px;min-width:0}
+.pgs .pg{flex:none}
+.pgx{height:7px;gap:3px}.pgx i{border-radius:4px}
+.pgs .pgx i.ok{background:var(--run)}.pgs .pgx i.now{background:var(--ink)}
+.pgs2{height:4px;gap:4px}
+.pgs .pgs2 i.ok{background:var(--ac)}.pgs .pgs2 i.now{background:rgba(212,242,74,.45)}
 .pg i{flex:1;border-radius:2px;background:var(--sf2)}
 .pg i.ok{background:var(--ac)}
 .pg i.now{background:var(--ink)}
-.rest .pg i.ok{background:var(--run)}
+.rest .pgx i.ok{background:var(--run)}
 .el{font:500 14px var(--fn);color:var(--mut);min-width:44px;text-align:end}
 .wh{display:flex;flex-direction:column;gap:10px;text-align:center;align-items:center}
 .wn{font-size:32px}
@@ -230,7 +236,8 @@ nav button.on{color:var(--ac)}
 .tips{margin:0;padding:0;padding-inline-start:18px;display:flex;flex-direction:column;gap:4px;color:var(--mut);font-size:15px;text-align:start}
 .nx{display:flex;align-items:center;gap:14px;background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:12px 14px}
 .rc{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
-.rc button{min-width:46px;height:46px;border-radius:12px;background:var(--sf2);font:700 17px var(--fn)}
+.rc button{min-width:46px;height:46px;border-radius:12px;background:var(--sf2);font:700 17px/1 var(--fn);display:inline-grid;place-items:center;padding:0 6px;text-align:center;font-variant-numeric:tabular-nums}
+.rc button.ov{box-shadow:inset 0 0 0 1px rgba(212,242,74,.35)}
 .rc button.on{background:var(--run);color:var(--acx)}
 .wact{margin-top:auto;display:flex;flex-direction:column;gap:6px}
 .okc{width:76px;height:76px;border-radius:50%;background:var(--ac);color:var(--acx);display:grid;place-items:center}
@@ -247,6 +254,22 @@ nav button.on{color:var(--ac)}
 .tq{color:var(--run)}
 /* מסך מנוחה קומפקטי: נכנס בגובה של טלפון בלי לגלול */
 .wo.cmp{gap:10px;min-height:calc(100dvh - 32px)}#app:has(.cmp){padding-bottom:16px}
+/* מסך התרגיל: נכנס בגובה של טלפון. הדמות מתכווצת לפי הגובה הפנוי */
+#app:has(.wo){padding-bottom:12px;padding-top:max(10px,env(safe-area-inset-top,0px))}
+.wo:not(.cmp){gap:10px;min-height:calc(100dvh - 24px)}
+.wo .wh{gap:6px}.wo .wn{font-size:clamp(22px,6.4vw,28px);line-height:1.15}
+.wo .fg3:not(.sm){height:clamp(150px,28dvh,280px)}
+.wo .dv{padding:0;gap:4px}.wo .cap{font-size:12px;margin:0}
+.wo .big b{font-size:clamp(48px,14vw,64px)}.wo .big{padding:0;gap:2px}
+.wo .ring:not(.sm){width:min(180px,46vw)}.wo .ring:not(.sm) .rv b{font-size:44px}
+.wo .wh .note{margin:0;font-size:14px}
+.rdn{display:inline-flex;align-items:center;gap:6px;font-size:15px;color:var(--ac)}.rdn svg{width:18px;height:18px}
+.rlog{display:flex;flex-direction:row!important;align-items:center;gap:12px}
+.rlog b{font-size:20px}.rlog .btn2{width:auto;padding:0 16px;height:40px}
+.okc.sm{width:40px;height:40px;flex:none}.okc.sm svg{width:22px;height:22px}
+.wo:not(.cmp) .wact{position:sticky;bottom:0;background:var(--bg);padding-top:8px;padding-bottom:env(safe-area-inset-bottom,0px);z-index:2}
+@media (max-height:740px){.wo .fg3:not(.sm){height:clamp(120px,24dvh,200px)}.wo .dv .cap+.cap,.wo .dv p.cap:last-child{display:none}.wo .big b{font-size:44px}.wo .big small{font-size:12px}
+  .wo .stp.lg{height:48px}.wo .stp.lg button{width:48px;height:48px}.wo .stp.lg input{font-size:22px}.wo .wh .note{font-size:13px}.wo .tag{padding:5px 9px;font-size:12px}.wo .ring:not(.sm){width:min(150px,40vw)}.wo .ring:not(.sm) .rv b{font-size:36px}}
 .rhd{display:flex;align-items:center;justify-content:center;gap:16px}
 .rhb{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}
 .rhb .eye{max-width:46vw}
@@ -380,8 +403,10 @@ const WUX=[['קפיצות פיסוק קלות',40,'קפיצות פיסוק','all
 function wuFor(D,all){const gs=new Set();(D||[]).forEach(c=>{const g=c.gr==='test'?c.pg:c.gr;if(g)gs.add(g)});if(all||!gs.size)['push','pull','legs','core'].forEach(g=>gs.add(g));
   const lim=[S.P.lim,...(S.P.lims||[])].filter(Boolean),kn=lim.includes('k'),ok=x=>!x[4]||!lim.includes(x[4]),up=gs.has('push')||gs.has('pull');
   const L=WUX.filter(x=>ok(x)&&(x[3]==='all'?!kn:x[3]==='allk'?kn:x[3]==='up'?up:gs.has(x[3])));
-  return L.map(x=>({name:x[0],dn:x[2]||'',set:1,reps:x[1]+' שנ׳',t:true,dur:x[1],rest:0,gr:'warm',wq:1,tips:[x[5]]}))}
-const wuMin=D=>Math.max(1,Math.round(wuFor(D).reduce((a,c)=>a+c.dur,0)/60));
+  return L.map(x=>({name:x[0],dn:x[2]||'',set:1,reps:x[1]+' שנ׳',t:true,dur:x[1],rest:WUP,gr:'warm',wq:1,tips:[x[5]]}))}
+// 10 שניות התארגנות בין תרגילי החימום (ולפני התרגיל הראשון), כדי לא לקפוץ ישר מתרגיל לתרגיל
+const WUP=10;
+const wuMin=D=>Math.max(1,Math.round(wuFor(D).reduce((a,c)=>a+c.dur+c.rest,0)/60));
 const CD={name:'שחרור ומתיחות',set:1,reps:'3 דק׳',t:true,dur:180,rest:0,gr:'warm',tips:['מתיחת ירך אחורית','מתיחת חזה בפתח דלת','נשימות עמוקות ואיטיות']};
 
 /* ---------- state ---------- */
@@ -722,16 +747,16 @@ const muteRow=(n,r)=>`<div class="exr mute"><span class="ix">·</span><span clas
    RIR = חזרות במאגר (כמה חזרות טובות עוד היית יכול לעשות). RPE = דירוג מאמץ מ־1 עד 10. מבחן הדיבור: כמה אפשר לדבר תוך כדי */
 const musN=c=>exMus(c.dn||c.ln||c.name,c.pg||c.gr)[0].filter(m=>ML[m]).map(m=>ML[m]);
 function feelFit(L){const r=rir(),dl=deload(),pk=phase()===2,str=gb(gls()[0]||S.P.goal)==='strength',mn=L.filter(c=>c.main),ex=L.filter(c=>!c.t&&c.gr!=='cardio').slice(0,4),iso=L.filter(c=>c.iso&&!c.t),a=[];
-  if(dl)a.push('<b>שבוע הקלה:</b> האימון אמור להרגיש קל יחסית, עם הרבה חזרות במאגר. זה בכוונה, כדי שהגוף יתאושש ויחזור חזק יותר.');
-  else a.push(`<b>כל סט:</b> מסיימים כשנשארות בערך ${r} חזרות במאגר (RIR). 2–3 החזרות האחרונות צריכות להיות איטיות וקשות באמת, אבל בטכניקה נקייה. אם אחרי הסט היית יכול לעשות עוד 5 חזרות, המשקל או התרגיל קלים מדי.`);
-  {const hb=L.filter(c=>c.hb);if(!dl&&hb.length&&!o50())a.push(`<b>הרבה חזרות (${hb.map(c=>esc(c.name)).join(', ')}):</b> עם משקל קל השריר גדל רק כשמגיעים קרוב לכשל, אז כאן עוצרים 0–2 חזרות לפני כשל.${hb.some(c=>c.vr)?' מ־20 חזרות עוברים לגרסה קשה יותר של התרגיל.':''}`)}
-  if(o50())a.push('<b>מגיל 50:</b> לא מגיעים לכשל, נשארות 2–3 חזרות במאגר. בכל אימון יש תרגיל שיווי משקל, לאט ובשליטה.');
-  if(brk())a.push('<b>חזרה אחרי הפסקה:</b> השבוע סט אחד פחות ומשקלים קלים ב־10%. בשבוע הבא חוזרים לתכנית הרגילה.');
-  if(str&&mn.length)a.push(`<b>תרגילים ראשיים (${mn.map(c=>esc(c.name)).join(', ')}):</b> כבד ומעט חזרות. לא מגיעים לכשל: מרגישים שהתנועה מאטה בחזרה האחרונה ועוצרים. המנוחה הארוכה מלאה, עד שהנשימה רגועה לגמרי.`);
-  if(ex.length)a.push(`<b>איפה להרגיש:</b> ${ex.map(c=>`${esc(c.name)}: ${musN(c).join(', ')||'כל הגוף'}`).join(' · ')}. אם מרגישים בעיקר מקום אחר (למשל גב תחתון בסקוואט), כדאי להוריד משקל ולתקן טכניקה.`);
-  if(!dl&&iso.length)a.push(`<b>כשל:</b> ${pk?'בשבוע השיא':'בסט האחרון'} של תרגילי הבידוד (${iso.map(c=>esc(c.name)).join(', ')}) אפשר להגיע עד חזרה אחת לפני כשל, כלומר הרגע שבו עוד חזרה כבר לא תצא נקייה. שריפה חזקה בשריר בסוף הסט = נכון.`);
-  a.push('<b>נשימה ודופק:</b> נושפים במאמץ ושואפים בירידה. בסוף סט קשה מתנשפים, ועד סוף המנוחה הנשימה נרגעת מספיק כדי לדבר במשפטים. אם עדיין מתנשפים, אפשר להוסיף 15 שניות.');
-  a.push('<b>מה לא בסדר:</b> כאב חד או דוקר במפרק, סחרחורת, או כאב שמחמיר. אז עוצרים את התרגיל.');
+  if(dl)a.push('<b>שבוע הקלה:</b> קל בכוונה, כדי שהגוף יתאושש.');
+  else a.push(`<b>כל סט:</b> עוצרים ${r} חזרות לפני כשל. האחרונות איטיות וקשות, בטכניקה נקייה.`);
+  {const hb=L.filter(c=>c.hb);if(!dl&&hb.length&&!o50())a.push(`<b>הרבה חזרות (${hb.map(c=>esc(c.name)).join(', ')}):</b> עד 0–2 חזרות לפני כשל.${hb.some(c=>c.vr)?' מ־20 חזרות: גרסה קשה יותר.':''}`)}
+  if(o50())a.push('<b>מגיל 50:</b> לא עד כשל. תרגיל שיווי משקל בכל אימון.');
+  if(brk())a.push('<b>אחרי הפסקה:</b> השבוע סט אחד פחות ומשקל קל ב־10%.');
+  if(str&&mn.length)a.push(`<b>ראשיים (${mn.map(c=>esc(c.name)).join(', ')}):</b> כבד ולא עד כשל. נחים עד שהנשימה רגועה.`);
+  if(ex.length)a.push(`<b>איפה להרגיש:</b> ${ex.map(c=>`${esc(c.name)}: ${musN(c).join(', ')||'כל הגוף'}`).join(' · ')}.`);
+  if(!dl&&iso.length)a.push(`<b>בידוד (${iso.map(c=>esc(c.name)).join(', ')}):</b> ${pk?'השבוע':'בסט האחרון'} עד חזרה אחת לפני כשל. שריפה בשריר = נכון.`);
+  a.push('<b>נשימה:</b> נושפים במאמץ. בסוף המנוחה כבר אפשר לדבר במשפטים.');
+  a.push('<b>לעצור:</b> כאב חד במפרק או סחרחורת.');
   return a}
 // סוג הריצה לפי שם האימון, כדי שיעבוד גם כשתוכנית הריצה משתנה
 function runKind(ri,Rp){if(ri&&ri.ty)return({B:'rw',I:'int',T:'tempo',E:'easy',L:'easy'})[ri.ty]||'easy';const l=(ri&&ri.label)||'',m=(Rp||[])[1]||{};if(/קלה|רציפה|הליכה/.test(m.name||''))return m.set>1&&m.rest?'rw':'easy';return /ארוכ|קל|נפח|התאוששות/.test(l)?'easy':/קצב|טמפו|סף/.test(l)?'tempo':/אינטרוול|מהירות|גבעות|חזרות/.test(l)?(RL()==='b'&&m.rest&&m.rest>=60?'rw':'int'):'easy'}
@@ -742,7 +767,7 @@ const RFEEL={
  easy:['<b>קל:</b> מאמץ 3–4 מתוך 10. אפשר לדבר במשפטים מלאים לאורך כל הריצה (מבחן הדיבור).','<b>דופק ונשימה:</b> כ־65–75% מהדופק המקסימלי. נשימה רגועה, כמעט אפשר לנשום רק דרך האף.','<b>סימן שזה נכון:</b> מסיימים רעננים יחסית. מותר להאט או ללכת קצת: המטרה היא זמן על הרגליים, לא מהירות.']};
 // שורה אחת במסך האימון (בקטע הריצה עצמו)
 // סט אחרון של תרגיל: מה אמורים להרגיש עכשיו
-function feelLast(c){const m=musN(c).join(', ');if(deload())return 'סט אחרון: שבוע הקלה, עוצרים עם הרבה חזרות במאגר';if(c.main&&gb(gls()[0]||S.P.goal)==='strength')return 'סט אחרון: כבד, התנועה מאטה בחזרה האחרונה. לא עד כשל';if(c.iso)return `סט אחרון: שריפה חזקה${m?' ב'+m:''}, עד חזרה אחת לפני כשל`;return `סט אחרון: להרגיש${m?' את '+m:' את השריר'} עובדים קשה, ${rir()} חזרות במאגר`}
+function feelLast(c){const m=musN(c).join(', ');if(deload())return 'סט אחרון: קל, שבוע הקלה';if(c.main&&gb(gls()[0]||S.P.goal)==='strength')return 'סט אחרון: כבד, לא עד כשל';if(c.iso)return `סט אחרון: עד חזרה לפני כשל${m?' · '+m:''}`;return `סט אחרון: ${rir()} חזרות לפני כשל${m?' · '+m:''}`}
 const RFL={int:'מאמץ 8–9: אפשר להגיד רק מילה או שתיים',rw:'מאמץ 5–6: אפשר לדבר במשפטים קצרים',tempo:'קשה בנוחות: משפט קצר, לא שיחה',easy:'קל: אפשר לדבר במשפטים מלאים'};
 const feelUI=(k,li)=>`<details class="in" ${S.op[k]?'open':''} ontoggle="S.op[${J(k)}]=this.open"><summary>איך זה אמור להרגיש <span style="margin-inline-start:auto">${IC.dn}</span></summary><div class="body"><ul class="tips">${li.map(x=>`<li>${x}</li>`).join('')}</ul></div></details>`;
 function fitCard(L,mm,sdk,fi,ok,lc){
@@ -1026,7 +1051,10 @@ let w=null,tm=null,au=null,ctx=null,wl=null;
 const st=()=>w.Q[w.q],cur=()=>w.D[st().i],mfree=()=>!!(S.P.hf||S.P.tap);
 const AUTO=()=>!!(S.P.hf&&w&&w.k!=='run'&&!cur().t&&!cur().test&&cur().gr!=='warm'),est=()=>Math.max(20,Math.round((st().wu?8:(cur().hi||parseInt(String(cur().reps).split('–').pop())||10))*(S.P.rs||3.5)));
 const T0=()=>cur().t&&!st().wu?(cur().dur||40):AUTO()?est():0;
-function tapAny(e){if(S.P.tap&&w&&w.ph!=='done'&&!w.ask&&!e.target.closest('button,input,label,a,summary'))act()}
+// "נגיעה במסך = סיום סט": לא על הדמות (גרירה שם מסובבת אותה), לא על כפתורים, ולא כשהאצבע זזה (גלילה)
+let tapP=null;document.addEventListener('pointerdown',e=>{tapP=[e.clientX,e.clientY,Date.now()]},true);
+function tapAny(e){if(!S.P.tap||!w||w.ph==='done'||w.ask||e.target.closest('button,input,label,a,summary,select,.fg3,.dv,canvas,.card'))return;
+  if(tapP&&(Math.hypot(e.clientX-tapP[0],e.clientY-tapP[1])>12||Date.now()-tapP[2]>600))return;act()}
 const tracked=c=>!c.t&&c.lo!=null&&!c.test;
 function steps(D,k){const Q=[];let first=k!==1;for(let i=0;i<D.length;){const c=D[i],d2=D[i+1];
   if(first&&c.w&&!c.ln){Q.push({i,s:0,wu:1,rest:45});first=false}
@@ -1108,7 +1136,8 @@ setInterval(vPump,250);
 function speak(t,force,km,parts,ttl){if(!voOn()||QUIET||intr()||(runQuiet()&&!km)||(!force&&document.hidden))return;
   VQ.push({t,force,parts:parts&&parts.length?parts:null,at:Date.now(),exp:Date.now()+(ttl||20)*1000});vPump()}
 function secTxt(t){const m=Math.floor(t/60),s=t%60;return 'עוד '+(m?(m===1?'דקה':m+' דקות')+(s?' ו־'+s+' שניות':''):s+' שניות')}
-function cue(t,T){if(t<=3){beep(500,.08);return}if(T<20||t>=T-2)return;if(w&&w.g&&w.g.hold>Date.now())return;const h=Math.round(T/2);
+const wuQuiet=()=>!!(w&&w.k!=='run'&&(cur().gr==='warm'||st().wu));
+function cue(t,T){if(t<=3){beep(500,.08);return}if(T<20||t>=T-2||wuQuiet())return;if(w&&w.g&&w.g.hold>Date.now())return;const h=Math.round(T/2);
   if(t===h&&h>12)speak('חצי מהזמן עבר',0,0,['half'],3);else if(t===10&&Math.abs(t-h)>3)speak(secTxt(10),0,0,['ten'],2)}
 /* מוזיקה ברקע (iPhone): הצפצופים וההקראה מתערבבים עם המוזיקה במקום לעצור אותה.
    בלי מוזיקה ברקע מנגנים שקט כדי שכפתור האוזניות ישלוט באימון */
@@ -1221,7 +1250,7 @@ function fin(){const s=st(),c=cur(),last=w.q===w.Q.length-1;w.fd=w.fd||{};if(!s.
   if(!r)return last?end(true):adv();
   // במבחן: המנוחה מתחילה רק אחרי שמזינים תוצאה ומאשרים (V), כדי שהמבחן הבא לא יתחיל לפני שרשמת
   w.hold=c.test&&(w.res[c.key]==null||String(w.res[c.key]).trim()==='')?1:0;
-  w.ph='rest';setT(r);beep(660,.15);R();ms();if(w.hold)setTimeout(()=>{const e=$('tr');if(e)try{e.focus()}catch(x){}},80)}
+  w.ph='rest';w.rx=-1;setT(r);beep(660,.15);R();ms();if(w.hold)setTimeout(()=>{const e=$('tr');if(e)try{e.focus()}catch(x){}},80)}
 function asOk(){const e=$('tr'),c=cur(),m=$('trm');if(!e||!c||!c.test)return;const v=String(e.value).trim();if(v===''||isNaN(+v)||+v<0){if(m){m.hidden=false;m.textContent='צריך להזין מספר (אפשר 0)'}return}
   w.res[c.key]=String(Math.round(+v));try{e.blur()}catch(x){}const was=w.hold;w.hold=0;if(was)setT(w.tt);wsave();R()}
 function adv(){if(w.q>=w.Q.length-1)return end(true);w.hold=0;w.q++;w.ph='work';setT(T0());beep(900,.15);R();ms()}
@@ -1237,6 +1266,10 @@ function wrep(v,au){const c=cur(),s=st();if(s.wu)return;const a=w.sets[c.name]=w
   else a[s.s-1]=au?{kg,reps:+v,auto:1}:{kg,reps:+v};wsave()}
 // רישום אוטומטי של היעד (הגבוה בטווח) כשלא שואלים. אם המשתמש בחר מספר בעצמו, לא דורסים
 function autoRep(c,s){const e=(w.sets[c.name]||[])[s.s-1];if(e&&(s.sd?e[s.sd]!=null:1))return;wrep(c.hi,1)}
+// כמה חזרות נרשמו לסט הנוכחי (בתרגיל של צד אחד: לצד הנוכחי)
+function wrv(){const c=cur(),s=st(),e=(w.sets[c.name]||[])[s.s-1];return e?(s.sd&&e.sd?e[s.sd]:e.reps):undefined}
+const wauto=()=>{const e=(w.sets[cur().name]||[])[st().s-1];return !!(e&&e.auto)};
+function wpick(v){wrep(v);w.rx=-1;R()}
 /* ---------- אימון שממשיך גם אחרי טעינה מחדש, ופקודה מקיצור באייפון ----------
    קיצור ב-Shortcuts (למשל "היי סירי, סיימתי סט") פותח את הכתובת עם #next.
    הדף שנפתח ממשיך את האימון השמור ומבצע "סיום סט / דילוג על מנוחה". לשונית ישנה שמגלה שאימון עבר ממנה, יוצאת ממנו. */
@@ -1290,22 +1323,23 @@ function ring(t,T,lab,sm){const f=T>0?Math.max(0,t/T):0;return `<div class="ring
 function work(){
   if(w.ph==='done')return doneUI();
   const c=cur(),s=st(),rest=w.ph==='rest',ex=w.D.filter(x=>x.gr!=='warm'),xi=ex.indexOf(c);
-  const bar=`<div class="wbar"><button class="ic" onclick="askEnd(1)" aria-label="סיום אימון">${IC.x}</button><div class="pg">${w.Q.map((_,i)=>`<i class="${i<w.q||(i===w.q&&rest)?'ok':i===w.q?'now':''}"></i>`).join('')}</div><span class="el" id="el">${fmt(w.el)}</span></div>`;
+  const bar=`<div class="wbar"><button class="ic" onclick="askEnd(1)" aria-label="סיום אימון">${IC.x}</button>${wBars(rest)}<span class="el" id="el">${fmt(w.el)}</span></div>`;
   if(w.ask)return `<div class="wo">${bar}<section class="card"><h2>לסיים את האימון?</h2><p class="note">אפשר לשמור את מה שעשית עד עכשיו.</p><button class="btn" onclick="end(true)">שמור וסיים</button><button class="btn2" onclick="end(false)">צא בלי לשמור</button><button class="ghost" style="align-self:center" onclick="askEnd(0)">המשך להתאמן</button></section></div>`;
   const wq=w.D.filter(x=>x.wq),wi=wq.indexOf(c),eye=c.gr==='warm'?(c.wq?`חימום ממוקד · ${wi+1} מתוך ${wq.length}`:'שחרור'):c.test?'מבחן':c.gr==='run'?'ריצה':`תרגיל ${xi+1} מתוך ${ex.length}${c.ss?' · סופרסט '+c.ss:''}`;
-  if(rest){const nq=w.Q[w.q+1],nc=nq?w.D[nq.i]:null,same=nc===c,rv=((w.sets[c.name]||[])[s.s-1]||{}).reps,lo=c.lo!=null?Math.max(1,c.lo-3):0,hi=c.hi!=null?c.hi+3:0,hold=c.test&&w.hold;
+  if(rest){const nq=w.Q[w.q+1],nc=nq?w.D[nq.i]:null,same=nc===c,rv=wrv(),lo=c.lo!=null?Math.max(1,c.lo-2):0,hi=c.hi!=null?c.hi+2:0,hold=c.test&&w.hold,wu=c.gr==='warm';
     const nn=nc?esc(nc.test?nc.name.replace('מבחן: ',''):nc.name):'',ninfo=nc?(nq.wu?'סט חימום':(nc.gr==='run'?'חזרה':'סט')+' '+nq.s+'/'+nc.set)+(nq.sd?' · '+(nq.sd==='R'?'צד ימין':'צד שמאל'):'')+' · '+nc.reps:'';
     const demoN=nc&&!same&&(!['run','warm'].includes(nc.gr)||nc.dn)?`<div class="nxd">${fig(nc.dn||nc.ln||nc.name,nc.pg||nc.gr,1)}</div>`:'';
     return `<div class="wo rest cmp" onclick="tapAny(event)">${bar}${sndB()}
-    <div class="rhd">${ring(w.t,w.tt,hold?'ממתין':s.sw?'החלפת צד':c.gr==='run'?(c.rj?'ריצה קלה':'הליכה'):'מנוחה',1)}<div class="rhb"><div class="eye">${hold?'מזינים תוצאה, ואז המנוחה מתחילה':c.gr==='run'?(c.rj?'התאוששות · ריצה איטית מאוד':'הליכה'):'מנוחה'}</div><button class="btn2" onclick="addR(15)">+15 שנ׳</button><button class="ghost" onclick="back()">${IC.cr} חזרה לסט</button></div></div>
+    <div class="rhd">${ring(w.t,w.tt,hold?'ממתין':s.sw?'החלפת צד':c.gr==='run'?(c.rj?'ריצה קלה':'הליכה'):wu?'התארגנות':'מנוחה',1)}<div class="rhb"><div class="eye">${hold?'מזינים תוצאה, ואז המנוחה מתחילה':c.gr==='run'?(c.rj?'התאוששות · ריצה איטית מאוד':'הליכה'):wu?'מתכוננים לתרגיל הבא':s.sw?'מחליפים צד':nc&&same?'לפני הסט הבא':'לפני התרגיל הבא'}</div>${c.gr==='run'||wu||c.test?'':`<b class="rdn">${IC.ck} ${s.wu?'סט חימום':(c.set>1?'סט '+s.s+' מתוך '+c.set:esc(c.name))+(s.sd?(s.sd==='R'?' · צד ימין':' · צד שמאל'):'')} הושלם</b>`}${hold?'':`<button class="btn2" onclick="addR(15)">+15 שניות${wu||c.gr==='run'?'':' מנוחה'}</button>`}</div></div>
     ${c.gr==='run'?gPanel():''}
-    ${tracked(c)&&!s.wu?`<section class="card cc"><div class="eye" style="text-align:center">כמה חזרות עשית ב${esc(c.name)}?</div><div class="rc">${Array.from({length:hi-lo+1},(_,i)=>lo+i).map(v=>`<button class="${rv===v?'on':''}" aria-pressed="${!!(rv===v)}" onclick="wrep(${v});R()">${v}</button>`).join('')}</div></section>`:''}
+    ${tracked(c)&&!s.wu?(w.rx===w.q||!rv?`<section class="card cc"><div class="eye" style="text-align:center">כמה חזרות עשית ב${esc(c.name)}?</div><div class="rc">${Array.from({length:hi-lo+1},(_,i)=>lo+i).map(v=>`<button class="${rv===v?'on':''}${v>c.hi?' ov':''}" aria-pressed="${!!(rv===v)}" onclick="wpick(${v})">${v}</button>`).join('')}</div><p class="note" style="text-align:center">היעד: ${c.lo}–${c.hi}. יצא יותר מ־${c.hi}? סימן שאפשר להכביד</p></section>`
+      :`<section class="card cc rlog"><span class="okc sm">${IC.ck}</span><div class="grow"><b class="n">${rv} חזרות${s.sd?(s.sd==='R'?' · ימין':' · שמאל'):''}</b>${rv>c.hi?'<div class="note">מעל הטווח: בפעם הבא נכביד</div>':wauto()?'<div class="note">נרשם לפי היעד. עשית אחרת? לחץ שינוי</div>':''}</div><button class="btn2" onclick="w.rx=w.q;R()" aria-label="שינוי מספר החזרות">שינוי</button></section>`):''}
     ${c.test?`<section class="card cc"><label class="fld" for="tr"><span>התוצאה: ${esc(c.name.replace('מבחן: ',''))} (${c.key==='pl'?'שניות':'חזרות'})</span></label><div class="vin"><input id="tr" class="n" type="number" inputmode="numeric" pattern="[0-9]*" min="0" enterkeyhint="done" value="${esc(w.res[c.key]??'')}" oninput="w.res[${J(c.key)}]=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();asOk()}"><button class="okb ${hold?'':'on'}" onclick="asOk()" aria-label="אישור התוצאה">${IC.ck}</button></div><p id="trm" class="note" ${hold?'hidden':''}>${hold?'':'נשמר. אפשר לתקן ולאשר שוב.'}</p></section>`:''}
     ${nc?`<section class="nx2"><div class="row"><div class="grow"><div class="eye">${same?'הסט הבא':'התרגיל הבא'}</div><b>${nn}</b><div class="note n">${ninfo}</div></div></div><div class="note prep">להכין: ${esc(eqNeed(nc))}</div>${demoN}</section>`:''}
-    <div class="wact"><button class="btn run" onclick="act()">${nc?(c.gr==='run'?'להמשיך לרוץ':'אני מוכן'):'סיים אימון'}</button></div></div>`}
+    <div class="wact"><button class="btn run" onclick="act()">${nc?(c.gr==='run'?'להמשיך לרוץ':wu?'מוכן, להתחיל':'מוכן, לדלג על המנוחה'):'סיים אימון'}</button>${hold?'':`<button class="ghost" style="align-self:center" onclick="back()">${IC.cr} ${c.gr==='run'?'חזרה לקטע':wu?'חזרה לתרגיל':'לא סיימתי, חזרה לסט'}</button>`}</div></div>`}
   const tags=[];
   if(c.set>1||s.wu)tags.push(`<span class="tag">${s.wu?'סט חימום':(c.gr==='run'?'חזרה':'סט')+' '+s.s+' מתוך '+c.set}</span>`);if(s.sd&&!s.wu)tags.push(`<span class="tag ac">${s.sd==='R'?'צד ימין':'צד שמאל'}</span>`);
-  if(!c.t&&!c.test&&!s.wu&&c.gr!=='warm')tags.push(`<span class="tag ac">${c.hb&&!o50()?'0–2':rir()} חזרות במאגר</span>`);if(c.vr&&!s.wu)tags.push(`<span class="tag run">${esc(c.vr.split(' (')[0])}</span>`);
+  if(!c.t&&!c.test&&!s.wu&&c.gr!=='warm')tags.push(`<span class="tag ac" title="חזרות במאגר (RIR): כמה חזרות טובות עוד היית יכול לעשות בסוף הסט">עוצרים ${c.hb&&!o50()?'0–2':rir()} חזרות לפני כשל</span>`);if(c.vr&&!s.wu)tags.push(`<span class="tag run">${esc(c.vr.split(' (')[0])}</span>`);
   if(!c.t&&!c.test&&!s.wu&&gHas('muscle'))tags.push('<span class="tag">ירידה איטית · 3 שנ׳</span>');
   const tq=c.tech&&!s.wu&&s.s===c.set?TECH[c.tech]:null;if(tq)tags.push(`<span class="tag run">${tq[0]}</span>`);
   const wk=s.wu&&c.w?sugW(c):null,showT=c.gr==='warm'||c.test||w.tip;
@@ -1318,6 +1352,11 @@ function work(){
   ${c.w?(s.wu?`<div class="row" style="justify-content:center"><span class="tag ac">${wk!=null?snapW(wk*.5,c.ek)+' ק״ג · ':''}כ־50% ממשקל העבודה</span></div>`:wIn(c)):''}
   ${c.tips&&c.tips.length?`${c.gr==='warm'||c.test?'':`<button class="ghost" style="align-self:center" onclick="accGo(w.tip?['tip']:[],()=>{w.tip=!w.tip})" aria-expanded="${!!w.tip}">${w.tip?'הסתר טכניקה':'דגשי טכניקה'} ${IC.dn}</button>`}${showT?`<ul class="tips" ${w.tip?'data-acc="tip"':''}>${c.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}`:''}
   <div class="wact"><button class="btn" onclick="act()">${c.gr==='run'?'סיימתי קטע':c.t?'סיימתי':'סיימתי סט'}</button><div class="row" style="justify-content:space-between"><button class="ghost" onclick="back()" ${w.q?'':'disabled'}>${IC.cr} ${w.q&&w.Q[w.q-1].i===s.i?'סט קודם':'תרגיל קודם'}</button><button class="ghost" onclick="adv()">דלג ${IC.cl}</button></div></div></div>`}
+/* שני סרגלים למעלה: העליון = התרגילים של כל האימון (החימום הוא חלק אחד), התחתון = הסטים של התרגיל הנוכחי (בסופרסט: של הזוג) */
+function wSeg(q){const c=w.D[w.Q[q].i];return c.wq?'wu':c.ss?'ss'+c.ss:'i'+w.Q[q].i}
+function wBars(rest){const K=[],at={};w.Q.forEach((_,q)=>{const k=wSeg(q);if(!(k in at)){at[k]=K.length;K.push({k,a:q,b:q})}else K[at[k]].b=q});
+  const dn=q=>q<w.q||(q===w.q&&rest),ck=wSeg(w.q),ci=at[ck],cs=K[ci],n=cs.b-cs.a+1,ds=Array.from({length:n},(_,j)=>cs.a+j).filter(dn).length;
+  return `<div class="pgs"><div class="pg pgx" role="img" aria-label="חלק ${ci+1} מתוך ${K.length} באימון">${K.map((x,i)=>`<i class="${dn(x.b)?'ok':i===ci?'now':''}"></i>`).join('')}</div><div class="pg pgs2" role="img" aria-label="${ds} מתוך ${n} ${ck==='wu'?'תרגילי חימום':'סטים'} הושלמו">${Array.from({length:n},(_,j)=>cs.a+j).map(q=>`<i class="${dn(q)?'ok':q===w.q?'now':''}"></i>`).join('')}</div></div>`}
 function wIn(c){const v=w.kgs[c.name]??sugW(c)??'',al=awl(c.ek);
   // משקל אחד בלבד (למשל קטלבל אחד): אין מה לשנות, רק מציגים אותו. ההתקדמות תהיה בחזרות
   if(al.length===1)return `<div class="row" style="justify-content:center"><span class="tag ac">${(E.find(e=>e[0]===c.ek)||[0,''])[1]} ${al[0]} ק״ג${c.uni?' · ביד אחת':''}</span></div>`;
@@ -1460,7 +1499,7 @@ const KB=[
 ['birddog','ציפור-כלב','birddog','plank','core',['abs','back'],['glutes','delts'],'יד ורגל נגדיות מתארכות יחד, אגן יציב ובטן אסופה','ציפור כלב','כלב ציפור','בירד דוג','בירדדוג','bird dog','birddog','superman quadruped'],
 ['hipthrust','היפ ת׳ראסט / הרמת אגן','bridge','bridge','legs',['glutes'],['hamstrings','abs'],'סנטר לחזה, דחיפה דרך העקבים ונעילת ישבן למעלה','היפ תראסט','היפ טראסט','היפ טרסט','היפטראסט','דחיקת אגן','דחיפת אגן','הרמת אגן','הרמות אגן','hip thrust','hip thrusts','glute bridge','hip bridge','גשר'],
 ['bridge1','גשר על רגל אחת','bridge1','bridge','legs',['glutes','hamstrings'],['abs'],'אגן ישר, בלי להטות לצד','גשר על רגל אחת','גשר רגל אחת','הרמת אגן רגל אחת','single leg bridge','single leg glute bridge'],
-['sideplank','פלאנק צידי','plank','plank','core',['abs'],['glutes','delts'],'גוף בקו ישר מהראש לעקבים, האגן לא שוקע','פלאנק צידי','פלאנק צדדי','פלנק צידי','קרש צידי','קרש צדדי','side plank'],
+['sideplank','פלאנק צידי','sideplank','plank','core',['abs'],['glutes','delts'],'גוף בקו ישר מהראש לעקבים, האגן לא שוקע','פלאנק צידי','פלאנק צדדי','פלנק צידי','קרש צידי','קרש צדדי','side plank'],
 ['plank','פלאנק','plank','plank','core',['abs'],['delts','glutes','quads'],'גוף בקו ישר, בטן וישבן מכווצים','פלאנק','פלנק','קרש','plank','נגיעות כתף','נגיעות בכתף','גלגל בטן','רולר בטן','shoulder taps','ab wheel','ab rollout','rollout'],
 ['hollow','הולו הולד','hollow','plank','core',['abs'],['quads'],'גב תחתון צמוד לרצפה לאורך כל הזמן','הולו','חרק מת','דד באג','דדבאג','hollow','dead bug','deadbug'],
 ['situp','כפיפות בטן','crunch','crunch','core',['abs'],[],'עלייה מהבטן ולא מהצוואר, ירידה איטית','כפיפות בטן','כפיפת בטן','בטן','סיטאפ','סיט אפ','סיטאפים','קראנץ','קרנץ','וי אפ','אופניים בשכיבה','בטן אופניים','בטן עליונה','בטן תחתונה','sit up','situp','sit ups','crunch','crunches','v up','vup','bicycle crunch','נגיעות בעקבים','נגיעות באצבעות','toe touch','toe touches','heel touch','v sit','tuck up','knee tuck','ברכיים לחזה בישיבה'],
@@ -1779,7 +1818,7 @@ function h3ik(S,up,lo,end,T,pole){const sP=h3p(S+up),L1=H3.len[S+up],L2=H3.len[S
 const H3DEF={t:0,sp:0,hd:0,tw:0,ln:0,R:[0,0,5,0],L:[0,0,5,0],aR:[0,0,9,4,0],aL:[0,0,9,4,0],g:.35,air:0};
 function h3mix(A,B,e){const o={};for(const k in H3DEF){const a=A[k],b=B[k];if(Array.isArray(a))o[k]=a.map((x,i)=>x==null||b[i]==null?(e<.5?x:b[i]):x+(b[i]-x)*e);else o[k]=a+(b-a)*e}return o}
 function h3norm(p){const o={};for(const k in H3DEF){let v=p[k];if(v==null){if(k[0]==='a'&&k.length===2&&p.a)v=p.a;else if((k==='R'||k==='L')&&p.l)v=p.l}if(v==null)v=H3DEF[k];o[k]=Array.isArray(v)?H3DEF[k].map((d,i)=>v[i]!==undefined?v[i]:d):v}if(p.fR!==undefined)o.R[3]=p.fR;if(p.fL!==undefined)o.L[3]=p.fL;return o}
-function h3pose(P){const B=H3.B;H3.bind.forEach(([b,q])=>b.quaternion.copy(q));H3.root.position.set(0,0,0);H3.root.updateMatrixWorld(true);
+function h3pose(P){const B=H3.B;H3.bind.forEach(([b,q])=>b.quaternion.copy(q));H3.root.position.set(0,0,0);H3.root.rotation.set(0,0,0);H3.root.updateMatrixWorld(true);
   const t=P.t,sp=P.sp,up=h3t(t);
   h3aim('Hips','Spine',h3t(t));if(P.ln)h3rotW('Hips',new THREE.Vector3(1,0,0),P.ln);
   h3aim('Spine','Spine1',h3t(t+sp*.3));h3aim('Spine1','Spine2',h3t(t+sp*.62));h3aim('Spine2','Neck',h3t(t+sp));
@@ -1789,7 +1828,9 @@ function h3pose(P){const B=H3.B;H3.bind.forEach(([b,q])=>b.quaternion.copy(q));H
     h3aim(S+'UpLeg',S+'Leg',h3d(l[0],l[2],sd));h3aim(S+'Leg',S+'Foot',h3d(l[1],l[2]*.6,sd));
     const fa=(l[3]==null?l[1]+90:90+l[3])-39;h3aim(S+'Foot',S+'ToeBase',h3d(fa,6,sd));
     const yq=P.tw?new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),-P.tw*D2R):null,Y=v=>yq?v.applyQuaternion(yq):v;h3aim(S+'Arm',S+'ForeArm',Y(h3d(a[0],a[2],sd)));h3aim(S+'ForeArm',S+'Hand',Y(h3d(a[1],a[3],sd)));h3twist(S+'ForeArm',S+'Hand',sd*a[4]);
-    h3grip(S,P.g)})}
+    h3grip(S,P.g)});
+  // תנוחות בצד (פלאנק צידי): הגוף נבנה עומד ואז מוטה על הצד סביב ציר הקדימה
+  if(H3.mo&&H3.mo.roll){H3.root.rotation.x=H3.mo.roll*D2R;H3.root.updateMatrixWorld(true)}}
 function h3grip(S,g){const B=H3.B,hq=B[S+'Hand'].getWorldQuaternion(new THREE.Quaternion()),pn=H3.palm[S].clone().applyQuaternion(hq);
   ['Index','Middle','Ring','Pinky','Thumb'].forEach(F=>{for(let i=1;i<=3;i++){const k=S+'Hand'+F+i,c=S+'Hand'+F+(i+1),b=B[k];if(!b||!B[c])continue;b.getWorldPosition(_a);B[c].getWorldPosition(_b);const d=_b.sub(_a).normalize(),ax=new THREE.Vector3().crossVectors(d,pn);if(ax.lengthSq()<1e-6)continue;ax.normalize();
     const ang=(F==='Thumb'?(i===1?.35:.6):i===1?.9:1.1)*g*62;h3rotW(k,ax,ang)}})}
@@ -1819,6 +1860,7 @@ const H3MO={
  dip:{k:[{t:4,R:[82,12,8,null],L:[82,12,8,null],a:[-14,-12,12,0,-90],g:1},{t:8,R:[70,24,8,null],L:[70,24,8,null],a:[-80,-8,12,0,-90],g:1}],d:[1.3,1],h:[.3,.15],pin:'hand',ct:['foot'],base:0,lockF:1,lockH:1,bench:'hand',cam:70},
  superman:{k:[{t:90,hd:0,l:[-90,-90,6,-118],a:[90,90,16,6,90],g:0},{t:82,sp:-14,hd:-18,l:[-100,-102,6,-128],a:[76,76,16,6,90],g:0}],d:[1.2,1.2],h:[.6,.2],pin:'hip',ct:['hip','back','knee'],cam:75},
  plank:{k:[{t:80,hd:-8,l:[-80,-80,4,null],a:[0,90,12,-6,90],g:0},{t:79,hd:-10,l:[-79,-79,4,null],a:[0,90,12,-6,90],g:0}],d:[2.2,2.2],h:[0,0],pin:'toe',ct:['toe','toe2','elbow'],lockH:1,cam:75},
+ sideplank:{k:[{t:-2,hd:4,l:[0,0,3,null],aR:[0,90,70,0,0],aL:[0,4,12,0,0],g:0},{t:2,hd:2,l:[0,0,3,null],aR:[0,90,70,0,0],aL:[180,180,70,70,0],g:.3}],d:[1.6,1.6],h:[1,1],ct:['Relbow','foot'],roll:70,cam:14},
  trxplank:{k:[{t:88,hd:-8,l:[-95,-95,4,null],a:[0,90,12,-6,90],g:0},{t:87,hd:-10,l:[-96,-96,4,null],a:[0,90,12,-6,90],g:0}],d:[2.2,2.2],h:[0,0],pin:'elbow',ct:['elbow'],lockH:1,trx:'feet',cam:75},
  hollow:{k:[{t:-90,sp:24,hd:10,l:[104,104,4,null],a:[-104,-104,12,4],g:0},{t:-90,sp:28,hd:12,l:[108,108,4,null],a:[-100,-100,12,4],g:0}],d:[2,2],h:[0,0],pin:'low',ct:['low','hip'],cam:80},
  crunch:{k:[{t:-90,hd:0,l:[138,28,8,0],a:[92,92,14,4],g:.3},{t:-90,sp:42,hd:14,l:[138,28,8,0],a:[106,106,12,4],g:.3}],d:[1.1,1.3],h:[.35,.25],pin:'hip',ct:['hip','back','head','foot'],lockF:1,cam:80},
@@ -1886,7 +1928,7 @@ const H3MO={
   for(const r of R)if(r[0].test(n)){const m=r[1].find(a=>a[0].test(n));if(m)return m[1]}
   const L=[[/הרמות ברכיים במקבילים/,'pbknee'],[/^מקבילים( שליליים)?$/,'pdip'],[/הרחקת כתפיים/,'latraise'],[/פשיטת מרפקים בכבל/,'pushdown'],[/פאלוף/,'pallof'],[/פרפר|לחיצת חזה במכונה/,'bandpress'],[/לחיצת כתפיים במכונה/,'ohpress'],[/פולי עליון/,'pulldown'],[/חתירה בכבל/,'seatrow'],[/מגבת/,'bandrow'],[/משיכת פנים בכבל/,'facepull'],[/כפיפת מרפקים בכבל/,'curl'],[/לחיצת רגליים/,'legpress'],[/פשיטת ברכיים/,'legext'],[/נורדית/,'nordic'],[/כפיפת ברכיים/,'legcurl'],[/אופני כושר/,'bike'],[/מדרגות/,'stepup'],[/ספרינט/,'highknee'],[/מכשיר חתירה/,'erg'],[/אוסטרלית/,'invrow'],[/מהקיר/,'ipush'],[/פייק ברגליים/,'pike'],[/ארצ׳ר|פלאנש/,'pushup'],[/מפוצל|שרימפ/,'lunge'],[/נורדית/,'bridge'],[/באחיזה הפוכה/,'chinup'],[/^מתח/,'pullup'],[/הרמות ברכיים בתלייה/,'hangknee'],[/מטפס/,'climber'],[/ברפי/,'burpee'],[/קפיצות פיסוק/,'jack'],[/ברכיים גבוהות|ריצה במקום/,'highknee'],[/סקוואט קפיצה/,'jumpsq'],[/חבל/,'rope'],
    [/פייק/,'pike'],[/שכיבות סמיכה צרות/,'cpush'],[/שכיבות סמיכה בשיפוע/,'ipush'],[/מוגבהות/,'dpush'],[/שכיבות|שכיבת סמיכה/,'pushup'],[/מקבילים/,'dip'],[/סופרמן/,'superman'],
-   [/הולו/,'hollow'],[/פלאנק/,'plank'],[/הרמות רגליים/,'legraise'],[/גשר.*רגל אחת/,'bridge1'],[/גשר/,'bridge'],[/כפיפות בטן|בטן/,'crunch'],
+   [/הולו/,'hollow'],[/פל(א)?נק צ(י)?ד/,'sideplank'],[/פלאנק/,'plank'],[/הרמות רגליים/,'legraise'],[/גשר.*רגל אחת/,'bridge1'],[/גשר/,'bridge'],[/כפיפות בטן|בטן/,'crunch'],
    [/בולגרי/,'bulg'],[/עליות לספסל/,'stepup'],[/לאנג/,/משקולות/.test(n)?'dblunge':'lunge'],[/גביע/,'goblet'],[/סקוואט עם מוט/,'bbsquat'],[/סקוואט בגומייה/,'bandsquat'],[/סקוואט/,'squat'],
    [/סווינג/,'swing'],[/רומני על רגל/,'rdl1'],[/רומני/,'rdl'],[/דדליפט/,'deadlift'],[/הליכת צדים/,'sidewalk'],[/סיבוב/,'twist'],
    [/חזה עם מוט/,'bbbench'],[/חזה על ספסל/,'benchpress'],[/חזה בגומייה/,'bandpress'],[/לחיצת חזה/,'floorpress'],[/כתפיים עם מוט/,'bbpress'],[/לחיצת כתף בקטלבל/,'ohpress1'],[/לחיצת כת/,'ohpress'],[/פשיטת מרפקים/,'ohext'],
