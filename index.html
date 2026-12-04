@@ -455,7 +455,7 @@ const CD={name:'שחרור ומתיחות',set:1,reps:'3 דק׳',t:true,dur:180,
 
 /* ---------- state ---------- */
 let S={P:{},eq:[],log:[],setup:0,v:'wiz',q:0,msg:'',wk:0,mv:0,mo:0,sel:new Date().getDay(),cal:{fit:[],run:[],touched:0},cg:[],dm:{},wt:[],cx:[],fv:{eq:[],ex:[]},ld:{},bp:{},lv:{},lc:{},op:{},eg:'push',gb:'muscle',gnv:''};
-function ldS(o){S.P=o.P||{};S.eq=o.eq||[];S.log=o.log||[];S.setup=o.setup||0;S.cal=o.cal||{fit:[],run:[],touched:0};S.cg=o.cg||[];S.dm=o.dm||{};S.wt=o.wt||[];S.cx=o.cx||[];S.fv=o.fv||{eq:[],ex:[]};S.ld=o.ld||{};S.aw=o.aw||{};S.fb=o.fb||[];S.bp=o.bp||{};S.lv=o.lv||{};S.lc=o.lc||{};S.awt=o.awt||null;S.ldw=o.ldw??null;S.dlw=o.dlw??null;S.cyw=o.cyw??null;S.sore=o.sore||{};S.ac=o.ac||{};S.cn=o.cn||S.cn||null;S.u=o.u||0;S.sw={};const t7=Date.now()-7*864e5;Object.entries(o.sw||{}).forEach(([k,v])=>{const[y,m,d]=k.split('-').map(Number);if(new Date(y,m-1,d)>=t7)S.sw[k]=v})}
+function ldS(o){S.P=o.P||{};S.eq=o.eq||[];S.log=o.log||[];S.setup=o.setup||0;S.cal=o.cal||{fit:[],run:[],touched:0};S.cg=o.cg||[];S.dm=o.dm||{};S.wt=o.wt||[];S.cx=o.cx||[];S.fv=o.fv||{eq:[],ex:[]};S.ld=o.ld||{};S.aw=o.aw||{};S.fb=o.fb||[];S.bp=o.bp||{};S.lv=o.lv||{};S.lc=o.lc||{};S.off=o.off||{};S.awt=o.awt||null;S.ldw=o.ldw??null;S.dlw=o.dlw??null;S.cyw=o.cyw??null;S.sore=o.sore||{};S.ac=o.ac||{};S.cn=o.cn||S.cn||null;S.u=o.u||0;S.sw={};const t7=Date.now()-7*864e5;Object.entries(o.sw||{}).forEach(([k,v])=>{const[y,m,d]=k.split('-').map(Number);if(new Date(y,m-1,d)>=t7)S.sw[k]=v})}
 try{ldS(JSON.parse(localStorage.getItem('fit1')||'{}'))}catch(e){}
 S.au={m:'in',u:'',st:1,err:'',busy:0};
 const A0=(()=>{try{return JSON.parse(localStorage.getItem('fit1auth')||sessionStorage.getItem('fit1auth')||'null')}catch(e){return null}})();
@@ -465,7 +465,7 @@ const CLD=()=>!!(window.claude&&claude.use);
 const FBC={apiKey:"AIzaSyDAUFpSsM9S3VBdncf4rqj1frT7F5UGRQU",authDomain:"hamaamen-sheli.firebaseapp.com",projectId:"hamaamen-sheli",storageBucket:"hamaamen-sheli.firebasestorage.app",messagingSenderId:"786855519280",appId:"1:786855519280:web:18f5045ecdc67034d339f5"};
 const FBON=()=>!!FBC&&!CLD();
 S.v=(AU.u||(A0&&A0.g)||(!CLD()&&!FBC))?(S.setup?'home':'wiz'):'auth';
-const blob=()=>({P:S.P,eq:S.eq,log:S.log,setup:S.setup,cal:S.cal,cg:S.cg,dm:S.dm,wt:S.wt,cx:S.cx,fv:S.fv,ld:S.ld,aw:S.aw,fb:S.fb,bp:S.bp,lv:S.lv,lc:S.lc,awt:S.awt,ldw:S.ldw,dlw:S.dlw,cyw:S.cyw,sore:S.sore,ac:S.ac,cn:S.cn,u:S.u,sw:S.sw});
+const blob=()=>({P:S.P,eq:S.eq,log:S.log,setup:S.setup,cal:S.cal,cg:S.cg,dm:S.dm,wt:S.wt,cx:S.cx,fv:S.fv,ld:S.ld,aw:S.aw,fb:S.fb,bp:S.bp,lv:S.lv,lc:S.lc,off:S.off,awt:S.awt,ldw:S.ldw,dlw:S.dlw,cyw:S.cyw,sore:S.sore,ac:S.ac,cn:S.cn,u:S.u,sw:S.sw});
 const save=()=>{S.u=Date.now();try{localStorage.setItem('fit1',JSON.stringify(blob()))}catch(e){}push()};
 const $=id=>document.getElementById(id);
 const fmt=s=>{s=Math.max(0,s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
@@ -849,6 +849,19 @@ async function aiCall(kind,text,exs){if(!aiOk())return null;try{const t=await FB
   if(r.status===403){S.aiNo=AU.id;return null}if(!r.ok)return null;const d=await r.json();return d&&d.r||null}catch(e){return null}}
 async function aiNotes(t){S.aiBusy=1;R();const r=await aiCall('profile',t,aiExs());S.aiBusy=0;if(r&&S.P.notes===t){S.P.nai={t,r,at:Date.now()};parseNotes(t);save()}R()}
 // מיישם את התשובה של Claude על אותם שדות שזיהוי מילות המפתח ממלא
+/* העתק-הדבק לשיחה עם Claude (במנוי, בלי תשלום). מוצג רק בחשבון של בעל האפליקציה (השוואת גיבוב של המייל, בלי המייל עצמו בקוד) */
+const MEH='5a5d06fe7b7abb1a625083b725ee94a93d1461ac12eee1ef38984014f935a892';
+async function meChk(){try{const e=String(AU.em||'').toLowerCase().trim();if(!e){S.me=0;return}const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(e)))].map(b=>b.toString(16).padStart(2,'0')).join('');const v=h===MEH?1:0;if(v!==S.me){S.me=v;R()}}catch(e){}}
+/* בדיקה שבועית (מוצאי שבת) דרך המנוי ל-Claude: הכפתור שומר "בקשה" במסמך המשתמש ב-Firebase,
+   משימה מתוזמנת קוראת אותה (tools/weekly-notes.mjs), Claude כותב את ההתאמות ל-S.P.nai, והאפליקציה מיישמת אותן בסנכרון הבא */
+function unOff(k){if(S.off)delete S.off[k];save();R()}
+function wkReq(){const e=$('nt'),c=$('wkc');if(e)S.P.notes=e.value.slice(0,500);if(c)S.P.wkc=c.value.slice(0,500);const t=String(S.P.notes||'').trim(),wc=String(S.P.wkc||'').trim();if(!t&&!wc)return;
+  const since=Date.now()-8*864e5,wk=(S.log||[]).filter(L=>L.nt&&(L.d||0)>=since).slice(-10).map(L=>({dk:L.dk,k:L.k,nt:L.nt,ex:(L.ex||[]).map(x=>x&&(x.n||x.name)||x).filter(x=>typeof x==='string').slice(0,20)}));
+  parseNotes(S.P.notes||'');S.P.npq={t:S.P.notes||'',wc,exs:aiExs(),prof:aiProf(),wk,at:Date.now()};save();R()}
+function wkUI(){if(!S.me)return'';const q=S.P.npq,n=S.P.nai,cur=S.P.notes||'',wr=S.P.wkr;
+  const st=q?'ממתין לבדיקה של Claude במוצאי שבת.':n&&n.src==='weekly'&&n.t===cur?'Claude בדק במוצאי שבת והאימון כבר מותאם.':'';
+  return `<div class="set"><label class="fld" for="wkc"><span>אילוצים לשבוע הבא</span></label><textarea id="wkc" rows="3" maxlength="500" placeholder="למשל: בשלישי אין לי זמן. ברביעי רק 20 דקות. בחמישי אני במלון בלי ציוד.">${esc(S.P.wkc||'')}</textarea>
+  <button class="btn2" onclick="wkReq()">${q?'עדכן את הבקשה לבדיקה השבועית':'שלח לבדיקה השבועית של Claude'}</button>${st?`<p class="note" role="status">${st}</p>`:''}${wr&&(wr.items||[]).length?`<p class="note">השבוע לפי האילוצים: ${esc(wr.items.join(' · '))}</p>`:''}</div>`}
 function aiApplyP(r){const P=S.P,fnx=P.fnx||[],A=a=>Array.isArray(a)?a:[];
   P.nx=[...new Set([...A(r.exclude),...fnx])];P.nf=[...new Set(A(r.prefer))].filter(n=>!P.nx.includes(n));P.ng=r.cardio==='none'?['cardio']:[];P.lims=[...new Set([...A(r.protect).filter(l=>'ksb'.includes(l)),...(P.flims||[])])];
   P.nmus=[...new Set(A(r.focus_muscles))].filter(m=>MHE[m]);P.nlow=[...new Set(A(r.less_muscles))].filter(m=>MHE[m]&&!P.nmus.includes(m));P.nxr=A(r.avoid).filter(k=>NXR[k]);
@@ -944,15 +957,17 @@ function volCard(s0){const e=s0.getTime(),wk=7*864e5,inW=(a,b)=>S.log.filter(l=>
 function home(){
   if(!S.cal.touched&&!S.cal.fit.length&&!S.cal.run.length)S.cal.fit=DEF[S.P.days]||DEF[3];
   const n=new Date(),t0=new Date(n.getFullYear(),n.getMonth(),n.getDate()),w0=new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()-t0.getDay()),s0=new Date(w0.getFullYear(),w0.getMonth(),w0.getDate()+7*S.wk),ds=[...Array(7)].map((_,i)=>new Date(s0.getFullYear(),s0.getMonth(),s0.getDate()+i)),fit=S.cal.fit,run=S.cal.run,dn=(k,d)=>S.log.some(l=>l.k===k&&l.dk===dk(d)),P=plan(),fi=Math.max(0,fit.indexOf(S.sel))%Math.max(1,P.length),sd=ds[S.sel];
-  const dots=(d,j)=>`<span class="dots">${fit.includes(j)?`<i class="${dn('fit',d)?'ok':''}"></i>`:''}${run.includes(j)?`<i class="r ${dn('run',d)?'ok':''}"></i>`:''}</span>`;
+  const OF=S.off||{},dots=(d,j)=>`<span class="dots">${fit.includes(j)&&!OF[dk(d)]?`<i class="${dn('fit',d)?'ok':''}"></i>`:''}${run.includes(j)&&!OF[dk(d)]?`<i class="r ${dn('run',d)?'ok':''}"></i>`:''}</span>`;
   let ct,cg;
   if(S.mv){const m0=new Date(t0.getFullYear(),t0.getMonth()+S.mo,1),nd=new Date(m0.getFullYear(),m0.getMonth()+1,0).getDate();ct=m0.toLocaleDateString('he-IL',{month:'long',year:'numeric'});cg=DN.map(x=>`<span class="dh">${x}</span>`).join('')+'<span></span>'.repeat(m0.getDay());for(let q=1;q<=nd;q++){const d=new Date(m0.getFullYear(),m0.getMonth(),q),j=d.getDay();cg+=`<button class="d sm ${dk(d)===dk(sd)?'on':''} ${dk(d)===dk(t0)?'today':''}" aria-pressed="${dk(d)===dk(sd)}" ${dk(d)===dk(t0)?'aria-current="date"':''} onclick="pd(${m0.getFullYear()},${m0.getMonth()},${q})"><b>${q}</b>${dots(d,j)}</button>`}}
   else{ct=`${ds[0].getDate()}.${ds[0].getMonth()+1} – ${ds[6].getDate()}.${ds[6].getMonth()+1}`;cg=ds.map((d,j)=>`<button class="d ${S.sel===j?'on':''} ${dk(d)===dk(t0)?'today':''}" aria-pressed="${S.sel===j}" ${dk(d)===dk(t0)?'aria-current="date"':''} onclick="sel(${j})"><small>${DN[j]}</small><b>${d.getDate()}</b>${dots(d,j)}</button>`).join('')}
   const sdk=dk(sd);let c='';
   const dLE=S.log.filter(l=>l.k==='fit'&&l.dk===sdk&&l.ex).pop();
+  const off=OF[sdk];if(off&&!dLE&&(fit.includes(S.sel)||run.includes(S.sel)))c+=`<section class="card"><div class="eye">אילוץ לשבוע</div><h2>בלי אימון ביום הזה</h2><p class="note">${esc(off.r||'לפי האילוצים שכתבת לשבוע.')}</p><button class="btn2" onclick="unOff('${sdk}')">בכל זאת להתאמן</button></section>`;
   if(dLE)c+=doneFit(dLE);
+  else if(off){}
   else if(fit.includes(S.sel)){const mm=S.dm[sdk]||S.P.min||45,lc=S.lc[sdk]||S.P.loc||'home',L=plan(mm,lc,wkMA(sdk),{d:fi,m:(S.sw||{})[sdk],a:1})[fi]||[];c+=L.length?fitCard(L,mm,sdk,fi,dn('fit',sd),lc):`<section class="card"><h2>אין עדיין תרגילים</h2><p class="note">צריך לסמן ציוד כדי שאבנה אימון.</p><button class="btn2" onclick="go('equip')">לציוד שלי</button></section>`}
-  if(run.includes(S.sel))c+=runCard(sd,dn('run',sd));
+  if(run.includes(S.sel)&&!off)c+=runCard(sd,dn('run',sd));
   if(!c)c=`<section class="card"><div class="eye">יום מנוחה</div><h2>אין אימון ביום ${HD[S.sel]}</h2><p class="note">ההתאוששות היא חלק מהאימון.</p><div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn2" onclick="tgd(0,${S.sel})">+ כוח בימי ${DN[S.sel]}</button><button class="btn2" onclick="tgd(1,${S.sel})">+ ריצה בימי ${DN[S.sel]}</button></div></section>`;
   const tm=new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()+1),title=dk(sd)===dk(t0)?'היום':dk(sd)===dk(tm)?'מחר':'יום '+HD[S.sel],wd=S.log.filter(l=>l.d>=s0.getTime()&&l.d<new Date(s0.getFullYear(),s0.getMonth(),s0.getDate()+7).getTime()).length;
   return `${hd(title,sd.toLocaleDateString('he-IL',{day:'numeric',month:'long'})+` · ${wd} מתוך ${fit.length+run.length} אימונים השבוע`)}
@@ -1147,7 +1162,7 @@ function settings(){const P=S.P,
    ${LK('בדיקת רמה מחדש','',"go('assess')")}${(P.assess||{}).res?LK('סיכום בדיקת הרמה','','asDl()'):''}
   </div></section>
   <section class="sgp" aria-labelledby="g5"><h2 id="g5">התאמה אישית</h2><div class="sl">
-  ${dt('nt','הערות חופשיות',`<textarea id="nt" rows="4" placeholder="למשל: לא אוהב ברפי. כואבות לי הברכיים.">${esc(P.notes)}</textarea>${P.notes?`<p class="note">${esc(ntSum())}</p>`:''}<button class="btn2" onclick="nsave(0)">שמור והתאם</button>`)}
+  ${dt('nt','הערות חופשיות',`<textarea id="nt" rows="4" placeholder="למשל: לא אוהב ברפי. כואבות לי הברכיים.">${esc(P.notes)}</textarea>${P.notes?`<p class="note">${esc(ntSum())}</p>`:''}<button class="btn2" onclick="nsave(0)">שמור והתאם</button>${wkUI()}`)}
   ${dt('cg','מטרה משלי',goalUI())}
   ${dt('lv','שלבי התקדמות במשקל גוף',`<p class="note">כשמגיעים לראש טווח החזרות בכל הסטים פעמיים, עולים לגרסה קשה יותר. אם לא מגיעים לתחתית הטווח פעמיים, יורדים שלב. אפשר גם לשנות ידנית.</p><div>${LAD.map((c,i)=>{const s=lstep(i);return `<div class="er"><b>${esc(c.n)}<div class="note">${esc(c.s[s])} · שלב ${s+1}/${c.s.length}</div></b><div class="stp"><button onclick="setLv(${i},-1)" aria-label="שלב קל יותר" ${s?'':'disabled'}>−</button><span class="n">${s+1}</span><button onclick="setLv(${i},1)" aria-label="שלב קשה יותר" ${s<c.s.length-1?'':'disabled'}>+</button></div></div>`}).join('')}</div>`)}
   ${ks.length?dt('ld','משקלי עבודה',`<p class="note">מה שיוצע בפעם הבאה. אפשר לתקן.</p><div>${ks.map((k,i)=>`<div class="er"><b>${esc(k)}</b><input aria-label="${esc(k)}: משקל עבודה בק״ג" id="ld${i}" class="n" type="number" inputmode="decimal" step="0.5" value="${S.ld[k].kg}" style="width:84px;flex:none"><button class="btn2" onclick="setLd(${i},${J(k)})">עדכן</button></div>`).join('')}</div>`):''}
@@ -1669,10 +1684,11 @@ function wNote(t,D){const m=[],AR=WAR;D=D||wDs();
   return m}
 // הערת סוף אימון דרך Claude. אם לא עובד: זיהוי מילות המפתח
 async function wNoteAI(nt,D,w0){if(!w0)return;const r=await aiCall('workout',nt,D.map(c=>c.name)),m=[];
-  if(r){(r.protect||[]).filter(l=>WAN[l]).forEach(l=>wProt(l,m));const A={felt_easy:'easy',felt_hard:'hard',remove:'rm'};(r.items||[]).forEach(i=>{const c=D.find(d=>d.name===i.exercise);if(c&&A[i.action])wAct(c,A[i.action],m)});if(r.summary)m.unshift('Claude: '+r.summary)}
+  if(r)wApplyR(r,D,m);
   else{m.push(...wNote(nt,D));if(!m.length)m.push('ההערה נשמרה ביומן. לא זיהיתי בה שינוי לתכנית')}
   w0.fbm=(w0.fbm||[]).filter(x=>x!==WAIT).concat(m);save();R()}
 const WAIT='Claude קורא את ההערה…';
+function wApplyR(r,D,m){(r.protect||[]).filter(l=>WAN[l]).forEach(l=>wProt(l,m));const A={felt_easy:'easy',felt_hard:'hard',remove:'rm'};(r.items||[]).forEach(i=>{const c=D.find(d=>d.name===i.exercise);if(c&&A[i.action])wAct(c,A[i.action],m)});if(r.summary)m.unshift('Claude: '+r.summary);return m}
 function fbs(k,v){const f=w.fb=w.fb||{r:'',pain:[],skip:[]};f.sore=f.sore||[];if(k==='r')f.r=v;else f[k]=f[k].includes(v)?f[k].filter(x=>x!==v):[...f[k],v];R()}
 function fbSend(){if(w.fbDone)return;const f=w.fb=w.fb||{r:'',pain:[],skip:[]};if(!f.r)f.r='ok';const m=[];
   if(w.k==='run'){const p=S.P.pace||PD[RL()]||450;if(f.r==='easy'){S.P.pace=Math.max(240,p-10);m.push('קצב יעד חדש: '+fmt(S.P.pace)+' לק״מ')}else if(f.r==='hard'){S.P.pace=Math.min(600,p+10);m.push('קצב יעד חדש: '+fmt(S.P.pace)+' לק״מ')}}
@@ -2332,7 +2348,7 @@ async function fbUser(u){
   const first=!(A0&&A0.fb&&A0.id===u.uid)&&!(AU.fb&&AU.id===u.uid);
   AU={u:u.displayName||(u.email||'').split('@')[0]||'משתמש',id:u.uid,tok:null,db:null,fb:1,em:u.email||''};
   try{const v=JSON.stringify({fb:1,u:AU.u,id:AU.id});if(fbKeep()){localStorage.setItem('fit1auth',v);sessionStorage.removeItem('fit1auth')}else{sessionStorage.setItem('fit1auth',v);localStorage.removeItem('fit1auth')}}catch(e){}
-  S.au.busy=0;S.au.err='';
+  S.au.busy=0;S.au.err='';meChk();
   try{const sn=await fbDoc().get(),d=sn.exists?sn.data():null;
     if(d&&d.s&&S.v!=='work'&&(first||(d.upd||0)>(S.u||0))){ldS(JSON.parse(d.s));try{localStorage.setItem('fit1',JSON.stringify(blob()))}catch(e){}}
     else if(!d||(S.u||0)>(d.upd||0))fbPush()}catch(e){}
