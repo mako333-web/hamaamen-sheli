@@ -242,6 +242,15 @@ nav button.on{color:var(--ac)}
 .tips{margin:0;padding:0;padding-inline-start:18px;display:flex;flex-direction:column;gap:4px;color:var(--mut);font-size:15px;text-align:start}
 .nx{display:flex;align-items:center;gap:14px;background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:12px 14px}
 .rc{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.whw{position:relative;height:224px;margin:4px auto 0;width:min(220px,70%)}
+.whb{position:absolute;inset-inline:0;top:84px;height:56px;border-radius:14px;background:var(--sf2);box-shadow:inset 0 0 0 2px var(--run);pointer-events:none}
+.whl{position:relative;height:100%;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;padding:84px 0;box-sizing:border-box;scrollbar-width:none;-webkit-mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent);touch-action:pan-y}
+.whl::-webkit-scrollbar{display:none}
+.whi{height:56px;display:grid;place-items:center;scroll-snap-align:center;font:600 26px/1 var(--fn);font-variant-numeric:tabular-nums;color:var(--mut);cursor:pointer;user-select:none}
+.whi.on{font-size:36px;font-weight:800;color:var(--ink)}
+.rpok{align-self:center;margin-top:8px}
+.rpin{justify-content:center;max-width:220px;margin:4px auto 0}
+.rpin input{font-size:28px;text-align:center}
 .rc button{min-width:46px;height:46px;border-radius:12px;background:var(--sf2);font:700 17px/1 var(--fn);display:inline-grid;place-items:center;padding:0 6px;text-align:center;font-variant-numeric:tabular-nums}
 .rc button.ov{box-shadow:inset 0 0 0 1px rgba(212,242,74,.35)}
 .rc button.on{background:var(--run);color:var(--acx)}
@@ -389,7 +398,8 @@ const LR={b:0,m:1,a:2},TIM=/פלאנק|הולו|ישיבה על קיר|הליכ�
    ומנוחה ארוכה יותר (rx) רק במעבר לתרגיל הבא. s = סטים בסיסיים לתרגיל, rest = מנוחה בין סטים בשניות */
 const G={strength:{s:3,r:'4–6',r2:'10–12',rest:120},muscle:{s:2,r:'8–12',r2:'12–15',rest:60},fat:{s:2,r:'12–15',r2:'15–20',rest:45},endur:{s:2,r:'15–20',r2:'20–25',rest:40}};
 // מנוחה במעבר לתרגיל הבא (כולל הכנת ציוד): אחרי תרגיל ראשי 2 דק׳, אחרי מורכב 1.5 דק׳, אחרי בידוד, ליבה או תרגיל זמן 75 שנ׳
-const RXT=c=>c.main?120:c.comp&&!c.t?90:75;
+// מנוחה אחרי הסט האחרון של תרגיל (מעבר לתרגיל הבא): 1.5–2.5 דק׳. ראשי 2.5, מורכב 2, בידוד/זמן 1.5. הערות המשתמש (מנוחה קצרה/ארוכה) מכפילות
+const RXT=c=>Math.round((c.main?150:c.comp&&!c.t?120:90)*(S.P.nrest||1));
 // תרגילים לצד אחד: כל סט נעשה קודם בצד ימין ואז בצד שמאל (10 שנ׳ להחלפת צד ביניהם)
 const UNI=/רגל אחת|בהישענות|פלאנק צידי|בולגרי|סקוואט מפוצל|שרימפ|פאלוף|סיבוב גוף|לחיצת כתף בקטלבל|חתירה בקטלבל/,SWT=10;
 const TPL={2:[['push','pull','legs','core'],['legs','pull','push','core']],3:[['push','pull','legs','core']],4:[['push','pull','push','pull','core'],['legs','legs','core','cardio']],5:[['push','pull','core'],['legs','legs','cardio'],['push','pull','push','pull'],['legs','legs','core'],['cardio','core','cardio','core']]};
@@ -491,8 +501,22 @@ const RMX={strength:15,muscle:20,fat:25,endur:30};function rcap(hi,b){return Mat
 function rir(){if(o50()||m1())return deload()?'3–4':'2–3';return(RIR9[L9()]||RIRP.b)[phase()]}
 function volAdj(){const f=(S.fb||[]).filter(x=>x.k==='fit').slice(-2);return f.length<2?0:f.every(x=>x.r==='easy')?1:f.every(x=>x.r==='hard')?-1:0}
 const isFav=y=>(S.P.nf||[]).includes(y[0])||S.fv.ex.includes(y[0])||y[1].split('+').some(k=>S.fv.eq.includes(k));
-const TP={sq:'ברכיים לכיוון הבהונות, גב ניטרלי ועומק מבוקר',hg:'המשקל קרוב לגוף, גב ניטרלי לאורך כל התנועה',bn:'כתפיים אחורה ומטה, מרפקים בזווית 45–70° מהגוף',db:'עמוד שדרה ניטרלי, בלי תנופה',push:'ירידה איטית ובשליטה, בלי לנעול מרפקים',pull:'התחל את המשיכה מהשכמות',legs:'משקל על כל כף הרגל, ברכיים יציבות',core:'בטן אסופה, בלי לקמר את הגב התחתון',cardio:'נשימה קבועה וקצב שאפשר להחזיק'};
-function tipsFor(x){const n=x[0],e=x[1],s=[],kb=kbOf(n);if(kb)return[kb[7],TP[x[2]]].filter(Boolean);if(/סקוואט|לאנג|בולגרי/.test(n))s.push(TP.sq);else if(/דדליפט/.test(n))s.push(TP.hg);if(e.includes('bench'))s.push(TP.bn);if(/dumbbell|kettle/.test(e))s.push(TP.db);if(/machine/.test(e))s.push('כוונן מושב ומשענת כך שהמפרק מול ציר המכונה');if(/cable/.test(e))s.push('שליטה לאורך כל הטווח, בלי תנופה');s.push(TP[x[2]]);return s.filter(Boolean).slice(0,2)}
+const TP={sq:'ברכיים לכיוון הבהונות, גב ניטרלי ועומק מבוקר',hg:'המשקל קרוב לגוף, גב ניטרלי לאורך כל התנועה',bn:'כתפיים אחורה ומטה, מרפקים בזווית 45–70° מהגוף',db:'עמוד שדרה ניטרלי, בלי תנופה',push:'ירידה איטית בשליטה, ודחיפה חזקה חזרה למעלה עד יישור הידיים',pull:'התחל את המשיכה מהשכמות',legs:'משקל על כל כף הרגל, ברכיים יציבות',core:'בטן אסופה, בלי לקמר את הגב התחתון',cardio:'נשימה קבועה וקצב שאפשר להחזיק'};
+// ישיבה או עמידה: לפי המחקר אין כלל אחד. מנחים רק איפה שיש הבדל מוכח או ברור
+// כתפיים בישיבה עם גב נתמך: יציב, כ־7–10% יותר משקל (Saeterbakken 2013). כפיפת ברכיים בישיבה: יותר צמיחה לאחורי הירך (Maeo 2021).
+// עליות על בהונות בעמידה: יותר צמיחה לשוק מבישיבה (Kinoshita 2023). כפיפת מרפקים בישיבה משופעת: הדו־ראשי עובד במתיחה
+function posTip(n){let b=false;try{b=avSet(curLoc()).has('bench')}catch(e){}
+  if(/^לחיצת כתפיים (במשקולות|עם מוט)/.test(n))return b?'בישיבה על ספסל, גב זקוף ונתמך: יציב יותר ומאפשר משקל כבד יותר לכתפיים':'בעמידה: בטן וישבן מכווצים, בלי לקמר את הגב';
+  if(/^כפיפת מרפקים$/.test(n)&&b)return 'עדיף בישיבה על ספסל משופע לאחור: הידיים מאחורי הגוף והדו־ראשי עובד במתיחה';
+  if(/^כפיפת ברכיים במכונה/.test(n))return 'אם יש מכונה בישיבה, עדיף אותה על פני שכיבה: יותר בניית שריר לאחורי הירך';
+  if(/^עליות על בהונות/.test(n))return 'בעמידה עם ברכיים ישרות: בונה יותר שריר בשוק מאשר בישיבה';
+  if(/^פשיטת מרפקים מעל הראש/.test(n))return 'בישיבה או בעמידה, אותו אפקט. העיקר: המרפקים מעל הראש';
+  return ''}
+// שכיבות סמיכה: כל המחזור, לא רק הירידה. גוף, ירידה, דחיפה
+const PUT=['גוף בקו ישר מהראש לעקבים, מרפקים בזווית של כ־45° מהגוף','יורדים לאט (2–3 שנ׳) עד שהחזה כמעט נוגע ברצפה','דוחפים את הרצפה בכוח חזרה למעלה עד יישור הידיים, ונושפים בעלייה'],PKT=['אגן גבוה, הראש יורד בין הידיים','יורדים לאט עד שהראש כמעט נוגע ברצפה','דוחפים חזרה למעלה עד יישור הידיים'];
+// טיפ כללי לקבוצה. בדחיפה: רק ללחיצות ושכיבות (בהרמות לצדדים/קדימה טיפ אחר)
+const grpTip=x=>x[2]==='push'&&!/שכיב|לחיצ|מקבילים|דיפס|תרסטר/.test(x[0])?'הרמה בשליטה וירידה איטית, בלי תנופה':TP[x[2]];
+function tipsFor(x){const n=x[0],e=x[1],s=[],ps=posTip(n);if(/^שכיבות פייק/.test(n))return PKT;if(/^שכיבות|^שכיבת/.test(n))return PUT;const kb=kbOf(n);if(kb)return[ps,kb[7],grpTip(x)].filter(Boolean).slice(0,3);if(ps)s.push(ps);if(/סקוואט|לאנג|בולגרי/.test(n))s.push(TP.sq);else if(/דדליפט/.test(n))s.push(TP.hg);if(e.includes('bench'))s.push(TP.bn);if(/dumbbell|kettle/.test(e))s.push(TP.db);if(/machine/.test(e))s.push('כוונן מושב ומשענת כך שהמפרק מול ציר המכונה');if(/cable/.test(e))s.push('שליטה לאורך כל הטווח, בלי תנופה');s.push(grpTip(x));return s.filter(Boolean).slice(0,ps?3:2)}
 
 /* ---------- נפח שבועי לכל שריר ---------- */
 // שרירים שנספרים: סט בתרגיל שבו השריר עיקרי = 1, משני = חצי
@@ -501,8 +525,8 @@ const FOCM={push:['chest','delts','triceps'],pull:['back','biceps'],legs:['quads
 function exMus(n,g){try{return mus(n,pat(n,g))||[[],[]]}catch(e){return[[],[]]}}
 // יעד סטים שבועי לפי הדרגה הפנימית (VT9: 10 עד 18); עולה במהלך המחזור (+0/+2/+4), חצי בשבוע הקלה. שריר קטן -2 (מקבל עבודה גם מתרגילים מורכבים).
 // דגש +4, נקודה חלשה מבדיקת הרמה +2, שריר שעדיין כאב בשבוע האחרון לא עולה ויורד ב־1
-function vTargets(){const P=S.P,base=VT9[L9()]||10,inc=[0,2,4,0][phase()],dl=deload(),fm=new Set(FOCM[P.focus]||[]),wk=new Set(FOCM[(P.assess||{}).weak]||[]),now=Date.now(),t={};
-  VM.forEach(m=>{const sore=now-((S.sore||{})[m]||0)<7*864e5;let v=base-(SMALL.has(m)?2:0)+(sore?-1:inc)+(fm.has(m)?4:0)+(wk.has(m)?2:0);if(dl)v=Math.round(v*.6);t[m]=Math.max(2,Math.min(24,v))});return t}
+function vTargets(){const P=S.P,base=VT9[L9()]||10,inc=[0,2,4,0][phase()],dl=deload(),fm=new Set([...(FOCM[P.focus]||[]),...(P.nmus||[])]),lw=new Set(P.nlow||[]),wk=new Set(FOCM[(P.assess||{}).weak]||[]),now=Date.now(),t={};
+  VM.forEach(m=>{const sore=now-((S.sore||{})[m]||0)<7*864e5;let v=base-(SMALL.has(m)?2:0)+(sore?-1:inc)+(fm.has(m)?4:0)-(lw.has(m)?3:0)+(wk.has(m)?2:0);if(dl)v=Math.round(v*.6);t[m]=Math.max(2,Math.min(24,v))});return t}
 function volOf(out){const v={};VM.forEach(m=>v[m]=0);out.forEach(L=>L.forEach(c=>{if(c.gr==='cardio'||c.gr==='warm'||c.gr==='test')return;const m=exMus(c.name,c.gr);m[0].forEach(k=>{if(k in v)v[k]+=c.set});m[1].forEach(k=>{if(k in v)v[k]+=c.set*.5})}));return v}
 const dSets=L=>L.reduce((a,c)=>a+(c.gr==='cardio'?0:c.set),0);
 // הערכת זמן אימון: לכל סט 3.5 שנ׳ לחזרה + 15 שנ׳ התארגנות (או זמן התרגיל), ועוד מנוחה; 20 שנ׳ מעבר בין תרגילים; סט חימום לתרגיל המשקולות הראשון; חימום ושחרור
@@ -589,10 +613,11 @@ function ladPick(pool){const keep=new Set();LAD.forEach((c,ci)=>{const av=c.s.ma
 function plan(mo,lc,mA,sw){
   lc=lc||S.P.loc||'home';S.curLoc=lc;
   const {lvl,lim}=S.P,goal=gls()[0]||S.P.goal,sec=new Set(gls().slice(1).map(gb)),min=mo||S.P.min||45,days=S.cal.fit.length?Math.min(5,Math.max(2,S.cal.fit.length)):(S.P.days||3),gk=gb(goal),g=G[gk]||G.muscle,av=new Set(['bw',...(lc==='home'?['home',...S.eq]:LOCEQ[lc]||S.eq)]),lp=LPREF[lc],lr=LR[lvl]??0;
-  const all=[...X,...S.cx.map(c=>[c.n,c.k||'cx:'+c.e,c.g,''])].filter(x=>x[1].split('+').every(e=>av.has(e))&&!(lim&&lim!=='none'&&x[3].includes(lim))&&!(S.P.lims||[]).some(l=>x[3].includes(l))&&!(S.P.nx||[]).includes(x[0])&&!(S.P.ng||[]).includes(x[2])&&(!x[4]||LR[x[4]]<=lr||CH[x[0]]!=null));
+  if(S.P.notes&&S.P.npv!==2){parseNotes(S.P.notes);S.P.npv=2}
+  const all=[...X,...S.cx.map(c=>[c.n,c.k||'cx:'+c.e,c.g,''])].filter(x=>x[1].split('+').every(e=>av.has(e))&&!nxr(x[0])&&!(lim&&lim!=='none'&&x[3].includes(lim))&&!(S.P.lims||[]).some(l=>x[3].includes(l))&&!(S.P.nx||[]).includes(x[0])&&!(S.P.ng||[]).includes(x[2])&&(!x[4]||LR[x[4]]<=lr||CH[x[0]]!=null));
   S.avn=new Set(all.map(x=>x[0]));
   const base=ladPick(all),pool=base.filter(x=>!(x[0] in EZ&&lr>EZ[x[0]]));
-  const dl=deload(),pk=phase()===2,nf=S.log.filter(l=>l.k==='fit').length,ssOn=1,str=gk==='strength';
+  const dl=deload(),pk=phase()===2,nf=S.log.filter(l=>l.k==='fit').length,ssOn=S.P.nss?0:1,str=gk==='strength';
   const def=S.P.min||45,dMin=d=>(mA&&mA[d])||min,o5=o50(),bk=brk(),setsF=m=>{let s=Math.max(2,Math.min(4,g.s+(lvl==='a'?1:lvl==='b'?-1:0)+(sub()===3?1:0)-(m<=30?1:0)+volAdj()));if(o5)s=Math.min(s,fitWeek()<2?2:3);if(bk)s=Math.max(1,s-1);return dl?Math.max(1,Math.round(s*.6)):s},n=12;
   // ממלאים תרגילים לפי הערכת זמן אמיתית (זמן עבודה + מנוחה לכל סט), עד הזמן שבחרת. חימום ושחרור כ־7.5 דק׳
   const td=Math.max(20,({b:30,m:40,a:45}[lvl]||30)+5*Math.min(6,Math.floor(nf/3))-(dl?10:0));
@@ -600,7 +625,7 @@ function plan(mo,lc,mA,sw){
   for(let d=0;d<days;d++){
     // אימון שקוצר מתחת לזמן הרגיל: התרגילים הראשיים נשמרים, ובתרגילי העזר המנוחה קצרה ברבע (אימון צפוף יותר)
     const md=dMin(d),sh=md<def-4,sets=setsF(md),bud=md*60-450;
-    const bt=DT?DTPL[DT[d]]:T[TX?TX[d]:d%T.length],tpl=S.P.focus?[...bt,S.P.focus,S.P.focus]:bt,used=new Set(),usedP=new Set();let list=[],sd=0,mainN=0,rt=0;
+    const bt=DT?DTPL[DT[d]]:T[TX?TX[d]:d%T.length],fg=focG().filter(g=>!DT||DT[d]==='F'||bt.includes(g)),tpl=fg.length?[bt[0],...fg,...bt.slice(1),...fg]:bt,used=new Set(),usedP=new Set();let list=[],sd=0,mainN=0,rt=0;
     for(let i=0;i<n;i++){
       let gr=tpl[i%tpl.length];if(gk==='fat'&&i%3===2)gr='cardio';else if(sec.has('fat')&&i%4===3)gr='cardio';
       const src=pool.length?pool:base;
@@ -623,14 +648,20 @@ function plan(mo,lc,mA,sw){
       // מטרת כוח: 2 תרגילים מורכבים ראשיים בטווח כוח עם מנוחה מלאה וסט נוסף, ואחריהם תרגילי עזר בטווח שריר עם מנוחה קצרה יותר
       const main=str&&comp&&mainN<2;if(main){mainN++;if(!wt)gg={...g,rest:120}}else if(str)gg={...G.muscle,rest:iso?60:75};
       if(sec.has('strength')&&wt&&comp&&!sd){gg=G.strength;sd=1}else if(sec.has('muscle')&&iso)gg=G.muscle;
-      const dur=Math.max(15,td+(t&&sec.has('endur')?10:0)+(S.P.tadj||0)),rst=Math.round((iso?gg.rest*.7:gg.rest)*(sec.has('endur')&&!comp?.8:1)*(sh&&!main?.75:1));
+      const dur=Math.max(15,td+(t&&sec.has('endur')?10:0)+(S.P.tadj||0));let rst=Math.round((iso?gg.rest*.7:gg.rest)*(sec.has('endur')&&!comp?.8:1)*(sh&&!main?.75:1));
       let vr='';if(!t){let rs=iso?gg.r2:wt&&S.ld[x[0]]&&S.ld[x[0]].alt?(ALTR[gk]||gg.r):(!wt&&gg.r===G.strength.r?G.muscle.r:gg.r);if(o5&&!iso&&(gg.r===G.strength.r||gg.r===G.muscle.r))rs='8–12';const rg=String(rs).split('–').map(Number);lo=rg[0];hi=rg[rg.length-1];{const b0=S.bp[x[0]]||0,cp=rcap(hi,0),b=Math.min(b0,cp);if(!wt||b){lo=Math.max(1,lo+b);hi=Math.max(lo,hi+b)}if(b>0&&b>=cp)capT=1;
         // תקרת משקל ביתית: מ־20 חזרות ומעלה עוברים לגרסה קשה יותר של אותו תרגיל (משקל קל בונה שריר רק קרוב לכשל)
-        if(b>0&&hi>=20)vr=HVAR[Math.min(HVAR.length-1,Math.floor((hi-20)/2))]}}
+        if(b>0&&hi>=20)vr=HVAR[Math.min(HVAR.length-1,Math.floor((hi-20)/2))]}
+        // הערות: "משקלים כבדים" = פחות חזרות, "הרבה חזרות" = יותר
+        if(S.P.nrep){lo=Math.max(3,lo+S.P.nrep);hi=Math.max(lo,hi+S.P.nrep)}}
+      // מנוחה בין סטים: 45–60 שנ׳. רק סטים כבדים באמת (עד 6 חזרות, מטרת כוח) נשארים עם 2 דק׳, כי שם מנוחה קצרה פוגעת בכוח. הערות המשתמש מכפילות
+      rst=Math.round((!t&&hi!=null&&hi<=6?Math.max(rst,120):Math.max(45,Math.min(60,rst)))*(S.P.nrest||1));
       const uni=UNI.test(x[0])?1:0,nset=Math.min(4,sets+(pk&&comp?1:0)+(main&&lvl!=='b'?1:0)),one=t?dur:Math.round((hi||10)*3.5)+15,it=nset*(one*(uni?2:1)+(uni?SWT:0)+rst*(main?1:.6))+RXT({main,comp,t});
       if(list.length>=(str&&md>=40?5:4)&&rt+it>bud*1.04)break;rt+=it;
       list.push({og,uni,rx:RXT({main,comp,t}),cal:t||((S.ac||{})[x[0]]||{}).n>=2||((S.ld[x[0]]||{}).h||[]).length>=2?0:1,w:wt?1:0,main:main?1:0,ek:(x[1].match(/dumbbell|kettle|barbell|machine|cable/)||[''])[0],lv:CH[x[0]],name:x[0],set:nset,reps:t?dur+' שנ׳':(lo===hi?String(lo):lo+'–'+hi),lo,hi,t,dur:t?dur:0,rest:rst,hb:!t&&(S.bp[x[0]]||0)>0&&hi>15?1:0,vr,tech:L9()>=5&&!o5&&iso&&!t&&!dl&&x[2]!=='core'?(wt?(/machine|cable/.test(x[1])?'drop':'myo'):'lp'):'',gr:x[2],tips:vr?['גרסה קשה יותר: '+vr+'. עוצרים 0–2 חזרות לפני כשל',...tipsFor(x)].slice(0,2):capT?[wt?'זה היעד הגבוה. כדי להתקדם הוסף משקולת כבדה יותר':'ירידה איטית של 3 שניות בכל חזרה, או תיק גב עם משקל',...tipsFor(x)].slice(0,2):tipsFor(x),comp,iso});
     }
+    // הערות: "אוהב קרדיו" = סיום קרדיו קצר בכל אימון שאין בו קרדיו
+    if(S.P.ncar&&!(S.P.ng||[]).includes('cardio')&&!list.some(c=>c.gr==='cardio')){const x=(pool.length?pool:base).find(y=>y[2]==='cardio'&&!used.has(y[0]));if(x)list.push({w:0,main:0,ek:'',lv:CH[x[0]],name:x[0],set:2,reps:td+' שנ׳',lo:null,hi:null,t:true,dur:td,rest:45,rx:60,tech:'',gr:'cardio',tips:tipsFor(x),comp:false,iso:false,uni:0,cal:0})}
     if(o5&&!list.some(c=>BAL.includes(c.name))){const x=BAL.map(n=>all.find(y=>y[0]===n)).find(Boolean);if(x)list.push({w:0,main:0,ek:'',lv:CH[x[0]],name:x[0],set:Math.max(1,Math.min(2,sets)),reps:'8–10',lo:8,hi:10,t:false,dur:0,rest:45,tech:'',gr:x[2],tips:['שיווי משקל: לאט ובשליטה. בהתחלה אפשר לגעת בקיר או בכיסא',...tipsFor(x)].slice(0,2),comp:false,iso:false,bal:1})}
     // חלופות לכפתור "החלף": אותה קבוצה, אותם שרירים עיקריים, אותו סוג (זמן/חזרות), רק מהציוד שיש לך, ורק עם הדמיה אמיתית
     if(sw&&sw.a&&sw.d===d){const nm=new Set(list.map(c=>c.name)),src=pool.length?pool:base;list.forEach(c=>{if(c.bal)return;const on=c.og||c.name,om=exMus(on,c.gr)[0],oi=ISO.has(on);
@@ -734,10 +765,48 @@ function pg(k){S.gnv=$('gn').value;S.gb=k;R()}
 function goalUI(){return `<input aria-label="שם המטרה" id="gn" placeholder="למשל: להתכונן למרתון" value="${esc(S.gnv)}"><div class="fld"><span>לבסס את האימונים על</span><div class="chips">${Object.keys(GBN).map(k=>`<button class="chip ${S.gb===k?'on':''}" aria-pressed="${!!(S.gb===k)}" onclick="pg(${J(k)})">${GBN[k]}</button>`).join('')}</div></div><button class="btn2" onclick="addGoal()">הוסף מטרה</button>${S.cg.length?`<div class="chips">${S.cg.map(g=>`<button class="chip" onclick="delGoal(${J(g.id)})" aria-label="מחק ${esc(g.name)}">${esc(g.name)} ${IC.x}</button>`).join('')}</div>`:''}`}
 function addGoal(){const n=cl($('gn').value);if(!n)return;const id='c'+Date.now();S.cg.push({id,name:n,base:S.gb});const a=gls();if(a.length<3){a.push(id);S.P.goals=a;S.P.goal=a[0]}S.gnv='';save();R();if(a.length>=3&&!a.includes(id))gmsg('המטרה נשמרה. כדי לבחור אותה, קודם מבטלים מטרה אחרת.')}
 function delGoal(id){S.cg=S.cg.filter(g=>g.id!==id);let a=gls().filter(x=>x!==id);if(!a.length)a=['muscle'];S.P.goals=a;S.P.goal=a[0];save();R()}
-function parseNotes(t){const nx=[],nf=[],ng=[],lims=[];let foc='';const NEG=/לא |בלי|שונא|אל /,PRE=/אוהב|רוצה|מעדיף|חשוב|מתמקד|להתמקד|לחזק/,PAIN=/כאב|כואב|פציעה|פצוע|בעיה|רגיש|ניתוח|להימנע/,KW=['ברפי','שכיבות','סקוואט','לאנג','דדליפט','פלאנק','מתח','קפיצות','גומיי','קטלבל','כפיפות בטן'],AR={'ברכ':'k','כתף':'s','כתפיים':'s','גב':'b'},FW={'חזה':'push','כתפיים':'push','גב':'pull','רגליים':'legs','בטן':'core'},ALL=[...X.map(x=>x[0]),...S.cx.map(c=>c.n)];
-t.split(/[.,;!?\n]/).forEach(c=>{if(!c.trim())return;const neg=NEG.test(c),pre=PRE.test(c),pain=PAIN.test(c);KW.forEach(k=>{if(c.includes(k))ALL.forEach(n=>{if(n.includes(k)){if(neg)nx.push(n);else if(pre)nf.push(n)}})});if(c.includes('קרדיו')&&neg)ng.push('cardio');Object.keys(AR).forEach(a=>{if(c.includes(a)&&pain&&!lims.includes(AR[a]))lims.push(AR[a])});if(pre&&!pain&&!neg)Object.keys(FW).forEach(a=>{if(c.includes(a))foc=FW[a]})});
-S.P.nx=[...new Set([...nx,...(S.P.fnx||[])])];S.P.nf=[...new Set(nf)].filter(n=>!(S.P.fnx||[]).includes(n));S.P.ng=ng;S.P.lims=[...new Set([...lims,...(S.P.flims||[])])];if(foc){S.P.focus=foc;S.P.focusN=1}else if(S.P.focusN){delete S.P.focus;delete S.P.focusN}}
-function ntSum(){const p=S.P,a=[],M={k:'ברכיים',s:'כתפיים',b:'גב'},F={push:'חזה וכתפיים',pull:'גב',legs:'רגליים',core:'בטן'};if((p.nx||[]).length)a.push('בלי: '+p.nx.join(', '));if((p.nf||[]).length)a.push('יותר: '+p.nf.join(', '));if((p.ng||[]).length)a.push('בלי קרדיו');if((p.lims||[]).length)a.push('שמירה על '+p.lims.map(l=>M[l]).join(', '));if(p.focus)a.push('דגש: '+F[p.focus]);return p.notes?(a.length?a.join(' · '):'לא זיהיתי העדפה. אפשר לכתוב למשל: לא אוהב ברפי.'):''}
+/* ---------- הערות חופשיות: כללים שגוברים על ברירות המחדל של התכנית ----------
+   כל משפט נבדק בנפרד. מזהים: תרגילים (בשם או בכינוי מהמילון), שרירים ואזורים, כאב, אהבה/שנאה, ובקשות כלליות
+   (בלי קפיצות, בלי רצפה, מנוחה קצרה/ארוכה, משקלים כבדים/הרבה חזרות, בלי סופרסטים, יותר/פחות קרדיו).
+   מה שזוהה נכנס ל־S.P ומשנה את בניית האימון: בחירת התרגילים, סדר הקבוצות ביום, יעד הסטים השבועי לכל שריר, חזרות ומנוחה */
+const NMUS=[[/חזה/,['chest']],[/כתפ/,['delts']],[/(^|[\sבולהמש])גב(?!ו|ה|י|ע)/,['back']],[/יד קדמית|ביספס|דו.?ראשי/,['biceps']],[/יד אחורית|טריספס|תלת.?ראשי/,['triceps']],[/ידיים|זרועות/,['biceps','triceps']],[/ישבן|טוסיק|עכוז/,['glutes']],[/ארבע.?ראשי|ירך קדמית/,['quads']],[/ירך אחורית|המסטרינג/,['hamstrings']],[/רגליים|ירכיים/,['quads','hamstrings','glutes']],[/בטן|ליבה|סיקס/,['abs']]];
+const MGR={chest:'push',delts:'push',triceps:'push',back:'pull',biceps:'pull',quads:'legs',hamstrings:'legs',glutes:'legs',abs:'core'},MHE={chest:'חזה',delts:'כתפיים',back:'גב',biceps:'יד קדמית',triceps:'יד אחורית',quads:'ירך קדמית',hamstrings:'ירך אחורית',glutes:'ישבן',abs:'בטן'};
+const NXR={jump:/ברפי|קפיצ|ריצה במקום|ספרינט/,floor:/שכיבות|שכיבת|פלאנק|כפיפות בטן|בשכיבה|הולו|ציפור|טוויסט|מספריים|גשר ישבן|סופרמן|מטפס הרים|זחילת|ברפי|עמידת שש|מתקפל/},NXH={jump:'בלי קפיצות',floor:'בלי תרגילים על הרצפה'};
+const nxr=n=>(S.P.nxr||[]).some(k=>NXR[k]&&NXR[k].test(n));
+// קבוצות דגש: הדגש מההגדרות + קבוצות השרירים שביקשת לחזק בהערות (עד 2)
+const focG=()=>[...new Set([S.P.focus,...(S.P.nmus||[]).map(m=>MGR[m])].filter(Boolean))].slice(0,2);
+// מילה בתחילת מילה בטקסט (מותרת אות שימוש אחת לפני: ב/ו/ה/ל/מ/ש/כ). כינוי קצר (עד 3 אותיות) חייב להיות מילה שלמה
+function nwHas(c,a){const n=KBN(c),k=KBN(a);if(k.length<3)return false;let i=n.indexOf(k);while(i>=0){const b=i===0?' ':n[i-1],bb=i<2?' ':n[i-2],okB=b===' '||('בוהלמשכ'.includes(b)&&bb===' '),e=n[i+k.length]||' ';if(okB&&(k.length>3||e===' '))return true;i=n.indexOf(k,i+1)}return false}
+function parseNotes(t){const nx=[],nf=[],ng=[],lims=[],mus=[],low=[],xr=[];let rest=0,rep=0,nss=0,car=0;
+  const NEG=/(^|\s)(לא|בלי|שונא|שונאת|אין|אסור|אל)(\s|$)|מעצבן|משעמם/,PRE=/אוהב|רוצה|מעדיף|חשוב|מתמקד|להתמקד|לחזק|לשפר|יותר|דגש|לפתח|להגדיל|לבנות/,PAIN=/כאב|כואב|פציע|פצוע|בעיה|בעיות|רגיש|ניתוח|להימנע|דלקת|נקע|קרע|פריצ|שבר/,LESS=/פחות/;
+  const KW=['ברפי','שכיבות','סקוואט','לאנג','דדליפט','פלאנק','מתח','קפיצות','גומיי','קטלבל','כפיפות בטן'],AR={'ברכ':'k','ברך':'k','כתף':'s','כתפ':'s','גב':'b'};
+  const ALL=[...X.map(x=>x[0]),...S.cx.map(c=>c.n)],AL=ALL.map(n=>{let k=null;try{k=kbOf(n)}catch(e){}return[n,[n,...(k?k.slice(8):[])].filter(a=>KBN(a).length>=4&&!NMUS.some(m=>m[0].test(a)&&KBN(a).split(' ').length<2))]});
+  String(t||'').split(/[.,;!?\n]/).forEach(c=>{c=c.trim();if(!c)return;const neg=NEG.test(c),pre=PRE.test(c)&&!neg,pain=PAIN.test(c),less=LESS.test(c);
+    // תרגילים
+    const hit=new Set();AL.forEach(([n,as])=>{if(as.some(a=>nwHas(c,a)))hit.add(n)});KW.forEach(k=>{if(nwHas(c,k))ALL.forEach(n=>{if(n.includes(k))hit.add(n)})});
+    // אהבה: אם כתבת שם מלא של תרגיל, רק הוא (לא כל המשפחה). שנאה/כאב: כל המשפחה
+    const ex=[...hit].filter(n=>nwHas(c,n));
+    hit.forEach(n=>{if(neg||pain||less)nx.push(n)});if(pre&&!neg&&!pain&&!less)(ex.length?ex:[...hit]).forEach(n=>nf.push(n));
+    // כאב באזור: בלי תרגילים שמעמיסים עליו
+    if(pain)Object.keys(AR).forEach(a=>{if((a==='גב'?/(^|[\sבולהמש])גב(?!ו|ה|י|ע)/.test(c):c.includes(a))&&!lims.includes(AR[a]))lims.push(AR[a])});
+    // שרירים: לחזק = יותר סטים בשבוע וקבוצה מוקדמת באימון. פחות = פחות סטים
+    if(!pain&&!hit.size)NMUS.forEach(([re,ms])=>{if(re.test(c))ms.forEach(m=>{if(pre&&!less)mus.push(m);else if(less||neg)low.push(m)})});
+    // בקשות כלליות
+    if(/קרדיו|אירובי/.test(c)){if(neg||less)ng.push('cardio');else if(pre)car=1}
+    if(/קפיצ|לקפוץ|שכנים|רעש/.test(c)&&(neg||pain||/שכנים|רעש/.test(c)))xr.push('jump');
+    if(/רצפה|לשכב|שכיבה|לרדת למטה/.test(c)&&(neg||pain||/קשה/.test(c))&&!hit.size)xr.push('floor');
+    if(/מנוח/.test(c)){if(/קצר|פחות|מהר/.test(c))rest=.8;else if(/ארוכ|יותר/.test(c))rest=1.25}
+    if(/כבד|מעט חזרות|פחות חזרות|כוח מקסימלי/.test(c)&&!neg)rep=-2;else if(/הרבה חזרות|יותר חזרות|משקל(ים)? קל|סיבולת/.test(c)&&!neg)rep=3;
+    if(/סופרסט/.test(c)&&neg)nss=1});
+  const P=S.P,fnx=P.fnx||[];
+  P.nx=[...new Set([...nx,...fnx])];P.nf=[...new Set(nf)].filter(n=>!P.nx.includes(n));P.ng=[...new Set(ng)];P.lims=[...new Set([...lims,...(P.flims||[])])];
+  P.nmus=[...new Set(mus)];P.nlow=[...new Set(low)].filter(m=>!P.nmus.includes(m));P.nxr=[...new Set(xr)];P.nrest=rest||0;P.nrep=rep||0;P.nss=nss;P.ncar=car&&!ng.length?1:0;P.npv=2;
+  const foc=P.nmus.length?MGR[P.nmus[0]]:'';if(foc){P.focus=foc;P.focusN=1}else if(P.focusN){delete P.focus;delete P.focusN}}
+// מה הבנתי מההערות, ומה זה משנה באימון (מוצג בהגדרות ובכרטיס האימון)
+function ntRules(){const p=S.P,a=[],M={k:'ברכיים',s:'כתפיים',b:'גב'};if((p.nf||[]).length)a.push('נכנסים לאימון ראשונים: '+p.nf.slice(0,4).join(', ')+(p.nf.length>4?' ועוד':''));if((p.nmus||[]).length)a.push('דגש (יותר סטים בשבוע, מוקדם באימון): '+p.nmus.map(m=>MHE[m]).join(', '));if((p.nlow||[]).length)a.push('פחות סטים: '+p.nlow.map(m=>MHE[m]).join(', '));
+  if((p.nx||[]).length)a.push('בלי: '+p.nx.slice(0,4).join(', ')+(p.nx.length>4?' ועוד':''));(p.nxr||[]).forEach(k=>a.push(NXH[k]));if((p.ng||[]).length)a.push('בלי קרדיו');if(p.ncar)a.push('סיום קרדיו קצר בכל אימון');if((p.lims||[]).length)a.push('שמירה על '+p.lims.map(l=>M[l]).join(', ')+': בלי תרגילים שמעמיסים על האזור');
+  if(p.nrest)a.push(p.nrest<1?'מנוחות קצרות יותר':'מנוחות ארוכות יותר');if(p.nrep)a.push(p.nrep<0?'משקל כבד יותר, פחות חזרות':'יותר חזרות, משקל קל יותר');if(p.nss)a.push('בלי סופרסטים');return a}
+function ntSum(){const a=ntRules();return S.P.notes?(a.length?a.join(' · '):'לא זיהיתי העדפה. אפשר לכתוב למשל: לא אוהב ברפי, רוצה לחזק כתפיים, בלי קפיצות.'):''}
 function nsave(g){const e=$('nt');if(e)S.P.notes=e.value.slice(0,500);parseNotes(S.P.notes||'');save();if(g){S.setup=1;S.v='equip';S.first=1}R()}
 
 /* ---------- home ---------- */
@@ -794,7 +863,8 @@ function fitCard(L,mm,sdk,fi,ok,lc){
   const cx={sdk};let rows=muteRow('חימום ממוקד לשרירים של היום',wuMin(L)+' דק׳'),j=0,num=0;
   while(j<L.length){const x=L[j],y=L[j+1];if(x.ss&&y&&y.ss===x.ss){rows+=`<div class="ssg"><div class="ssh">סופרסט · מנוחה אחרי הזוג</div>${exRow(x,String(++num),cx)}${exRow(y,String(++num),cx)}</div>`;j+=2}else{rows+=exRow(x,String(++num),cx);j++}}
   rows+=muteRow('שחרור ומתיחות','3 דק׳');
-  return `<section class="card hero"><div class="row"><div class="grow"><div class="eye">אימון כוח ${'אבגדה'[fi]||''}׳</div><h2>${ti}</h2></div>${ok?`<span class="tag ac">${IC.ck} בוצע</span>`:''}</div>
+  const nru=S.P.notes?ntRules():[];
+  return `<section class="card hero"><div class="row"><div class="grow"><div class="eye">אימון כוח ${'אבגדה'[fi]||''}׳</div><h2>${ti}</h2></div>${ok?`<span class="tag ac">${IC.ck} בוצע</span>`:''}</div>${nru.length?`<p class="note">לפי ההערות שלך: ${esc(nru.join(' · '))}</p>`:''}
   <details class="in" ${S.op.tl?'open':''} ontoggle="S.op.tl=this.open"><summary>${IC.clock.replace('<svg','<svg width="16" height="16"')} כ־${estMin(L)} דק׳ · ${(LOC.find(o=>o[0]===lc)||LOC[0])[1]} · ${L.length} תרגילים${deload()?' · שבוע הקלה':''} <span style="margin-inline-start:auto;text-decoration:underline">שינוי</span></summary><div class="body">
   <div class="row" style="justify-content:space-between"><span>זמן שיש לי</span><div class="stp" role="group" aria-label="משך האימון"><button onclick="setDM(${mm-5},${J(sdk)})" aria-label="פחות זמן">−</button><span class="n">${mm} דק׳</span><button onclick="setDM(${mm+5},${J(sdk)})" aria-label="יותר זמן">+</button></div></div>
   <div class="fld"><span>איפה מתאמנים${dk(new Date())===sdk?' היום':''}?</span><div class="chips">${LOC.map(o=>`<button class="chip ${lc===o[0]?'on':''}" aria-pressed="${lc===o[0]}" onclick="setLc(${J(sdk)},${J(o[0])})">${o[1]}</button>`).join('')}</div></div></div></details>
@@ -1291,6 +1361,20 @@ function autoRep(c,s){const e=(w.sets[c.name]||[])[s.s-1];if(e&&(s.sd?e[s.sd]!=n
 function wrv(){const c=cur(),s=st(),e=(w.sets[c.name]||[])[s.s-1];return e?(s.sd&&e.sd?e[s.sd]:e.reps):undefined}
 const wauto=()=>{const e=(w.sets[cur().name]||[])[st().s-1];return !!(e&&e.auto)};
 function wpick(v){wrep(v);w.rx=-1;R()}
+/* בחירת חזרות: בטלפון (מסך מגע) גלגלת גדולה שגוללים, במחשב שדה להקלדת מספר. הגלילה שומרת מיד, ✓ סוגר */
+const coarse=()=>{try{return matchMedia('(pointer:coarse)').matches||(navigator.maxTouchPoints>0&&/iPhone|iPad|Android|Mobile/i.test(navigator.userAgent))}catch(e){return false}},WH=56;
+function repPick(c,rv){const v0=rv??c.hi;
+  if(!coarse())return `<div class="vin rpin"><input id="rpi" class="n" type="number" inputmode="numeric" min="0" max="200" enterkeyhint="done" aria-label="מספר חזרות" value="${v0}" onkeydown="if(event.key==='Enter'){event.preventDefault();rpOk()}"><button class="okb on" onclick="rpOk()" aria-label="אישור מספר החזרות">${IC.ck}</button></div>`;
+  const lo=Math.max(0,Math.min(v0,(c.lo||1))-6),hi=Math.max(v0,c.hi||10)+12,V=Array.from({length:hi-lo+1},(_,i)=>lo+i);
+  return `<div class="whw"><div class="whb" aria-hidden="true"></div><div class="whl" id="whl" tabindex="0" role="listbox" aria-label="מספר חזרות, גוללים למעלה או למטה" data-lo="${lo}" data-v="${v0}" onscroll="whS(this)" onkeydown="whK(event)">${V.map(v=>`<div class="whi${v===v0?' on':''}${v>c.hi?' ov':''}" role="option" aria-selected="${v===v0}" onclick="whGo(${v})">${v}</div>`).join('')}</div></div><button class="btn2 rpok" onclick="whOk()">${IC.ck} אישור</button>`}
+let whT=0;
+function whInit(){const e=$('whl');if(!e||e.dataset.ok)return;e.dataset.ok=1;e.scrollTop=(+e.dataset.v-+e.dataset.lo)*WH;const i=$('rpi');if(i&&!coarse())try{i.focus();i.select()}catch(x){}}
+function whV(e){return Math.max(0,+e.dataset.lo+Math.round(e.scrollTop/WH))}
+function whS(e){clearTimeout(whT);const v=whV(e);if(+e.dataset.v!==v){e.dataset.v=v;[...e.children].forEach(d=>{const on=+d.textContent===v;d.classList.toggle('on',on);d.setAttribute('aria-selected',on)});try{navigator.vibrate&&navigator.vibrate(4)}catch(x){}}whT=setTimeout(()=>{if(w&&w.ph==='rest')wrep(whV(e))},150)}
+function whGo(v){const e=$('whl');if(e)e.scrollTo({top:(v-+e.dataset.lo)*WH,behavior:'smooth'})}
+function whK(ev){const e=$('whl');if(!e)return;if(ev.key==='ArrowUp'||ev.key==='ArrowDown'){ev.preventDefault();whGo(whV(e)+(ev.key==='ArrowDown'?1:-1))}else if(ev.key==='Enter'){ev.preventDefault();whOk()}}
+function whOk(){const e=$('whl');if(e)wpick(whV(e))}
+function rpOk(){const e=$('rpi');if(!e)return;const v=Math.round(+e.value);if(!(v>=0&&v<=200)||String(e.value).trim()===''){e.focus();return}wpick(v)}
 /* ---------- אימון שממשיך גם אחרי טעינה מחדש, ופקודה מקיצור באייפון ----------
    קיצור ב-Shortcuts (למשל "היי סירי, סיימתי סט") פותח את הכתובת עם #next.
    הדף שנפתח ממשיך את האימון השמור ומבצע "סיום סט / דילוג על מנוחה". לשונית ישנה שמגלה שאימון עבר ממנה, יוצאת ממנו. */
@@ -1351,18 +1435,18 @@ function work(){
     const nn=nc?esc(nc.test?nc.name.replace('מבחן: ',''):nc.name):'',ninfo=nc?(nq.wu?'סט חימום':(nc.gr==='run'?'חזרה':'סט')+' '+nq.s+'/'+nc.set)+(nq.sd?' · '+(nq.sd==='R'?'צד ימין':'צד שמאל'):'')+' · '+nc.reps:'';
     const demoN=nc&&!same&&(!['run','warm'].includes(nc.gr)||nc.dn)?`<div class="nxd">${fig(nc.dn||nc.ln||nc.name,nc.pg||nc.gr,1)}</div>`:'';
     return `<div class="wo rest cmp" onclick="tapAny(event)">${bar}${sndB()}
-    <div class="rhd">${ring(w.t,w.tt,hold?'ממתין':s.sw?'החלפת צד':c.gr==='run'?(c.rj?'ריצה קלה':'הליכה'):wu?'התארגנות':'מנוחה',1)}<div class="rhb"><div class="eye">${hold?'מזינים תוצאה, ואז המנוחה מתחילה':c.gr==='run'?(c.rj?'התאוששות · ריצה איטית מאוד':'הליכה'):wu?'מתכוננים לתרגיל הבא':s.sw?'מחליפים צד':nc&&same?'לפני הסט הבא':'לפני התרגיל הבא'}</div>${c.gr==='run'||wu||c.test?'':`<b class="rdn">${IC.ck} ${s.wu?'סט חימום':(c.set>1?'סט '+s.s+' מתוך '+c.set:esc(c.name))+(s.sd?(s.sd==='R'?' · צד ימין':' · צד שמאל'):'')} הושלם</b>`}${hold?'':`<button class="btn2" onclick="addR(15)">+15 שניות${wu||c.gr==='run'?'':' מנוחה'}</button>`}</div></div>
+    <div class="rhd">${ring(w.t,w.tt,hold?'ממתין':s.sw?'החלפת צד':c.gr==='run'?(c.rj?'ריצה קלה':'הליכה'):wu?'התארגנות':'מנוחה',1)}<div class="rhb"><div class="eye">${hold?'מזינים תוצאה, ואז המנוחה מתחילה':c.gr==='run'?(c.rj?'התאוששות · ריצה איטית מאוד':'הליכה'):wu?'מתכוננים לתרגיל הבא':s.sw?'מחליפים צד':nc&&same?'לפני הסט הבא':c.ss&&nc&&nc.ss===c.ss?'סופרסט: עוברים ישר לתרגיל השני':'לפני התרגיל הבא'}</div>${c.gr==='run'||wu||c.test?'':`<b class="rdn">${IC.ck} ${s.wu?'סט חימום':(c.set>1?'סט '+s.s+' מתוך '+c.set:esc(c.name))+(s.sd?(s.sd==='R'?' · צד ימין':' · צד שמאל'):'')} הושלם</b>`}${hold?'':`<button class="btn2" onclick="addR(15)">+15 שניות${wu||c.gr==='run'?'':' מנוחה'}</button>`}</div></div>
     ${c.gr==='run'?gPanel():''}
-    ${tracked(c)&&!s.wu?(w.rx===w.q||!rv?`<section class="card cc"><div class="eye" style="text-align:center">כמה חזרות עשית ב${esc(c.name)}?</div><div class="rc">${Array.from({length:hi-lo+1},(_,i)=>lo+i).map(v=>`<button class="${rv===v?'on':''}${v>c.hi?' ov':''}" aria-pressed="${!!(rv===v)}" onclick="wpick(${v})">${v}</button>`).join('')}</div><p class="note" style="text-align:center">היעד: ${c.lo}–${c.hi}. יצא יותר מ־${c.hi}? סימן שאפשר להכביד</p></section>`
+    ${tracked(c)&&!s.wu?(w.rx===w.q||!rv?`<section class="card cc"><div class="eye" style="text-align:center">כמה חזרות עשית ב${esc(c.name)}?</div>${repPick(c,rv)}<p class="note" style="text-align:center">היעד: ${c.lo}–${c.hi}. יצא יותר מ־${c.hi}? סימן שאפשר להכביד</p></section>`
       :`<section class="card cc rlog"><span class="okc sm">${IC.ck}</span><div class="grow"><b class="n">${rv} חזרות${s.sd?(s.sd==='R'?' · ימין':' · שמאל'):''}</b>${rv>c.hi?'<div class="note">מעל הטווח: בפעם הבא נכביד</div>':wauto()?'<div class="note">נרשם לפי היעד. עשית אחרת? לחץ שינוי</div>':''}</div><button class="btn2" onclick="w.rx=w.q;R()" aria-label="שינוי מספר החזרות">שינוי</button></section>`):''}
     ${c.test?`<section class="card cc"><label class="fld" for="tr"><span>התוצאה: ${esc(c.name.replace('מבחן: ',''))} (${c.key==='pl'?'שניות':'חזרות'})</span></label><div class="vin"><input id="tr" class="n" type="number" inputmode="numeric" pattern="[0-9]*" min="0" enterkeyhint="done" value="${esc(w.res[c.key]??'')}" oninput="w.res[${J(c.key)}]=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();asOk()}"><button class="okb ${hold?'':'on'}" onclick="asOk()" aria-label="אישור התוצאה">${IC.ck}</button></div><p id="trm" class="note" ${hold?'hidden':''}>${hold?'':'נשמר. אפשר לתקן ולאשר שוב.'}</p></section>`:''}
-    ${nc?`<section class="nx2"><div class="row"><div class="grow"><div class="eye">${same?'הסט הבא':'התרגיל הבא'}</div><b>${nn}</b><div class="note n">${ninfo}</div></div></div><div class="note prep">להכין: ${esc(eqNeed(nc))}</div>${demoN}</section>`:''}
+    ${nc?`<section class="nx2"><div class="row"><div class="grow"><div class="eye">${same?'הסט הבא':nc.ss?'התרגיל הבא · סופרסט':'התרגיל הבא'}</div><b>${nn}</b><div class="note n">${ninfo}</div></div></div><div class="note prep">להכין: ${esc(eqNeed(nc))}</div>${demoN}</section>`:''}
     <div class="wact"><button class="btn run" onclick="act()">${nc?(c.gr==='run'?'להמשיך לרוץ':wu?'מוכן, להתחיל':'מוכן, לדלג על המנוחה'):'סיים אימון'}</button>${hold?'':`<button class="ghost" style="align-self:center" onclick="back()">${IC.cr} ${c.gr==='run'?'חזרה לקטע':wu?'חזרה לתרגיל':'לא סיימתי, חזרה לסט'}</button>`}</div></div>`}
   const tags=[];
-  if(c.set>1||s.wu)tags.push(`<span class="tag">${s.wu?'סט חימום':(c.gr==='run'?'חזרה':'סט')+' '+s.s+' מתוך '+c.set}</span>`);if(s.sd&&!s.wu)tags.push(`<span class="tag ac">${s.sd==='R'?'צד ימין':'צד שמאל'}</span>`);
+  if(c.set>1||s.wu)tags.push(`<span class="tag">${s.wu?'סט חימום':(c.gr==='run'?'חזרה':'סט')+' '+s.s+' מתוך '+c.set}</span>`);if(s.sd&&!s.wu)tags.push(`<span class="tag ac">${s.sd==='R'?'צד ימין':'צד שמאל'}</span>`);{const nq=w.Q[w.q+1],pc=nq&&w.D[nq.i];if(c.ss&&pc&&pc!==c&&pc.ss===c.ss)tags.push(`<span class="tag ac">התרגיל הבא: סופרסט · ${esc(pc.name)}</span>`)}
   const xt=[],wrk=!s.wu&&c.gr!=='warm';if(wrk&&s.s===1&&eqKeys(c).length)xt.push('ציוד: '+eqNeed(c));
   if(!c.t&&!c.test&&wrk)tags.push(`<span class="tag ac">עוצרים ${c.hb&&!o50()?'0–2':rir()} חזרות לפני כשל</span>`);if(c.vr&&!s.wu)xt.push('גרסה קשה: '+c.vr);
-  if(!c.t&&!c.test&&!s.wu&&gHas('muscle'))xt.push('ירידה איטית: 3 שניות');
+  if(!c.t&&!c.test&&!s.wu&&gHas('muscle'))xt.push('ירידה איטית (2–3 שנ׳), עלייה חזקה');
   const tq=c.tech&&!s.wu&&s.s===c.set?TECH[c.tech]:null;
   const wk=s.wu&&c.w?sugW(c):null,W=c.w&&!s.wu?wIn(c):'',rb=`<div class="big"><b>${s.wu?8:c.reps}</b><small>חזרות</small></div>`,showT=c.gr==='warm'||c.test||w.tip;
   return `<div class="wo" onclick="tapAny(event)">${bar}${sndB()}<div class="wh"><div class="eye">${eye}</div><h1 class="wn">${esc(c.name)}</h1>${tags.length?`<div class="meta" style="justify-content:center">${tags.join('')}</div>`:''}${tq?`<p class="note"><b>${tq[0]}:</b> ${tq[1]}</p>`:''}${!s.wu&&!tq&&!c.t&&!c.test&&!['warm','cardio','run'].includes(c.gr)&&c.set>1&&s.s===c.set?`<p class="note">${feelLast(c)}</p>`:''}</div>
@@ -2247,7 +2331,7 @@ function nav(){const o=document.querySelector('nav');if(o)o.remove();
 let lk=null;
 // טווחי מספרים (6–10) מתהפכים בטקסט מימין לשמאל; עוטפים אותם כבידוד LTR
 const nr=h=>h.replace(/(\d+(?:\.\d+)?)–(\d+(?:\.\d+)?)/g,'\u2066$1–$2\u2069');
-function R(){const fa=document.activeElement,fk=S.fx||(fa&&fa.dataset&&fa.dataset.f);S.fx=null;const y=window.scrollY,k=S.v+(S.v==='wiz'?':'+S.q:'')+(S.v==='work'&&w?':'+w.q+w.ph:'');$('app').innerHTML=nr((!consOk()&&!['auth','legal','work'].includes(S.v)?consUI:({wiz,home,equip,set:settings,work,assess,auth,legal})[S.v])());nav();try{f3mount()}catch(e){};wsave();window.scrollTo(0,k===lk?y:0);if(!fk&&lk!==null&&k!==lk){const h=document.querySelector('#app h1,#app [role=heading]');if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}}if(fk&&k===lk){const fe=document.querySelector(`[data-f="${fk}"]`);if(fe)fe.focus({preventScroll:true})}lk=k}
+function R(){const fa=document.activeElement,fk=S.fx||(fa&&fa.dataset&&fa.dataset.f);S.fx=null;const y=window.scrollY,k=S.v+(S.v==='wiz'?':'+S.q:'')+(S.v==='work'&&w?':'+w.q+w.ph:'');$('app').innerHTML=nr((!consOk()&&!['auth','legal','work'].includes(S.v)?consUI:({wiz,home,equip,set:settings,work,assess,auth,legal})[S.v])());nav();try{f3mount()}catch(e){};try{whInit()}catch(e){};wsave();window.scrollTo(0,k===lk?y:0);if(!fk&&lk!==null&&k!==lk){const h=document.querySelector('#app h1,#app [role=heading]');if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}}if(fk&&k===lk){const fe=document.querySelector(`[data-f="${fk}"]`);if(fe)fe.focus({preventScroll:true})}lk=k}
 wrestore();R();resume();
 /* PWA: התקנה למסך הבית ועבודה בלי אינטרנט. בודקים עדכון בכל פעם שחוזרים לאפליקציה */
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(r=>{document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{})})}
