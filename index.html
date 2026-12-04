@@ -823,6 +823,41 @@ async function aiCall(kind,text,exs){if(!aiOk())return null;try{const t=await FB
   if(r.status===403){S.aiNo=AU.id;return null}if(!r.ok)return null;const d=await r.json();return d&&d.r||null}catch(e){return null}}
 async function aiNotes(t){S.aiBusy=1;R();const r=await aiCall('profile',t,aiExs());S.aiBusy=0;if(r&&S.P.notes===t){S.P.nai={t,r,at:Date.now()};parseNotes(t);save()}R()}
 // מיישם את התשובה של Claude על אותם שדות שזיהוי מילות המפתח ממלא
+/* העתק-הדבק לשיחה עם Claude (במנוי, בלי תשלום). מוצג רק בחשבון של בעל האפליקציה (השוואת גיבוב של המייל, בלי המייל עצמו בקוד) */
+const MEH='5a5d06fe7b7abb1a625083b725ee94a93d1461ac12eee1ef38984014f935a892';
+async function meChk(){try{const e=String(AU.em||'').toLowerCase().trim();if(!e){S.me=0;return}const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(e)))].map(b=>b.toString(16).padStart(2,'0')).join('');const v=h===MEH?1:0;if(v!==S.me){S.me=v;R()}}catch(e){}}
+function cpPrompt(kind,text,exs){const P=kind==='profile';
+  return `אתה מאמן כושר אישי באפליקציה "המאמן שלי" לאימון ביתי. ${P?'אלה ההערות הכלליות של המתאמן, והן משפיעות על כל האימונים מעכשיו.':'זו ההערה שהמתאמן כתב בסוף אימון כוח.'} תרגם אותן להתאמות.
+החזר רק JSON אחד, בלי שום טקסט לפניו או אחריו, במבנה הזה:
+${P?'{"summary":"","exclude":[],"prefer":[],"focus_muscles":[],"less_muscles":[],"protect":[],"avoid":[],"cardio":"default","rest":"normal","reps":"normal","no_supersets":false}':'{"summary":"","items":[{"exercise":"","action":"felt_easy"}],"protect":[]}'}
+כללים:
+- summary: משפט או שניים בעברית, בגוף שני: מה הבנת ומה ישתנה.
+${P?`- exclude: תרגילים להוציא. prefer: תרגילים שהוא אוהב. רק שמות מדויקים מהרשימה למטה.
+- focus_muscles / less_muscles: מתוך chest, delts, back, biceps, triceps, quads, hamstrings, glutes, abs.
+- avoid: מתוך jump (בלי קפיצות), floor (בלי תרגילים על הרצפה).
+- cardio: default / none (בלי קרדיו) / finisher (קרדיו קצר בסוף כל אימון).
+- rest: normal / shorter / longer. reps: normal / heavier (משקל כבד, פחות חזרות) / lighter (יותר חזרות).`:`- items: לכל תרגיל שההערה מדברת עליו. exercise: שם מדויק מהרשימה. action: felt_easy (היה קל, להעלות), felt_hard (היה קשה, להוריד), remove (לא אוהב, לא רוצה, או כאב בתרגיל).`}
+- protect: אזורים שכואבים או פצועים, מתוך k (ברכיים), s (כתפיים), b (גב).
+- אל תמציא שינויים שלא כתובים או לא משתמעים בבירור.
+
+פרופיל: ${JSON.stringify(aiProf())}
+
+${P?'התרגילים האפשריים לפי הציוד שלו':'התרגילים באימון'}:
+${exs.join('\n')}
+
+${P?'ההערות':'ההערה'}:
+"""${text}"""`}
+function cpCopy(kind){const P=kind==='profile',t=P?S.P.notes:String((S.log[S.log.length-1]||{}).nt||''),exs=P?aiExs():wDs().map(c=>c.name);if(!t)return;const txt=cpPrompt(kind,t,exs);
+  S.cpm='הועתק. מדביקים בשיחה חדשה עם Claude, ואת התשובה מדביקים כאן.';
+  (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).catch(()=>{S.cpt=txt;S.cpm='לא הצלחתי להעתיק אוטומטית. מסמנים ומעתיקים את הטקסט שמופיע כאן.'}).finally(R);
+  try{window.open('https://claude.ai/new','_blank','noopener')}catch(e){}}
+function cpParse(v){const a=v.indexOf('{'),b=v.lastIndexOf('}');if(a<0||b<=a)return null;try{const o=JSON.parse(v.slice(a,b+1));return o&&typeof o==='object'?o:null}catch(e){return null}}
+function cpApply(kind){const e=$('cpr'),r=cpParse(e?e.value:'');S.cpt='';
+  if(!r){S.cpm='לא מצאתי בתשובה JSON תקין. כדאי להעתיק את כל התשובה של Claude.';R();return}
+  if(kind==='profile'){const ok=new Set(aiExs()),A=a=>Array.isArray(a)?a:[];r.exclude=A(r.exclude).filter(n=>ok.has(n));r.prefer=A(r.prefer).filter(n=>ok.has(n)&&!r.exclude.includes(n));S.P.nai={t:S.P.notes,r,at:Date.now(),src:'chat'};parseNotes(S.P.notes);save();S.cpm='האימון עודכן לפי Claude.'}
+  else{const m=wApplyR(r,wDs(),[]);w.fbm=(w.fbm||[]).concat(m.length?m:['Claude לא מצא שינוי לתכנית']);save();S.cpm='האימון עודכן לפי Claude.'}
+  R()}
+function cpUI(kind){if(!S.me)return'';return `<div class="set"><p class="note">Claude (דרך השיחה שלך): מעתיקים, מדביקים בשיחה, ומדביקים את התשובה כאן.</p><button class="btn2" onclick="cpCopy('${kind}')">העתק ל-Claude</button>${S.cpt?`<textarea rows="4" readonly onfocus="this.select()">${esc(S.cpt)}</textarea>`:''}<textarea id="cpr" rows="3" placeholder="הדבק כאן את התשובה של Claude"></textarea><button class="btn2" onclick="cpApply('${kind}')">החל על האימון</button>${S.cpm?`<p class="note" role="status">${esc(S.cpm)}</p>`:''}</div>`}
 function aiApplyP(r){const P=S.P,fnx=P.fnx||[],A=a=>Array.isArray(a)?a:[];
   P.nx=[...new Set([...A(r.exclude),...fnx])];P.nf=[...new Set(A(r.prefer))].filter(n=>!P.nx.includes(n));P.ng=r.cardio==='none'?['cardio']:[];P.lims=[...new Set([...A(r.protect).filter(l=>'ksb'.includes(l)),...(P.flims||[])])];
   P.nmus=[...new Set(A(r.focus_muscles))].filter(m=>MHE[m]);P.nlow=[...new Set(A(r.less_muscles))].filter(m=>MHE[m]&&!P.nmus.includes(m));P.nxr=A(r.avoid).filter(k=>NXR[k]);
@@ -1099,7 +1134,7 @@ function settings(){const P=S.P,OT=(k,t,n)=>`<div class="set"><div class="row"><
    <div class="set"><button class="row" onclick="go('assess')"><b>בדיקת רמה מחדש</b>${IC.cl}</button></div>${(P.assess||{}).res?`
    <div class="set"><button class="row" onclick="asDl()"><b>מסמך סיכום של בדיקת הרמה האחרונה</b>${IC.cl}</button></div>`:''}
   </section></div>
-  ${dt('nt','הערות חופשיות',`<textarea id="nt" rows="4" placeholder="למשל: לא אוהב ברפי. כואבות לי הברכיים.">${esc(P.notes)}</textarea>${P.notes?`<p class="note">${esc(ntSum())}</p>`:''}<button class="btn2" onclick="nsave(0)">שמור והתאם</button>`)}
+  ${dt('nt','הערות חופשיות',`<textarea id="nt" rows="4" placeholder="למשל: לא אוהב ברפי. כואבות לי הברכיים.">${esc(P.notes)}</textarea>${P.notes?`<p class="note">${esc(ntSum())}</p>`:''}<button class="btn2" onclick="nsave(0)">שמור והתאם</button>${P.notes?cpUI('profile'):''}`)}
   ${dt('cg','מטרה משלי',goalUI())}
   ${dt('lv','שלבי התקדמות במשקל גוף',`<p class="note">כשמגיעים לראש טווח החזרות בכל הסטים פעמיים, עולים לגרסה קשה יותר. אם לא מגיעים לתחתית הטווח פעמיים, יורדים שלב. אפשר גם לשנות ידנית.</p><div>${LAD.map((c,i)=>{const s=lstep(i);return `<div class="er"><b>${esc(c.n)}<div class="note">${esc(c.s[s])} · שלב ${s+1}/${c.s.length}</div></b><div class="stp"><button onclick="setLv(${i},-1)" aria-label="שלב קל יותר" ${s?'':'disabled'}>−</button><span class="n">${s+1}</span><button onclick="setLv(${i},1)" aria-label="שלב קשה יותר" ${s<c.s.length-1?'':'disabled'}>+</button></div></div>`}).join('')}</div>`)}
   ${ks.length?dt('ld','משקלי עבודה',`<p class="note">מה שיוצע בפעם הבאה. אפשר לתקן.</p><div>${ks.map((k,i)=>`<div class="er"><b>${esc(k)}</b><input aria-label="${esc(k)}: משקל עבודה בק״ג" id="ld${i}" class="n" type="number" inputmode="decimal" step="0.5" value="${S.ld[k].kg}" style="width:84px;flex:none"><button class="btn2" onclick="setLd(${i},${J(k)})">עדכן</button></div>`).join('')}</div>`):''}
@@ -1587,7 +1622,7 @@ ${lt.length?`<h2>משקלי פתיחה</h2><table>${lt.map(x=>row([esc(x[0]),x[1
   try{const b=new Blob([html],{type:'text/html'}),f='bdikat-rama-'+dk(d)+'.html';
     try{const fl=new File([b],f,{type:'text/html'});if(navigator.canShare&&navigator.canShare({files:[fl]})){navigator.share({files:[fl],title:'סיכום בדיקת רמה'}).catch(()=>{});return}}catch(e){}
     const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}catch(e){}}
-function fbUI(){if(w.fbDone)return `<section class="card"><div class="eye">המשוב התקבל</div><p>${esc((w.fbm||[]).join(' · ')||'אין שינוי. ממשיכים ככה.')}</p></section>`;
+function fbUI(){if(w.fbDone)return `<section class="card"><div class="eye">המשוב התקבל</div><p>${esc((w.fbm||[]).join(' · ')||'אין שינוי. ממשיכים ככה.')}</p>${w.k!=='run'&&(S.log[S.log.length-1]||{}).nt?cpUI('workout'):''}</section>`;
   const f=w.fb=w.fb||{r:'',pain:[],skip:[]},run=w.k==='run',R3=[['easy','קל מדי'],['ok','מתאים'],['hard','קשה מדי']];
   return `<section class="card"><h2>איך היה?</h2><div class="seg">${R3.map(o=>`<button class="${f.r===o[0]?'on':''}" aria-pressed="${!!(f.r===o[0])}" onclick="fbs('r',${J(o[0])})">${o[1]}</button>`).join('')}</div>
   ${run?'':`<details class="in" ${S.op.fbx?'open':''} ontoggle="S.op.fbx=this.open"><summary>משהו כאב, או תרגיל להוציא? ${IC.dn}</summary><div class="body"><div class="fld"><span>כאב ב</span><div class="chips">${[['k','ברכיים'],['s','כתפיים'],['b','גב']].map(o=>`<button class="chip ${f.pain.includes(o[0])?'on':''}" aria-pressed="${!!(f.pain.includes(o[0]))}" onclick="fbs('pain',${J(o[0])})">${o[1]}</button>`).join('')}</div></div><div class="fld"><span>שרירים שעדיין כאבו מהאימון הקודם (הם לא יקבלו תוספת סטים השבוע)</span><div class="chips">${VM.map(m=>`<button class="chip ${(f.sore||[]).includes(m)?'on':''}" aria-pressed="${(f.sore||[]).includes(m)}" onclick="fbs('sore',${J(m)})">${ML[m]}</button>`).join('')}</div></div><div class="fld"><span>לא להציג שוב</span><div class="chips">${(w.D||[]).filter(c=>!['test','warm'].includes(c.gr)).map(c=>`<button class="chip ${f.skip.includes(c.name)?'on':''}" aria-pressed="${!!(f.skip.includes(c.name))}" onclick="fbs('skip',${J(c.name)})">${esc(c.name)}</button>`).join('')}</div></div></div></details>`}
@@ -1615,10 +1650,11 @@ function wNote(t,D){const m=[],AR=WAR;D=D||wDs();
   return m}
 // הערת סוף אימון דרך Claude. אם לא עובד: זיהוי מילות המפתח
 async function wNoteAI(nt,D,w0){if(!w0)return;const r=await aiCall('workout',nt,D.map(c=>c.name)),m=[];
-  if(r){(r.protect||[]).filter(l=>WAN[l]).forEach(l=>wProt(l,m));const A={felt_easy:'easy',felt_hard:'hard',remove:'rm'};(r.items||[]).forEach(i=>{const c=D.find(d=>d.name===i.exercise);if(c&&A[i.action])wAct(c,A[i.action],m)});if(r.summary)m.unshift('Claude: '+r.summary)}
+  if(r)wApplyR(r,D,m);
   else{m.push(...wNote(nt,D));if(!m.length)m.push('ההערה נשמרה ביומן. לא זיהיתי בה שינוי לתכנית')}
   w0.fbm=(w0.fbm||[]).filter(x=>x!==WAIT).concat(m);save();R()}
 const WAIT='Claude קורא את ההערה…';
+function wApplyR(r,D,m){(r.protect||[]).filter(l=>WAN[l]).forEach(l=>wProt(l,m));const A={felt_easy:'easy',felt_hard:'hard',remove:'rm'};(r.items||[]).forEach(i=>{const c=D.find(d=>d.name===i.exercise);if(c&&A[i.action])wAct(c,A[i.action],m)});if(r.summary)m.unshift('Claude: '+r.summary);return m}
 function fbs(k,v){const f=w.fb=w.fb||{r:'',pain:[],skip:[]};f.sore=f.sore||[];if(k==='r')f.r=v;else f[k]=f[k].includes(v)?f[k].filter(x=>x!==v):[...f[k],v];R()}
 function fbSend(){if(w.fbDone)return;const f=w.fb=w.fb||{r:'',pain:[],skip:[]};if(!f.r)f.r='ok';const m=[];
   if(w.k==='run'){const p=S.P.pace||PD[RL()]||450;if(f.r==='easy'){S.P.pace=Math.max(240,p-10);m.push('קצב יעד חדש: '+fmt(S.P.pace)+' לק״מ')}else if(f.r==='hard'){S.P.pace=Math.min(600,p+10);m.push('קצב יעד חדש: '+fmt(S.P.pace)+' לק״מ')}}
@@ -2278,7 +2314,7 @@ async function fbUser(u){
   const first=!(A0&&A0.fb&&A0.id===u.uid)&&!(AU.fb&&AU.id===u.uid);
   AU={u:u.displayName||(u.email||'').split('@')[0]||'משתמש',id:u.uid,tok:null,db:null,fb:1,em:u.email||''};
   try{const v=JSON.stringify({fb:1,u:AU.u,id:AU.id});if(fbKeep()){localStorage.setItem('fit1auth',v);sessionStorage.removeItem('fit1auth')}else{sessionStorage.setItem('fit1auth',v);localStorage.removeItem('fit1auth')}}catch(e){}
-  S.au.busy=0;S.au.err='';
+  S.au.busy=0;S.au.err='';meChk();
   try{const sn=await fbDoc().get(),d=sn.exists?sn.data():null;
     if(d&&d.s&&S.v!=='work'&&(first||(d.upd||0)>(S.u||0))){ldS(JSON.parse(d.s));try{localStorage.setItem('fit1',JSON.stringify(blob()))}catch(e){}}
     else if(!d||(S.u||0)>(d.upd||0))fbPush()}catch(e){}
