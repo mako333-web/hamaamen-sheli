@@ -1,10 +1,18 @@
 rules_version = '2';
 // כל משתמש יכול לקרוא ולכתוב רק את המסמך של עצמו: users/{המזהה שלו}
+// חריג אחד: משתמש-הרובוט של הבדיקה השבועית (tools/weekly-notes.mjs) רשאי לקרוא ולעדכן רק את המסמך של בעל האפליקציה.
+// ROBOT_UID ו-OWNER_UID מוחלפים במזהים האמיתיים כשמדביקים את הכללים ב-Firebase (בלי החלפה הם פשוט לא מתאימים לאף אחד).
 service cloud.firestore {
   match /databases/{database}/documents {
+    function isOwner(uid) { return request.auth != null && request.auth.uid == uid; }
+    function isRobot(uid) { return request.auth != null && request.auth.uid == 'ROBOT_UID' && uid == 'OWNER_UID'; }
     match /users/{uid} {
-      allow read, delete: if request.auth != null && request.auth.uid == uid;
-      allow create, update: if request.auth != null && request.auth.uid == uid
+      allow read: if isOwner(uid) || isRobot(uid);
+      allow delete: if isOwner(uid);
+      allow create: if isOwner(uid)
+        && request.resource.data.s is string
+        && request.resource.data.s.size() < 900000;
+      allow update: if (isOwner(uid) || isRobot(uid))
         && request.resource.data.s is string
         && request.resource.data.s.size() < 900000;
     }

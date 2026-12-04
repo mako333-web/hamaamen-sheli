@@ -4,13 +4,13 @@
      node tools/weekly-notes.mjs get            מדפיס את הבקשה הממתינה (או pending:false)
      node tools/weekly-notes.mjs put out.json   כותב את ההתאמות של Claude למסמך המשתמש
    משתני סביבה (נשמרים בהגדרות הסביבה, לא בקוד):
-     FIREBASE_SA   קובץ מפתח השירות של Firebase (JSON כמו שהוא, או בקידוד base64)
-     NOTES_UID     מזהה המשתמש (User UID) שההערות שלו נבדקות. או NOTES_EMAIL במקומו
-   בלי תלויות: רק Node 18+ (fetch + crypto). */
-import { createSign } from 'node:crypto';
+     ROBOT_EMAIL     המייל של משתמש-הרובוט ב-Firebase
+     ROBOT_PASSWORD  הסיסמה שלו
+     NOTES_UID       מזהה המשתמש (User UID) שההערות שלו נבדקות
+   הרובוט נכנס כמו משתמש רגיל, וכללי האבטחה של Firebase מרשים לו לגשת רק למסמך של NOTES_UID.
+   בלי תלויות: רק Node 18+ (fetch). */
 import { readFileSync } from 'node:fs';
 
-const TOKEN_URL = process.env.TOKEN_URL || 'https://oauth2.googleapis.com/token';
 const FS_BASE = process.env.FS_BASE || 'https://firestore.googleapis.com/v1';
 const IT_BASE = process.env.IT_BASE || 'https://identitytoolkit.googleapis.com/v1';
 const MUSCLES = ['chest', 'delts', 'back', 'biceps', 'triceps', 'quads', 'hamstrings', 'glutes', 'abs'];
@@ -28,25 +28,16 @@ function nextWeek() {
 
 function die(msg) { console.error('שגיאה: ' + msg); process.exit(1); }
 
-function sa() {
-  let raw = process.env.FIREBASE_SA || '';
-  if (!raw) die('חסר משתנה הסביבה FIREBASE_SA');
-  raw = raw.trim();
-  if (!raw.startsWith('{')) raw = Buffer.from(raw, 'base64').toString('utf8');
-  const j = JSON.parse(raw);
-  if (!j.client_email || !j.private_key || !j.project_id) die('FIREBASE_SA לא נראה כמו מפתח שירות');
-  return j;
-}
+const PROJECT = process.env.FIREBASE_PROJECT || 'hamaamen-sheli';
+const WEB_KEY = process.env.FIREBASE_WEB_KEY || 'AIzaSyDAUFpSsM9S3VBdncf4rqj1frT7F5UGRQU'; // מפתח ציבורי של האתר (מופיע ב-index.html), לא סוד
 
-async function token(k) {
-  const b = o => Buffer.from(JSON.stringify(o)).toString('base64url');
-  const now = Math.floor(Date.now() / 1000);
-  const head = b({ alg: 'RS256', typ: 'JWT' });
-  const body = b({ iss: k.client_email, scope: 'https://www.googleapis.com/auth/cloud-platform', aud: TOKEN_URL, iat: now, exp: now + 3600 });
-  const sig = createSign('RSA-SHA256').update(head + '.' + body).sign(k.private_key).toString('base64url');
-  const r = await fetch(TOKEN_URL, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: head + '.' + body + '.' + sig }) });
-  if (!r.ok) die('קבלת הרשאה מ-Google נכשלה (' + r.status + ')');
-  return (await r.json()).access_token;
+// כניסה כמשתמש-הרובוט (אימייל וסיסמה) ← אסימון כניסה זמני (שעה)
+async function token() {
+  const email = String(process.env.ROBOT_EMAIL || '').trim(), password = String(process.env.ROBOT_PASSWORD || '');
+  if (!email || !password) die('חסרים משתני הסביבה ROBOT_EMAIL / ROBOT_PASSWORD');
+  const r = await fetch(`${IT_BASE}/accounts:signInWithPassword?key=${WEB_KEY}`, { method: 'POST', headers: { 'Content-Type': 'application/json', Referer: 'https://mako333-web.github.io/' }, body: JSON.stringify({ email, password, returnSecureToken: true }) });
+  if (!r.ok) die('הכניסה של הרובוט נכשלה (' + r.status + '). לבדוק מייל וסיסמה, ושכניסה עם אימייל וסיסמה מופעלת ב-Firebase');
+  return (await r.json()).idToken;
 }
 
 async function api(tok, url, opt = {}) {
@@ -57,18 +48,10 @@ async function api(tok, url, opt = {}) {
 }
 
 async function ctx() {
-  const k = sa(), tok = await token(k), pid = k.project_id;
-  // NOTES_UID (מזהה המשתמש מ-Firebase > Authentication) עדיף: אז מספיק למפתח תפקיד Cloud Datastore User בלבד.
-  // NOTES_EMAIL דורש מפתח עם הרשאת ניהול משתמשים.
-  let uid = String(process.env.NOTES_UID || '').trim();
-  if (!uid) {
-    const email = String(process.env.NOTES_EMAIL || '').trim().toLowerCase();
-    if (!email) die('חסר משתנה הסביבה NOTES_UID');
-    const lu = await api(tok, `${IT_BASE}/projects/${pid}/accounts:lookup`, { method: 'POST', body: JSON.stringify({ email: [email] }) });
-    uid = lu.users && lu.users[0] && lu.users[0].localId;
-  }
-  if (!uid) die('לא מצאתי משתמש Firebase עם המייל הזה');
-  const docUrl = `${FS_BASE}/projects/${pid}/databases/(default)/documents/users/${uid}`;
+  const uid = String(process.env.NOTES_UID || '').trim();
+  if (!uid) die('חסר משתנה הסביבה NOTES_UID');
+  const tok = await token();
+  const docUrl = `${FS_BASE}/projects/${PROJECT}/databases/(default)/documents/users/${uid}`;
   const doc = await api(tok, docUrl);
   const s = doc.fields && doc.fields.s && doc.fields.s.stringValue;
   if (!s) die('אין נתוני אפליקציה במסמך של המשתמש');
