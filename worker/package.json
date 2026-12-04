@@ -1,0 +1,14 @@
+{
+  "name": "hamaamen-ai-worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/index.js --bundle --format=esm --platform=browser --conditions=worker --target=es2022 --minify --legal-comments=none --outfile=dist/worker.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}
