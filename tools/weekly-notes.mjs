@@ -5,7 +5,7 @@
      node tools/weekly-notes.mjs put out.json   כותב את ההתאמות של Claude למסמך המשתמש
    משתני סביבה (נשמרים בהגדרות הסביבה, לא בקוד):
      FIREBASE_SA   קובץ מפתח השירות של Firebase (JSON כמו שהוא, או בקידוד base64)
-     NOTES_EMAIL   המייל של המשתמש שההערות שלו נבדקות
+     NOTES_UID     מזהה המשתמש (User UID) שההערות שלו נבדקות. או NOTES_EMAIL במקומו
    בלי תלויות: רק Node 18+ (fetch + crypto). */
 import { createSign } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -58,10 +58,15 @@ async function api(tok, url, opt = {}) {
 
 async function ctx() {
   const k = sa(), tok = await token(k), pid = k.project_id;
-  const email = String(process.env.NOTES_EMAIL || '').trim().toLowerCase();
-  if (!email) die('חסר משתנה הסביבה NOTES_EMAIL');
-  const lu = await api(tok, `${IT_BASE}/projects/${pid}/accounts:lookup`, { method: 'POST', body: JSON.stringify({ email: [email] }) });
-  const uid = lu.users && lu.users[0] && lu.users[0].localId;
+  // NOTES_UID (מזהה המשתמש מ-Firebase > Authentication) עדיף: אז מספיק למפתח תפקיד Cloud Datastore User בלבד.
+  // NOTES_EMAIL דורש מפתח עם הרשאת ניהול משתמשים.
+  let uid = String(process.env.NOTES_UID || '').trim();
+  if (!uid) {
+    const email = String(process.env.NOTES_EMAIL || '').trim().toLowerCase();
+    if (!email) die('חסר משתנה הסביבה NOTES_UID');
+    const lu = await api(tok, `${IT_BASE}/projects/${pid}/accounts:lookup`, { method: 'POST', body: JSON.stringify({ email: [email] }) });
+    uid = lu.users && lu.users[0] && lu.users[0].localId;
+  }
   if (!uid) die('לא מצאתי משתמש Firebase עם המייל הזה');
   const docUrl = `${FS_BASE}/projects/${pid}/databases/(default)/documents/users/${uid}`;
   const doc = await api(tok, docUrl);
