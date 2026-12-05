@@ -33,7 +33,9 @@ const WEB_KEY = process.env.FIREBASE_WEB_KEY || 'AIzaSyDAUFpSsM9S3VBdncf4rqj1frT
 
 // כניסה כמשתמש-הרובוט (אימייל וסיסמה) ← אסימון כניסה זמני (שעה)
 async function token() {
-  const email = String(process.env.ROBOT_EMAIL || '').trim(), password = String(process.env.ROBOT_PASSWORD || '');
+  // מסירים רווחים, גרשיים או סוגריים <> שנשארו בטעות סביב הערך בהגדרות
+  const bare = v => String(v || '').trim().replace(/^[<"']+|[>"']+$/g, '').trim();
+  const email = bare(process.env.ROBOT_EMAIL), password = bare(process.env.ROBOT_PASSWORD);
   if (!email || !password) die('חסרים משתני הסביבה ROBOT_EMAIL / ROBOT_PASSWORD');
   const r = await fetch(`${IT_BASE}/accounts:signInWithPassword?key=${WEB_KEY}`, { method: 'POST', headers: { 'Content-Type': 'application/json', Referer: 'https://mako333-web.github.io/' }, body: JSON.stringify({ email, password, returnSecureToken: true }) });
   if (!r.ok) die('הכניסה של הרובוט נכשלה (' + r.status + '). לבדוק מייל וסיסמה, ושכניסה עם אימייל וסיסמה מופעלת ב-Firebase');
@@ -48,7 +50,7 @@ async function api(tok, url, opt = {}) {
 }
 
 async function ctx() {
-  const uid = String(process.env.NOTES_UID || '').trim();
+  const uid = String(process.env.NOTES_UID || '').trim().replace(/^[<"']+|[>"']+$/g, '');
   if (!uid) die('חסר משתנה הסביבה NOTES_UID');
   const tok = await token();
   const docUrl = `${FS_BASE}/projects/${PROJECT}/databases/(default)/documents/users/${uid}`;
