@@ -129,11 +129,17 @@ input[type=file]{display:none}
 .grp{display:flex;flex-direction:column;gap:8px}
 .grp>h3,.grp>h2{font:500 13px var(--fb);color:var(--mut);padding-inline:4px}
 .set{display:flex;flex-direction:column;gap:10px;padding:14px 0;border-top:1px solid var(--ln)}
+.wkc{background:var(--sf);border-radius:var(--r);padding:14px 12px;display:flex;flex-direction:column;gap:10px}.wkc>.row{padding:0 4px;gap:6px}.wkc .sx{padding:0 4px}.wkc>.note{padding:0 4px;font-size:14px;margin:0}
+.wkd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.wd{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:64px;border-radius:14px;border:1px dashed #2a5152;color:var(--mut)}
+.wd b{font:700 16px/1 var(--fn)}.wd span{font-size:12px;font-weight:500;line-height:1}
+.wd.f{background:var(--ac);color:var(--acx);border:0}.wd.r{background:var(--run);color:var(--acx);border:0}.wd.fr{background:linear-gradient(135deg,var(--ac) 50%,var(--run) 50%);color:var(--acx);border:0}
+.tls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tl{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:84px;padding:12px 14px;border-radius:16px;background:var(--sf);border:1px solid var(--ln);text-align:start;box-sizing:border-box}
+.tl span{font-size:14px;color:var(--mut)}.tl b{font-size:19px;font-weight:700;line-height:1.25}
 /* settings: plan sentence, grouped rows, switches, info, bottom sheet */
 .setp{display:flex;flex-direction:column;gap:28px}
 .sgp{display:flex;flex-direction:column;gap:8px}.sgp>h2{font:700 19px/1.3 var(--fb);color:var(--ink);margin:0}
-.plan{margin:0;font-size:21px;line-height:2.05;text-wrap:pretty}
-.pw{color:var(--ac);font-weight:700;border-bottom:2px solid var(--ac);padding:2px 2px 0;line-height:1.3}
 .sl{background:var(--sf);border-radius:var(--r);overflow:hidden}.sl>*+*{border-top:1px solid var(--ln)}
 .srow{display:flex;align-items:center;gap:10px;min-height:56px;padding:6px 16px;width:100%;text-align:start;box-sizing:border-box;color:var(--ink);text-decoration:none}
 .srow>.l{flex:1;font-weight:500;min-width:0}.srow .v{color:var(--mut);font-weight:400}.srow>svg{width:20px;height:20px;color:var(--dim);flex:none}
@@ -1360,6 +1366,9 @@ function acctUI(){return `<section class="card"><div class="row"><span class="ic
 <p class="note">${AU.u?'':'כדי לא לאבד נתונים או להעביר אותם לטלפון אחר: שומרים גיבוי, ובמכשיר החדש בוחרים ״שחזר מגיבוי״.'}</p><div class="row"><button class="btn2 grow" onclick="bkOut()">שמור גיבוי</button><label class="btn2 grow" tabindex="0" style="text-align:center" onkeydown="if(event.key==='Enter')this.click()">שחזר מגיבוי<input type="file" accept=".json,application/json" onchange="bkIn(this.files[0]);this.value=''"></label></div><p id="bkm" class="note" hidden></p></section>`}
 function bkOut(){try{const b=new Blob([JSON.stringify({app:'hamaamen',v:1,at:Date.now(),s:blob()})],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='hamaamen-backup-'+dk(new Date())+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}catch(e){const m=$('bkm');if(m){m.hidden=false;m.textContent='שמירת הגיבוי נכשלה בדפדפן הזה.'}}}
 function bkIn(f){if(!f)return;const r=new FileReader(),m=t=>{const e=$('bkm');if(e){e.hidden=false;e.textContent=t}};r.onload=()=>{try{const o=JSON.parse(r.result),d=o&&o.app==='hamaamen'?o.s:null;if(!d||typeof d!=='object'||!d.P)return m('הקובץ הזה לא גיבוי של MY HOME GYM COACH.');ldS(d);save();S.v=S.setup?'set':'wiz';R();const e=$('bkm');if(e){e.hidden=false;e.textContent='הגיבוי שוחזר.'}}catch(e){m('לא הצלחתי לקרוא את הקובץ.')}};r.onerror=()=>m('לא הצלחתי לקרוא את הקובץ.');r.readAsText(f)}
+const DTL={r0:'מנוחה',f:'כוח',r:'ריצה',fr:'שניהם'};
+function dty(j){const f=S.cal.fit.includes(j),r=S.cal.run.includes(j);return f&&r?'fr':f?'f':r?'r':'r0'}
+function cyd(j){const n={r0:'f',f:'r',r:'fr',fr:'r0'}[dty(j)],st=(k,on)=>{const a=S.cal[k].filter(x=>x!==j);S.cal[k]=on?[...a,j].sort():a};st('fit',n.includes('f'));st('run',n==='r'||n==='fr');S.cal.touched=1;S.fx='wd_'+j;save();R()}
 function sh(k){S.sh=k;S.inf='';S.fx='shh';R()}
 function shx(){const k=S.sh;S.sh=0;S.fx='pw_'+k;R()}
 function tinf(k){S.inf=S.inf===k?'':k;S.fx='if_'+k;R()}
@@ -1374,11 +1383,9 @@ function settings(){const P=S.P,
  days=k=>`<div class="wk">${DN.map((m,j)=>`<button class="d ${S.cal[K[k]].includes(j)?'p'+k:''}" aria-pressed="${S.cal[K[k]].includes(j)}" aria-label="${HD[j]}" data-f="d_${k}_${j}" onclick="tgd(${k},${j})"><b>${m}</b></button>`).join('')}</div>`,
  mn=P.min||45,pc=P.pace||PD[RL()]||450,l=S.wt[S.wt.length-1],f=S.wt[0],ks=Object.keys(S.ld),
  nf=S.cal.fit.length,nr=S.cal.run.length,
- dtx=(nf?(nf===1?'יום כוח אחד':nf+' ימי כוח'):'בלי ימי כוח')+(nr?' ו־'+(nr===1?'יום ריצה אחד':nr+' ימי ריצה'):', בלי ריצה'),
  FO=[['','ללא'],['push','חזה וכתפיים'],['pull','גב'],['legs','רגליים'],['core','בטן']],
  gn=gls().map(id=>{const o=Q[0].o.find(x=>x[0]===id);return o?o[1]:''}).filter(Boolean),
  lim=(Q[4].o.find(x=>x[0]===P.lim)||Q[4].o[0])[1],
- W=(k,l,t)=>`<button class="pw" aria-haspopup="dialog" aria-label="${l}: ${esc(t)}" data-f="pw_${k}" onclick="sh('${k}')">${esc(t)}</button>`,
  SH={days:['ימים בשבוע',`<div class="fld"><span>ימי כוח</span>${days(0)}</div><div class="fld"><span>ימי ריצה</span>${days(1)}</div>${schedNote().map(t=>`<p class="note">${t}</p>`).join('')}`],
   min:['זמן אימון',`<div class="row" style="justify-content:center"><div class="stp lg"><button data-f="mn_m" onclick="setP('min',${setMin(mn-5)})" aria-label="5 דקות פחות">−</button><span class="n" style="min-width:110px" aria-live="polite">${mn} דק׳</span><button data-f="mn_p" onclick="setP('min',${setMin(mn+5)})" aria-label="5 דקות יותר">+</button></div></div>`],
   loc:['איפה מתאמנים בדרך כלל?',`<div class="opts">${LOC.map(x=>`<button class="opt ${P.loc===x[0]?'on':''}" aria-pressed="${P.loc===x[0]}" data-f="c_loc_${x[0]}" onclick="setP('loc',${J(x[0])})"><span class="ot"><b>${PLOC[x[0]][0]}</b><span>${PLOC[x[0]][1]}</span></span>${IC.ck}</button>`).join('')}</div><p class="note">אפשר לשנות לכל יום בכרטיס האימון.</p>`],
@@ -1389,8 +1396,12 @@ function settings(){const P=S.P,
  sht=S.sh&&SH[S.sh];
   return `<div ${sht?'inert':''} class="setp">${hd('הגדרות')}
   <section class="sgp" aria-labelledby="plh"><h2 id="plh">התכנית שלך</h2>
-   <p class="plan">${W('days','ימים בשבוע',dtx)} בשבוע, ${W('min','זמן אימון',mn+' דקות')} כל אימון, ${W('loc','מקום אימון',(PLOC[P.loc]||PLOC.home)[0])}. רמה: ${W('lvl','רמה',(LN[P.lvl]||'בינוני')+', דרגה '+sub())}. ${gn.length>1?'מטרות':'מטרה'}: ${W('goal','מטרות',gn.join(', ')||'לבחור')}. דגש: ${W('focus','דגש',(FO.find(x=>x[0]===(P.focus||''))||FO[0])[1])}. להימנע מעומס על: ${W('lim','להימנע מעומס על',lim)}.</p>
-   <p class="note">נוגעים במילה המסומנת כדי לשנות אותה.</p></section>
+   <div class="wkc"><div class="row"><b class="grow">השבוע</b><span class="note n">${nf} כוח · ${nr} ריצה</span>${schedNote().length?INF('sch','השיבוץ השבועי'):''}</div>
+   ${SX('sch',schedNote().join(' '))}
+   <div class="wkd">${DN.map((m,j)=>{const t=dty(j);return `<button class="wd ${t}" aria-label="${HD[j]}: ${DTL[t]}" data-f="wd_${j}" onclick="cyd(${j})"><b>${m}</b><span>${DTL[t]}</span></button>`}).join('')}</div>
+   <p class="note">נגיעה ביום מחליפה: מנוחה, כוח, ריצה, שניהם.</p></div>
+   <div class="tls">${[['min','זמן אימון',mn+' דקות'],['loc','מקום',(PLOC[P.loc]||PLOC.home)[0]],['lvl','רמה',(LN[P.lvl]||'בינוני')+' · '+sub()],['goal',gn.length>1?'מטרות':'מטרה',gn.join(', ')||'לבחור'],['focus','דגש',(FO.find(x=>x[0]===(P.focus||''))||FO[0])[1]],['lim','להימנע מעומס על',lim]].map(([k,l,v])=>`<button class="tl" aria-haspopup="dialog" aria-label="${l}: ${esc(v)}" data-f="pw_${k}" onclick="sh('${k}')"><span>${l}</span><b>${esc(v)}</b></button>`).join('')}</div>
+   <p class="note">נוגעים באריח כדי לשנות.</p></section>
   <section class="sgp" aria-labelledby="g1"><h2 id="g1">בזמן אימון</h2><div class="sl">
    ${SW('vo','הקראה קולית',P.vo!==0,1,0,'חצי זמן, 10 שניות אחרונות ו־3 צפצופים. בריצה: רק באינטרוולים, ובשאר הריצות כל ק״מ.')}
    ${SW('mus','מוזיקה ברקע',P.mus!==0,1,0,'ההקראה מתערבבת עם המוזיקה ולא עוצרת אותה. באייפון: מתג השקט כבוי.')}
