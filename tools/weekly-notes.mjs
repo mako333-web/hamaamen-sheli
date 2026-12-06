@@ -78,6 +78,10 @@ function clean(r, exs) {
     rest: one(r.rest, ['normal', 'shorter', 'longer'], 'normal'),
     reps: one(r.reps, ['normal', 'heavier', 'lighter'], 'normal'),
     no_supersets: r.no_supersets === true,
+    // מבנה אימון הכוח: חלוקת שרירים (רגליים / חזה+כתפיים+יד אחורית / גב+יד קדמית), פתיחה בקטלבל, דקות בטן בסוף. מה שלא נשלח לא משתנה
+    ...(['legs_push_pull', 'none'].includes(r.split) ? { split: r.split } : {}),
+    ...(typeof r.kb_first === 'boolean' ? { kb_first: r.kb_first } : {}),
+    ...(Number.isFinite(+r.abs_minutes) && r.abs_minutes !== null && r.abs_minutes !== '' ? { abs_minutes: Math.max(0, Math.min(10, Math.round(+r.abs_minutes))) } : {}),
   };
 }
 
@@ -88,7 +92,7 @@ if (cmd === 'get') {
   if (!q || !(q.t || q.wc)) { console.log(JSON.stringify({ pending: false })); process.exit(0); }
   const cal = data.cal || {}, fit = cal.fit || [], run = cal.run || [];
   const week = nextWeek().map(d => ({ date: d.date, day: d.day, strength: fit.includes(d.wd), run: run.includes(d.wd), minutes: (data.dm || {})[d.date] || data.P.min || 45, location: (data.lc || {})[d.date] || data.P.loc || 'home' }));
-  console.log(JSON.stringify({ pending: true, notes: q.t, week_constraints: q.wc || '', next_week: week, profile: q.prof || {}, exercises: q.exs || [], week_workout_notes: q.wk || [], requested_at: new Date(q.at || 0).toISOString(), previous: (data.P.nai && data.P.nai.r) || null }, null, 1));
+  console.log(JSON.stringify({ pending: true, notes: q.t, week_constraints: q.wc || '', next_week: week, profile: q.prof || {}, exercises: q.exs || [], week_workout_notes: q.wk || [], requested_at: new Date(q.at || 0).toISOString(), previous: (data.P.nai && data.P.nai.r) || null, strength_structure: (() => { const x = data.P.spl || {}; return { split: x.on === 0 ? 'none' : 'legs_push_pull', kb_first: x.kb !== 0, abs_minutes: x.ab != null ? x.ab : 6 }; })() }, null, 1));
 } else if (cmd === 'put') {
   const file = process.argv[3] || die('צריך קובץ JSON עם התוצאה');
   const r = JSON.parse(readFileSync(file, 'utf8'));
