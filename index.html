@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-title" content="MY HOME GYM COACH">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>document.documentElement.lang='he';document.documentElement.dir='rtl'</script>
+<script>document.documentElement.lang='he';document.documentElement.dir='rtl';try{var th=(JSON.parse(localStorage.getItem('fit1')||'{}').P||{}).th;if(th==='l'||(th!=='d'&&matchMedia('(prefers-color-scheme: light)').matches))document.documentElement.classList.add('lt')}catch(e){}</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23D4F24A'/%3E%3Cpath d='M33 50V38L50 24L67 38V50' fill='none' stroke='%230B3B3C' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='50' cy='63' r='22' fill='%230B3B3C'/%3E%3Crect x='44.5' y='60' width='11' height='17' rx='5.5' fill='%23D4F24A'/%3E%3C/svg%3E">
 <meta name="description" content="מאמן כושר אישי לאימון בבית עם הציוד שכבר יש לך: תכנית כוח וריצה שמתאימה את עצמה אליך, הדמיות תרגילים ומעקב התקדמות.">
@@ -25,7 +25,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&family=Secular+One&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Heebo:wght@400;500;700;800;900&display=swap">
 </head><body>
 <style>
 html,body{direction:rtl}
@@ -33,7 +33,8 @@ html,body{direction:rtl}
 :root{color-scheme:dark;
 --bg:#071a1b;--sf:#0c2526;--sf2:#123233;--ln:#1c3d3e;--ink:#eaf3ef;--mut:#a3bcb7;--dim:#7d9a96;
 --ac:#d4f24a;--acx:#0b3b3c;--run:#7fe3d4;--bad:#ff9d8f;
---fd:'Secular One',Heebo,system-ui,sans-serif;--fb:Heebo,system-ui,sans-serif;--fn:'Space Grotesk',Heebo,system-ui,sans-serif;--r:18px}
+--act:#d4f24a;--rut:#7fe3d4;--rux:#0b3b3c;--nav:rgba(7,26,27,.94);
+--fd:Heebo,system-ui,sans-serif;--fb:Heebo,system-ui,sans-serif;--fn:'Barlow Condensed',Heebo,system-ui,sans-serif;--r:6px}
 *{box-sizing:border-box}
 html,body{height:100%}
 body{background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--fb)}
@@ -247,7 +248,7 @@ details.in>.body{display:flex;flex-direction:column;gap:12px;padding-top:8px}
 .awadd input{flex:1;min-width:0}
 .awsum{font-size:14px;color:var(--mut)}
 /* nav */
-nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:rgba(7,26,27,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--nav);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
 nav>div{max-width:520px;margin:0 auto;display:flex}
 nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 0 9px;color:var(--dim);font-size:12px;font-weight:500}
 nav button svg{width:22px;height:22px}
@@ -370,6 +371,86 @@ nav button.on{color:var(--ac)}
 button.row{min-height:44px}
 [tabindex="-1"]:focus{outline:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* עיצוב 12.2026: פינות 6px, Heebo לכותרות, Barlow Condensed למספרים, בלי הילות ושקיפויות ליים */
+/* C: original brand colors, refined. Fonts: Heebo heavy for headings, Barlow Condensed for numbers. Radius 6px. No tints/glow. */
+h1{font:900 34px/1.05 var(--fd);letter-spacing:-.6px}
+h2{font-weight:800;letter-spacing:-.2px}
+.eye{font-weight:600}
+.btn{border-radius:6px;background:var(--ac);color:var(--acx);font-weight:900;font-size:18px;min-height:56px}
+.btn.run{background:var(--run);color:var(--rux)}
+.btn2{border-radius:6px;background:transparent;box-shadow:inset 0 0 0 1.5px var(--ink);color:var(--ink);font-weight:800}
+.ic{border-radius:6px;background:transparent;box-shadow:inset 0 0 0 1px var(--ln)}
+.card.hero,.card.cc{border-radius:6px;background:var(--sf);border:0;border-top:3px solid var(--ac)}
+.tag{border-radius:3px;background:transparent;box-shadow:inset 0 0 0 1px var(--ln);color:var(--mut);font:700 14px/1 var(--fn);letter-spacing:.3px}
+.tag.ac{color:var(--act);background:transparent;box-shadow:inset 0 0 0 1px var(--act)}
+.d{border-radius:0;border:0;border-bottom:2px solid transparent}.d.on{background:transparent;border-color:var(--ink)}
+.d b{font:700 22px/1 var(--fn)}
+.d.today b{color:var(--act)}
+.dots i{border-color:var(--act);border-radius:1px}.dots i.ok{background:var(--act)}.dots i.r{border-color:var(--rut)}.dots i.r.ok{background:var(--rut)}
+.d.p0{background:transparent;border-color:var(--act)}.d.p0 b{color:var(--act)}.d.p1{background:transparent;border-color:var(--rut)}
+.ix{font:700 18px/1 var(--fn);color:var(--dim)}
+.nm{font-weight:700}.nm small{color:var(--act);font-family:var(--fb);font-weight:500}
+.sp{font:700 18px/1.2 var(--fn);color:var(--ink)}
+.ssg{border-inline-start-color:var(--act)}.ssg .ix{color:var(--act)}
+.chip{border-radius:4px}.chip.on{border-color:var(--ac);color:var(--acx);background:var(--ac)}
+.seg{border-radius:6px}.seg button{border-radius:4px}
+.opt{border-radius:6px;font-weight:800;font-size:18px}
+.opt.on{color:var(--ink);border-color:var(--act);box-shadow:inset 4px 0 0 var(--act)}
+.prog{border-radius:0}.prog i{border-radius:0}
+input:not([type=file]),textarea{border-radius:4px}
+.sgp>h2{font:900 21px/1.2 var(--fb)}
+.sl{border-radius:6px}
+.wkc{border-radius:6px}
+.wd{border-radius:4px;border:1px solid var(--ln)}
+.wd b{font:700 20px/1 var(--fn)}
+.wd.r{color:var(--rux)}.wd.fr{background:linear-gradient(135deg,var(--ac) 50%,var(--run) 50%)}
+.tl{border-radius:6px;border:0}
+.tl b{font-weight:900;font-size:20px}
+.sw{border-radius:4px}.sw>span{border-radius:2px}
+.shp{border-radius:10px 10px 0 0}
+.tiles{gap:6px}
+.tile{border-radius:6px;font-weight:700}
+.tile.on{background:var(--sf);border-color:var(--ln);box-shadow:inset 0 -4px 0 var(--ac)}
+.tile.on .tic{color:var(--act)}
+.ck{border-radius:3px}.tile.on .ck{background:var(--ac);border-color:var(--ac);color:var(--acx)}
+nav button{font-weight:700}nav button.on{color:var(--act)}
+.pg i,.pgx i{border-radius:1px!important}
+.pgs .pgx i.ok{background:var(--rut)}
+.pgs .pgs2 i.ok,.pg i.ok{background:var(--act)}.pgs .pgs2 i.now{background:var(--dim)}
+.rt{stroke-width:7}.rp{stroke-width:7;stroke-linecap:butt;stroke:var(--act)}.rest .rp{stroke:var(--rut)}
+.rv b{font:800 68px/1 var(--fn);letter-spacing:-1px}
+.big b{font:800 104px/0.9 var(--fn);color:var(--act);letter-spacing:-1px}
+.wo .big b{font-size:clamp(72px,22vw,96px)}
+.wn{font-weight:900}
+.fg3,.fg{border-radius:6px}
+.nx,.nx2{border-radius:6px;border:0}
+.rc button{border-radius:4px}
+.okc,.okb{border-radius:6px}.okb.on{background:transparent;box-shadow:inset 0 0 0 1.5px var(--act);color:var(--act)}
+.vb,.vb i{border-radius:1px}
+.dang{border-radius:6px}
+.stp{border-radius:6px}
+.whb{border-radius:6px}
+.wm b{font:800 50px/0.95 var(--fn);letter-spacing:0;text-transform:uppercase}.wm small{color:var(--act);font:800 16px var(--fn);letter-spacing:8px}
+.r3b{border-radius:4px}
+.rdn,.up,.inf[aria-expanded=true]{color:var(--act)}
+.sb.on{color:var(--act)}input:not([type=file]):focus,textarea:focus{border-color:var(--act)}:focus-visible{outline-color:var(--act)}
+.wd{border-style:solid}
+/* גרסת יום: html.lt (אוטומטי לפי הטלפון, או לפי הבחירה בהגדרות › תצוגה) */
+html.lt{color-scheme:light;--bg:#f3f5f1;--sf:#ffffff;--sf2:#e6ebe6;--ln:#d5ddd8;--ink:#0b2526;--mut:#4f6461;--dim:#6f817e;
+--ac:#d4f24a;--acx:#0b3b3c;--act:#4a6b00;--run:#0b3b3c;--rux:#ffffff;--rut:#0f857a;--bad:#c4372a;--nav:rgba(243,245,241,.95)}
+html.lt body{background:var(--bg)}
+html.lt::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:#0b3b3c;z-index:60}
+html.lt .btn{box-shadow:inset 0 0 0 1px rgba(11,59,60,.12)}
+html.lt .card.hero,html.lt .card.cc,html.lt .tl,html.lt .sl,html.lt .wkc,html.lt .tile,html.lt .opt,html.lt .nx,html.lt .nx2{box-shadow:0 1px 2px rgba(11,37,38,.06)}
+html.lt .tile.on{box-shadow:inset 0 -4px 0 #9fbf12,0 1px 2px rgba(11,37,38,.06)}
+html.lt .card.hero{border-top-color:#9fbf12}
+html.lt .fg3{background:linear-gradient(#e3ebe7,#d2ddd8)}html.lt .fg{background:#e3ebe7}
+html.lt .sw[aria-checked=true]{background:var(--acx);border-color:var(--acx)}html.lt .sw[aria-checked=true]>span{background:var(--ac);color:var(--acx)}
+html.lt .okc,html.lt .okb{background:var(--acx);color:var(--ac)}
+html.lt .r3b{background:var(--acx);color:var(--ac)}
+html.lt .snd{background:#fff1c7}
+html.lt .wd{border-style:solid}
+html.lt .shb{background:rgba(11,37,38,.45)}
 </style>
 
 <main id="app"></main>
@@ -1339,7 +1420,7 @@ function runCard(sd,ok){const ro=rOff(sd),wd=sd.getDay(),Rp=runPlan(ro,wd),ri=ru
   <div class="exl">${Rp.map((x,i)=>(i===0||i===Rp.length-1)?muteRow(x.name,x.reps):`<div class="exr"><span class="ix">${IC.bolt.replace('<svg','<svg width="14" height="14"')}</span><span class="nm">${x.name}</span><span class="sp">${x.set>1&&!x.km?x.set+'×':''}${x.reps}</span></div>`).join('')}</div>
   ${(()=>{const l=S.log.filter(x=>x.k==='run'&&x.km).pop();return l?`<p class="note">ריצה אחרונה: <b class="n">${l.km.toFixed(2)}</b> ק״מ · קצב <b class="n">${pcT(l.pace)}</b> לק״מ</p>`:'<p class="note">בריצה האפליקציה מודדת מרחק וקצב עם GPS ותבקש הרשאת מיקום. המדידה עובדת רק כשהמסך דולק והאפליקציה פתוחה.</p>'})()}
   </section>`}
-function ASM(){return S.P.assess?'':`<button class="card" onclick="go('assess')"><div class="row"><span class="ic" style="background:rgba(212,242,74,.12);color:var(--ac)">${IC.bolt}</span><div class="grow"><b>בדיקת רמה</b><div class="note">אימון ראשון שמכייל את התכנית ואת המשקלים</div></div><span style="color:var(--mut)">${IC.cl.replace('<svg','<svg width="18" height="18"')}</span></div></button>`}
+function ASM(){return S.P.assess?'':`<button class="card" onclick="go('assess')"><div class="row"><span class="ic" style="box-shadow:inset 0 0 0 1px var(--act);color:var(--act)">${IC.bolt}</span><div class="grow"><b>בדיקת רמה</b><div class="note">אימון ראשון שמכייל את התכנית ואת המשקלים</div></div><span style="color:var(--mut)">${IC.cl.replace('<svg','<svg width="18" height="18"')}</span></div></button>`}
 // נפח שבועי לכל שריר מול היעד, ודוח השבוע הקודם: אימונים, סטים, שיאים ותרגילים שנתקעו
 function volCard(s0){const e=s0.getTime(),wk=7*864e5,inW=(a,b)=>S.log.filter(l=>l.k==='fit'&&l.d>=a&&l.d<b),cur=inW(e,e+wk),prev=inW(e-wk,e),done={};VM.forEach(m=>done[m]=0);
   cur.forEach(l=>Object.keys(l.ms||{}).forEach(m=>{if(m in done)done[m]+=l.ms[m]}));
@@ -1568,6 +1649,7 @@ function settings(){const P=S.P,
   ${dt('lv','שלבי התקדמות במשקל גוף',`<p class="note">כשמגיעים לראש טווח החזרות בכל הסטים פעמיים, עולים לגרסה קשה יותר. אם לא מגיעים לתחתית הטווח פעמיים, יורדים שלב. אפשר גם לשנות ידנית.</p><div>${LAD.map((c,i)=>{const s=lstep(i);return `<div class="er"><b>${esc(c.n)}<div class="note">${esc(c.s[s])} · שלב ${s+1}/${c.s.length}</div></b><div class="stp"><button onclick="setLv(${i},-1)" aria-label="שלב קל יותר" ${s?'':'disabled'}>−</button><span class="n">${s+1}</span><button onclick="setLv(${i},1)" aria-label="שלב קשה יותר" ${s<c.s.length-1?'':'disabled'}>+</button></div></div>`}).join('')}</div>`)}
   ${ks.length?dt('ld','משקלי עבודה',`<p class="note">מה שיוצע בפעם הבאה. אפשר לתקן.</p><div>${ks.map((k,i)=>`<div class="er"><b>${esc(k)}</b><input aria-label="${esc(k)}: משקל עבודה בק״ג" id="ld${i}" class="n" type="number" inputmode="decimal" step="0.5" value="${S.ld[k].kg}" style="width:84px;flex:none"><button class="btn2" onclick="setLd(${i},${J(k)})">עדכן</button></div>`).join('')}</div>`):''}
   </div></section>
+  <section class="sgp" aria-labelledby="g6"><h2 id="g6">תצוגה</h2><div class="sl"><div class="srow"><span class="l" id="thl">מצב יום / לילה</span><div class="seg" role="group" aria-labelledby="thl" style="flex:none">${[['a','אוטומטי'],['l','יום'],['d','לילה']].map(x=>`<button class="${(P.th||'a')===x[0]?'on':''}" aria-pressed="${(P.th||'a')===x[0]}" data-f="th_${x[0]}" onclick="setP('th',${J(x[0])})" style="padding:0 12px">${x[1]}</button>`).join('')}</div></div><p class="sx" style="border-top:0">אוטומטי עובר בין יום ללילה לפי הגדרת התצוגה של הטלפון.</p></div></section>
   <section class="sgp" aria-labelledby="g4"><h2 id="g4">חשבון וגיבוי</h2><div class="sl">
    <div class="srow"><span class="l"><b>${AU.u?esc(AU.u):'אורח'}</b>${AU.em?`<span class="v" dir="ltr" style="display:block;font-size:15px;text-align:right">${esc(AU.em)}</span>`:''}<span class="v" style="display:block;font-size:15px">${AU.u?'מסונכרן בין מכשירים':'הנתונים שמורים רק בטלפון הזה'}</span></span>${AU.u||CLD()||FBON()?`<button class="btn2" onclick="${AU.u?'logout()':'logout(1)'}">${AU.u?'התנתקות':'התחברות'}</button>`:''}</div>
    ${dt('bk','גיבוי ושחזור',`<p class="note">להעברת הנתונים לטלפון אחר: שומרים גיבוי, ובטלפון החדש בוחרים ״שחזור מגיבוי״.</p><div class="row"><button class="btn2 grow" onclick="bkOut()">שמירת גיבוי</button><label class="btn2 grow" tabindex="0" style="text-align:center" onkeydown="if(event.key==='Enter')this.click()">שחזור מגיבוי<input type="file" accept=".json,application/json" onchange="bkIn(this.files[0]);this.value=''"></label></div><p id="bkm" class="note" role="status" hidden></p>`)}
@@ -2471,7 +2553,7 @@ function f3init(){if(F3.r)return true;try{
   const r=new THREE.WebGLRenderer({antialias:true,alpha:true});r.setPixelRatio(Math.min(window.devicePixelRatio||1,2));r.outputEncoding=THREE.sRGBEncoding;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=.9;
   const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,2,.05,30);
   sc.add(new THREE.HemisphereLight(0xffe9dc,0x0b2526,.8));const k1=new THREE.DirectionalLight(0xfff1e6,1.5);k1.position.set(2,3,2.5);sc.add(k1);const k2=new THREE.DirectionalLight(0x7fe3d4,.6);k2.position.set(-2.5,1.5,-2);sc.add(k2);const k3=new THREE.DirectionalLight(0xbfd0ff,.35);k3.position.set(-1,.6,2.5);sc.add(k3);
-  const fl=new THREE.Mesh(new THREE.CircleGeometry(1.6,48),new THREE.MeshBasicMaterial({color:new THREE.Color(0x0a2829).convertSRGBToLinear()}));fl.rotation.x=-Math.PI/2;fl.position.y=-.002;sc.add(fl);
+  const fl=new THREE.Mesh(new THREE.CircleGeometry(1.6,48),new THREE.MeshBasicMaterial({color:new THREE.Color(thL()?0xccd8d3:0x0a2829).convertSRGBToLinear()}));fl.rotation.x=-Math.PI/2;fl.position.y=-.002;sc.add(fl);
   const el=r.domElement;el.style.cssText='display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab';
   el.addEventListener('pointerdown',e=>{F3.drag=[e.clientX,F3.yaw];try{el.setPointerCapture(e.pointerId)}catch(x){}});
   el.addEventListener('pointermove',e=>{if(F3.drag)F3.yaw=F3.drag[1]+(e.clientX-F3.drag[0])*.012});
@@ -2653,7 +2735,7 @@ function h3prep(g,bb){const m=g.scene,B=H3.B;m.updateMatrixWorld(true);
   sc.add(new THREE.HemisphereLight(0xfff4ea,0x16393a,.75));
   const k1=new THREE.DirectionalLight(0xfff2e6,1.55);k1.position.set(2.2,4,3);k1.castShadow=true;k1.shadow.mapSize.set(1024,1024);const sc2=k1.shadow.camera;sc2.left=sc2.bottom=-2.2;sc2.right=sc2.top=2.2;sc2.near=.5;sc2.far=12;k1.shadow.radius=4;k1.shadow.bias=-.0005;sc.add(k1);sc.add(k1.target);H3.k1=k1;
   const k2=new THREE.DirectionalLight(0x8fe8dc,.55);k2.position.set(-3,2,-2.5);sc.add(k2);const k3=new THREE.DirectionalLight(0xffffff,.3);k3.position.set(-1,1.2,3);sc.add(k3);const k4=new THREE.DirectionalLight(0xffe6d6,.7);k4.position.set(-2.5,3,-3.5);sc.add(k4);
-  const fl=new THREE.Mesh(new THREE.CircleGeometry(9,64),new THREE.MeshStandardMaterial({color:new THREE.Color(0x0e3132).convertSRGBToLinear(),roughness:1}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;sc.add(fl);
+  const fl=new THREE.Mesh(new THREE.CircleGeometry(9,64),new THREE.MeshStandardMaterial({color:new THREE.Color(thL()?0xdfe7e3:0x0e3132).convertSRGBToLinear(),roughness:1}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;sc.add(fl);
   H3.scene=sc}
 function h3colour(MU){if(H3.ten)return h3colourBody(MU);const n=H3.col.count,a=H3.col.array,c=new THREE.Color(),base=new THREE.Color(0xa9b0b5).convertSRGBToLinear(),pri=new THREE.Color(0xe01b24).convertSRGBToLinear(),sec=new THREE.Color(0xf0958f).convertSRGBToLinear(),mus=new THREE.Color(0x8a9298).convertSRGBToLinear();
   const P=MU[0],S2=MU[1];for(let i=0;i<n;i++){c.copy(base);let tot=0;H3MU.forEach(k=>{const w=H3.mw[k][i];if(w>.001)tot=Math.max(tot,w)});c.lerp(mus,Math.min(1,tot)*.35);
@@ -3252,7 +3334,11 @@ function nav(){const o=document.querySelector('nav');if(o)o.remove();
 let lk=null;
 // טווחי מספרים (6–10) מתהפכים בטקסט מימין לשמאל; עוטפים אותם כבידוד LTR
 const nr=h=>h.replace(/(\d+(?:[.:]\d+)?)–(\d+(?:[.:]\d+)?)/g,'\u2066$1–$2\u2069');
-function R(){const fa=document.activeElement,fk=S.fx||(fa&&fa.dataset&&fa.dataset.f);S.fx=null;const y=window.scrollY,k=S.v+(S.v==='wiz'?':'+S.q:'')+(S.v==='work'&&w?':'+w.q+w.ph:'');let h;try{h=(!consOk()&&!['auth','legal','work'].includes(S.v)?consUI:({wiz,home,equip,set:settings,work,assess,auth,legal,pq:()=>pqUI(0),adm:admUI})[S.v]||home)()}catch(e){try{TEL.err('render '+S.v+': '+(e&&e.message),e&&e.stack)}catch(x){}h=crashUI()}$('app').innerHTML=nr(h);nav();try{f3mount()}catch(e){};try{whInit()}catch(e){};try{if(S.v==='home')pf3d()}catch(e){};wsave();window.scrollTo(0,k===lk?y:0);if(!fk&&lk!==null&&k!==lk){const h=document.querySelector('#app h1,#app [role=heading]');if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}}if(fk&&k===lk){const fe=document.querySelector(`[data-f="${fk}"]`);if(fe)fe.focus({preventScroll:true})}lk=k}
+const thQ=matchMedia('(prefers-color-scheme: light)');
+function thL(){const t=S.P&&S.P.th;return t==='l'||(t!=='d'&&thQ.matches)}
+function thA(){const l=thL(),h=document.documentElement;h.classList.toggle('lt',l);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=l?'#0b3b3c':'#071a1b'}
+try{thQ.addEventListener('change',()=>{thA()})}catch(e){}
+function R(){thA();const fa=document.activeElement,fk=S.fx||(fa&&fa.dataset&&fa.dataset.f);S.fx=null;const y=window.scrollY,k=S.v+(S.v==='wiz'?':'+S.q:'')+(S.v==='work'&&w?':'+w.q+w.ph:'');let h;try{h=(!consOk()&&!['auth','legal','work'].includes(S.v)?consUI:({wiz,home,equip,set:settings,work,assess,auth,legal,pq:()=>pqUI(0),adm:admUI})[S.v]||home)()}catch(e){try{TEL.err('render '+S.v+': '+(e&&e.message),e&&e.stack)}catch(x){}h=crashUI()}$('app').innerHTML=nr(h);nav();try{f3mount()}catch(e){};try{whInit()}catch(e){};try{if(S.v==='home')pf3d()}catch(e){};wsave();window.scrollTo(0,k===lk?y:0);if(!fk&&lk!==null&&k!==lk){const h=document.querySelector('#app h1,#app [role=heading]');if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}}if(fk&&k===lk){const fe=document.querySelector(`[data-f="${fk}"]`);if(fe)fe.focus({preventScroll:true})}lk=k}
 wrestore();R();resume();try{TEL.setOn(S.P.an!==0);if(consOk())TEL.open(!!AU.u)}catch(e){}
 /* PWA: התקנה למסך הבית ועבודה בלי אינטרנט. בודקים עדכון בכל פעם שחוזרים לאפליקציה */
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(r=>{document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{})})}
