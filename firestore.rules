@@ -2,20 +2,10 @@ rules_version = '2';
 // כל משתמש יכול לקרוא ולכתוב רק את המסמך של עצמו: users/{המזהה שלו}
 // חריג אחד: משתמש-הרובוט של הבדיקה השבועית (tools/weekly-notes.mjs) רשאי לקרוא ולעדכן רק את המסמך של בעל האפליקציה.
 // ROBOT_UID ו-OWNER_UID מוחלפים במזהים האמיתיים כשמדביקים את הכללים ב-Firebase (בלי החלפה הם פשוט לא מתאימים לאף אחד).
-//
-// reports (שגיאות ודיווחים) ו-stats (סטטיסטיקה אנונימית): כל אחד, גם אורח, יכול רק ליצור מסמך חדש בצורה מוגדרת ובגודל מוגבל.
-// אי אפשר לקרוא, לשנות או למחוק אותם, חוץ מבעל האפליקציה (לוח הנתונים) והרובוט (קריאה בלבד, לדוח).
 service cloud.firestore {
   match /databases/{database}/documents {
     function isOwner(uid) { return request.auth != null && request.auth.uid == uid; }
     function isRobot(uid) { return request.auth != null && request.auth.uid == 'ROBOT_UID' && uid == 'OWNER_UID'; }
-    function isAdmin() { return request.auth != null && request.auth.uid == 'OWNER_UID'; }
-    function isRobotAny() { return request.auth != null && request.auth.uid == 'ROBOT_UID'; }
-    function str(d, k, max) { return !(k in d) || (d[k] is string && d[k].size() <= max); }
-    function num(d, k) { return !(k in d) || d[k] is int; }
-    // תאריך תפוגה: חובה, ולא יותר מ-100 יום קדימה (נמחק אחרי 90 יום)
-    function expOk(d) { return d.exp is timestamp && d.exp > request.time && d.exp < request.time + duration.value(100, 'd'); }
-
     match /users/{uid} {
       allow read: if isOwner(uid) || isRobot(uid);
       allow delete: if isOwner(uid);
@@ -25,29 +15,6 @@ service cloud.firestore {
       allow update: if (isOwner(uid) || isRobot(uid))
         && request.resource.data.s is string
         && request.resource.data.s.size() < 900000;
-    }
-
-    match /reports/{id} {
-      allow create: if request.resource.data.keys().hasOnly(['k', 'm', 'd', 'v', 'p', 'ua', 'ver', 't', 'em', 'exp'])
-        && request.resource.data.k in ['err', 'bug']
-        && request.resource.data.m is string && request.resource.data.m.size() > 0 && request.resource.data.m.size() <= 2000
-        && str(request.resource.data, 'd', 4000) && str(request.resource.data, 'v', 40) && str(request.resource.data, 'p', 10)
-        && str(request.resource.data, 'ua', 200) && str(request.resource.data, 'ver', 20) && str(request.resource.data, 'em', 200)
-        && num(request.resource.data, 't')
-        && expOk(request.resource.data);
-      allow read: if isAdmin() || isRobotAny();
-      allow delete: if isAdmin();
-    }
-
-    match /stats/{id} {
-      allow create: if request.resource.data.keys().hasOnly(['k', 'day', 'p', 'i', 'a', 'n', 'x', 'exp'])
-        && request.resource.data.k in ['open', 'setup', 'start', 'done']
-        && request.resource.data.day is string && request.resource.data.day.size() == 10
-        && str(request.resource.data, 'p', 10) && str(request.resource.data, 'x', 40)
-        && num(request.resource.data, 'i') && num(request.resource.data, 'a') && num(request.resource.data, 'n')
-        && expOk(request.resource.data);
-      allow read: if isAdmin() || isRobotAny();
-      allow delete: if isAdmin();
     }
   }
 }
