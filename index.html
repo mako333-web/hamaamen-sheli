@@ -386,7 +386,7 @@ h2{font-weight:800;letter-spacing:-.2px}
 .d{border-radius:0;border:0;border-bottom:2px solid transparent}.d.on{background:transparent;border-color:var(--ink)}
 .d b{font:700 22px/1 var(--fn)}
 .d.today b{color:var(--act)}
-.dots i{border-color:var(--act);border-radius:2px}.dots i.ok{background:var(--act)}.dots i.r{border-color:var(--rut)}.dots i.r.ok{background:var(--rut)}
+.dots{height:9px;gap:4px}.dots i{width:9px;height:9px;border-width:2px;border-color:var(--act);border-radius:50%}.dots i.ok{background:var(--act)}.dots i.r{border-color:var(--rut)}.dots i.r.ok{background:var(--rut)}
 .d.p0{background:transparent;border-color:var(--act)}.d.p0 b{color:var(--act)}.d.p1{background:transparent;border-color:var(--rut)}
 .ix{font:700 18px/1 var(--fn);color:var(--dim)}
 .nm{font-weight:700}.nm small{color:var(--act);font-family:var(--fb);font-weight:500}
@@ -436,7 +436,7 @@ nav button{font-weight:700}nav button.on{color:var(--act)}
 .sb.on{color:var(--act)}input:not([type=file]):focus,textarea:focus{border-color:var(--act)}:focus-visible{outline-color:var(--act)}
 .wd{border-style:solid}
 /* פס אטום מאחורי שורת הסטטוס: התוכן לא נגלל מתחתיה ולא נראה מטושטש */
-html::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:60;pointer-events:none}
+html::before{content:'';position:fixed;top:0;left:0;right:0;height:calc(env(safe-area-inset-top,0px) + min(env(safe-area-inset-top,0px),8px));background:var(--bg);z-index:60;pointer-events:none}
 /* גרסת יום: html.lt (אוטומטי לפי הטלפון, או לפי הבחירה בהגדרות › תצוגה) */
 html.lt{color-scheme:light;--bg:#f3f5f1;--sf:#ffffff;--sf2:#e6ebe6;--ln:#d5ddd8;--ink:#0b2526;--mut:#4f6461;--dim:#6f817e;
 --ac:#d4f24a;--acx:#0b3b3c;--act:#4a6b00;--run:#0b3b3c;--rux:#ffffff;--rut:#0f857a;--bad:#c4372a;--nav:rgba(243,245,241,.95)}
@@ -454,6 +454,14 @@ html.lt .snd{background:#fff1c7}
 html.lt .wd{border-style:solid}
 html.lt .shb{background:rgba(11,37,38,.45)}
 h1{font-weight:800;letter-spacing:-.3px}.big b{font-weight:800;letter-spacing:-2px}.rv b{font-weight:700}.wm b{font-weight:800}
+/* יום: לוח השנה – כל יום בכרטיס נפרד, יום עם אימון מקבל רקע, היום הנבחר כהה */
+html.lt .wk{gap:4px}
+html.lt .d{background:#fff;border:1px solid var(--ln);border-radius:10px;box-shadow:0 1px 2px rgba(11,37,38,.06)}
+html.lt .d:has(.dots i):not(.on){background:#eef6cf;border-color:#c9dc7a}
+html.lt .d.on{background:#0b3b3c;border-color:#0b3b3c}html.lt .d.on b{color:#d4f24a}html.lt .d.on small{color:#cfe0dc}
+html.lt .d.today:not(.on){border:2px solid var(--act)}
+html.lt .d.on .dots i{border-color:#d4f24a}html.lt .d.on .dots i.ok{background:#d4f24a}html.lt .d.on .dots i.r{border-color:#7fe3d4}html.lt .d.on .dots i.r.ok{background:#7fe3d4}
+html.lt .d.p0{background:#eef6cf;border-color:var(--act)}html.lt .d.p1{background:#dff2ef;border-color:var(--rut)}html.lt .d.p1 b{color:var(--rut)}
 </style>
 
 <main id="app"></main>
