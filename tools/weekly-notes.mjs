@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* בדיקת ההערות השבועית (מוצאי שבת) של "המאמן שלי".
+/* בדיקת ההערות השבועית (מוצאי שבת) של MY HOME GYM COACH.
    המשימה המתוזמנת מריצה:
      node tools/weekly-notes.mjs get            מדפיס את הבקשה הממתינה (או pending:false)
      node tools/weekly-notes.mjs put out.json   כותב את ההתאמות של Claude למסמך המשתמש
