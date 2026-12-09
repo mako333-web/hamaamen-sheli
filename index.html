@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>html,body,button,a,input,select,textarea,label,summary,[onclick]{touch-action:manipulation}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>html,body,button,a,input,select,textarea,label,summary,[onclick]{touch-action:manipulation}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>MY HOME GYM COACH</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#071a1b">
@@ -10,7 +10,23 @@
 <script>document.documentElement.lang='he';document.documentElement.dir='rtl'</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23D4F24A'/%3E%3Cpath d='M33 50V38L50 24L67 38V50' fill='none' stroke='%230B3B3C' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='50' cy='63' r='22' fill='%230B3B3C'/%3E%3Crect x='44.5' y='60' width='11' height='17' rx='5.5' fill='%23D4F24A'/%3E%3C/svg%3E">
+<meta name="description" content="מאמן כושר אישי לאימון בבית עם הציוד שכבר יש לך: תכנית כוח וריצה שמתאימה את עצמה אליך, הדמיות תרגילים ומעקב התקדמות.">
+<link rel="canonical" href="https://mako333-web.github.io/hamaamen-sheli/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MY HOME GYM COACH">
+<meta property="og:title" content="MY HOME GYM COACH · מאמן כושר אישי לאימון בבית">
+<meta property="og:description" content="מאמן כושר אישי לאימון בבית עם הציוד שכבר יש לך: תכנית כוח וריצה שמתאימה את עצמה אליך, הדמיות תרגילים ומעקב התקדמות.">
+<meta property="og:url" content="https://mako333-web.github.io/hamaamen-sheli/">
+<meta property="og:image" content="https://mako333-web.github.io/hamaamen-sheli/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="MY HOME GYM COACH – מאמן כושר אישי לאימון בבית">
+<meta property="og:locale" content="he_IL">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&family=Secular+One&family=Space+Grotesk:wght@500;700&display=swap">
+</head><body>
 <style>
 html,body{direction:rtl}
 /* Layout: single-column phone app. Summary strip → week → the selected day's session; fixed tab bar. One accent (brand lime), teal reserved for running and rest. */
@@ -357,8 +373,57 @@ button.row{min-height:44px}
 
 <main id="app"></main>
 <div id="sr" class="sr" aria-live="polite" aria-atomic="true"></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script>
+/* ---------- ניטור שגיאות, "דיווח על בעיה" ונתוני שימוש אנונימיים ----------
+   הכול נשמר במסד הנתונים של הפרויקט ב-Firebase (Firestore, בתכנית החינמית), בלי שירות חיצוני נוסף,
+   ונשלח בבקשת רשת פשוטה (REST) בלי לטעון את ספריית Firebase.
+   שגיאה: ההודעה, המקום בקוד, המסך, הדפדפן. בלי נתוני אימון ובלי מזהה משתמש.
+   שימוש: פתיחה אחת ביום לכל מכשיר, סיום שאלון, התחלה וסיום אימון. בלי מזהה, בלי עוגיות, נמחק אחרי 90 יום. אפשר לכבות בהגדרות.
+   הכללים ב-firestore.rules מתירים רק יצירה של מסמכים בצורה הזו, וקריאה רק לבעל האפליקציה. */
+const TEL=(()=>{const PID='hamaamen-sheli',KEY='AIzaSyDAUFpSsM9S3VBdncf4rqj1frT7F5UGRQU',
+  API='https://firestore.googleapis.com/v1/projects/'+PID+'/databases/(default)/documents/',VER='2026-12-09',KEEP=90*864e5;
+  let ls;try{ls=localStorage}catch(e){ls=null}
+  const get=k=>{try{return ls&&ls.getItem(k)}catch(e){return null}},put=(k,v)=>{try{ls&&ls.setItem(k,v)}catch(e){}};
+  // רק באתר עצמו: לא בבדיקות מקומיות ולא בתצוגה בתוך Claude
+  const live=()=>get('fit1tel')==='1'||(location.protocol==='https:'&&!/(^|\.)(localhost|claude\.ai|claudeusercontent\.com|anthropic\.com)$/.test(location.hostname)&&!/claude/.test(location.hostname));
+  const enc=o=>{const f={};for(const k in o){const v=o[k];if(v==null)continue;f[k]=k==='exp'?{timestampValue:new Date(v).toISOString()}:typeof v==='number'?{integerValue:String(Math.round(v))}:{stringValue:String(v)}}return {fields:f}};
+  const plat=()=>{const u=navigator.userAgent||'';return /iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'ios':/Android/.test(u)?'android':/Windows|Macintosh|Linux|CrOS/.test(u)?'desktop':'other'};
+  // תאריך מקומי (לא UTC), כדי ש״היום״ יתחלף בחצות בישראל
+  const day=(t)=>{const d=t?new Date(t):new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+  const inst=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true?1:0}catch(e){return 0}};
+  // תור: מה שלא נשלח (אין רשת) נשלח בפעם הבאה. לכל היותר 20 פריטים
+  const q=()=>{try{return JSON.parse(get('fit1q')||'[]')}catch(e){return []}},setQ=a=>put('fit1q',JSON.stringify(a.slice(-20)));
+  async function post(col,o){const r=await fetch(API+col+'?key='+KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(enc(o)),keepalive:true});return r.status}
+  let busy=0;async function flush(){if(busy||!live()||navigator.onLine===false)return;busy=1;let a=q();const keep=[];
+    for(const it of a){try{const s=await post(it.c,it.o);if(s>=500||s===429)keep.push(it)}catch(e){keep.push(it)}}
+    // בינתיים נוספו פריטים חדשים לתור
+    const now=q();setQ([...keep,...now.slice(a.length)]);busy=0}
+  function send(c,o){o.exp=Date.now()+KEEP;const a=q();a.push({c,o});setQ(a);flush()}
+  // שגיאות: כל שגיאה פעם אחת בכל פתיחה, ולכל היותר 5
+  const seen=new Set();let nErr=0,lastErr=[];
+  function err(m,d,src){m=String(m||'').slice(0,500);if(!m||/^Script error\.?$/.test(m)||/ResizeObserver loop/.test(m))return;
+    if(src&&!/^(https?:\/\/[^/]*(github\.io|localhost|127\.0\.0\.1)|$)/.test(src)&&!src.startsWith(location.origin))return;
+    const k=m+'|'+(src||'');if(seen.has(k))return;seen.add(k);lastErr.push(m.slice(0,160));lastErr=lastErr.slice(-5);if(++nErr>5)return;
+    let v='';try{v=typeof S!=='undefined'?S.v+(S.v==='wiz'?':'+S.q:''):'start'}catch(e){}
+    send('reports',{k:'err',m,d:String(d||'').slice(0,4000),v,p:plat(),ua:(navigator.userAgent||'').slice(0,200),ver:VER,t:Date.now()})}
+  addEventListener('error',e=>{if(e.target&&e.target!==window&&e.target.src){return}const x=e.error;err(e.message||(x&&x.message),(x&&x.stack)||'',e.filename?e.filename+':'+e.lineno+':'+e.colno:'')});
+  addEventListener('unhandledrejection',e=>{const r=e.reason;err('Promise: '+(r&&(r.message||r.code)||String(r)),r&&r.stack||'')});
+  addEventListener('online',()=>flush());
+  // שימוש אנונימי
+  const on=()=>get('fit1an')!=='0';
+  function ev(k,x){if(!on())return;send('stats',{k,day:day(),p:plat(),i:inst(),x:x==null?null:String(x).slice(0,40)})}
+  // פעם אחת ביום: פתיחה (n=1 בפתיחה הראשונה במכשיר הזה)
+  function open(acct){if(!on())return;const d=day();if(get('fit1d')===d)return;const n=get('fit1d')?0:1;put('fit1d',d);
+    send('stats',{k:'open',day:d,p:plat(),i:inst(),a:acct?1:0,n})}
+  // "דיווח על בעיה"
+  function bug(text,tech,email){const o={k:'bug',m:String(text).slice(0,2000),p:plat(),ver:VER,t:Date.now()};
+    if(tech){let v='';try{v=S.v}catch(e){}o.v=v;o.ua=(navigator.userAgent||'').slice(0,200);o.d=('שגיאות אחרונות: '+(lastErr.join(' | ')||'אין')+' · מסך '+innerWidth+'×'+innerHeight+' · מותקן '+inst()).slice(0,4000)}
+    if(email)o.em=String(email).slice(0,200);
+    if(!live()){return Promise.resolve(false)}
+    return post('reports',Object.assign(o,{exp:Date.now()+KEEP})).then(s=>s<300,()=>{send('reports',o);return 'q'})}
+  setTimeout(flush,4000);
+  return {err,ev,open,bug,live,flush,VER,day,setOn:v=>{if(v){try{ls&&ls.removeItem('fit1an')}catch(e){}}else put('fit1an','0')},isOn:on,plat}})();
+</script>
 <script>
 /* ---------- data ---------- */
 const Q=[
@@ -1111,7 +1176,7 @@ function ntRules(){const p=S.P,a=[],M={k:'ברכיים',s:'כתפיים',b:'גב
   if((p.nx||[]).length)a.push('בלי: '+p.nx.slice(0,4).join(', ')+(p.nx.length>4?' ועוד':''));(p.nxr||[]).forEach(k=>a.push(NXH[k]));if((p.ng||[]).length)a.push('בלי קרדיו');if(p.ncar)a.push('סיום קרדיו קצר בכל אימון');if((p.lims||[]).length)a.push('שמירה על '+p.lims.map(l=>M[l]).join(', ')+': בלי תרגילים שמעמיסים על האזור');
   if(p.nrest)a.push(p.nrest<1?'מנוחות קצרות יותר':'מנוחות ארוכות יותר');if(p.nrep)a.push(p.nrep<0?'משקל כבד יותר, פחות חזרות':'יותר חזרות, משקל קל יותר');if(p.nss)a.push('בלי סופרסטים');return a}
 function ntSum(){const a=ntRules();if(S.aiBusy)return 'Claude קורא את ההערות…';const ai=S.P.notes&&S.P.nai&&S.P.nai.t===S.P.notes&&S.P.nai.r;if(ai)return 'Claude: '+(ai.summary||'')+(a.length?' · '+a.join(' · '):'');return S.P.notes?(a.length?a.join(' · '):'לא זיהיתי העדפה. אפשר לכתוב למשל: לא אוהב ברפי, רוצה לחזק כתפיים, בלי קפיצות.'):''}
-function nsave(g){const e=$('nt');if(e)S.P.notes=e.value.slice(0,500);const t=S.P.notes||'';if(!t.trim())delete S.P.nai;parseNotes(t);save();if(g){S.setup=1;S.v='equip';S.first=1}R();if(t.trim()&&aiOk()&&!(S.P.nai&&S.P.nai.t===t))aiNotes(t)}
+function nsave(g){const e=$('nt');if(e)S.P.notes=e.value.slice(0,500);const t=S.P.notes||'';if(!t.trim())delete S.P.nai;parseNotes(t);if(g){S.setup=1;S.v='equip';S.first=1;try{TEL.ev('setup')}catch(e){}}save();R();if(t.trim()&&aiOk()&&!(S.P.nai&&S.P.nai.t===t))aiNotes(t)}
 
 /* ---------- Claude לתיבת ההערות (ניסיוני) ----------
    רק לחשבונות שהשרת מאשר (רשימת מיילים סודית בשרת, לא כאן). השרת מחזיק את מפתח Claude.
@@ -1262,7 +1327,7 @@ function tog(k){S.eq=S.eq.includes(k)?S.eq.filter(x=>x!==k):[...S.eq,k];S.msg=''
 function equip(){const all=E.concat(CE()),hasW=['dumbbell','kettle','barbell'].some(k=>S.eq.includes(k));
   return `${hd('הציוד שלי','משקל גוף תמיד כלול')}
   <label class="btn2 scan" tabindex="0" onkeydown="if(event.key==='Enter')this.click()">${IC.cam} צילום או בחירת תמונה לזיהוי${CLD()?'':' (ניסיוני)'}<input type="file" accept="image/*" onchange="scan(this.files[0]);this.value=''"></label>
-  ${CLD()?'':`<p class="note">הזיהוי רץ בתוך הטלפון, והתמונה לא נשלחת לשום מקום. הוא עדיין לא מדויק, ולכן כדאי לעבור על התוצאה.${odOk()?'':' בפעם הראשונה יורד מודל זיהוי (עשרות מגה-בייט, עדיף ב-Wi-Fi).'}</p>`}
+  ${CLD()?'':`<p class="note">הזיהוי רץ בתוך הטלפון, והתמונה לא נשלחת לשום מקום. הוא עדיין לא מדויק, ולכן כדאי לעבור על התוצאה.${odOk()?'':' בפעם הראשונה יורד מודל זיהוי (עשרות מגה-בייט, עדיף ב־<bdi>Wi-Fi</bdi>).'}</p>`}
   <p id="st" class="note" ${S.msg?'':'hidden'}>${esc(S.msg)}</p>${(S.sug||[]).length?`<div class="chips">${S.sug.map((x,i)=>`<button class="chip on" onclick="addSug(${i})">+ ${esc(x.n)}</button>`).join('')}</div>`:''}
   <div class="tiles">${all.map(e=>`<button class="tile ${S.eq.includes(e[0])?'on':''}" aria-pressed="${S.eq.includes(e[0])}" onclick="tog(${J(e[0])})"><span class="ck">${IC.ck}</span><span class="tic">${SV(EIC[e[0]]||EIC.dumbbell,1.8)}</span>${esc(e[1])}</button>`).join('')}</div>
   ${hasW?dt('aw','המשקלים שיש לי',awUI()):''}${dt('fx','מועדפים ותרגילים',myEq())}${dt('cx','הוספת ציוד משלי',eqUI())}
@@ -1386,13 +1451,13 @@ function awUI(){const T=awT(),nm=k=>E.find(e=>e[0]===k)[1],has=k=>S.eq.includes(
   return `<p class="note">לוחצים על סוג כדי לפתוח ולעדכן אותו. המאמן יציע רק משקלים שאפשר להרכיב אצלך.</p>${out.join('')}`}
 function saveAw(){awSync()}
 /* ---------- settings ---------- */
-function setP(k,v){S.P[k]=v;if(k==='focus')delete S.P.focusN;if(k==='lvl'){S.P.sub=2;S.P.subT=Date.now()}if(k==='sub')S.P.subT=Date.now();save();R()}
+function setP(k,v){S.P[k]=v;if(k==='an')try{TEL.setOn(v)}catch(e){}if(k==='focus')delete S.P.focusN;if(k==='lvl'){S.P.sub=2;S.P.subT=Date.now()}if(k==='sub')S.P.subT=Date.now();save();R()}
 function setLv(i,d){const c=LAD[i],s=Math.max(0,Math.min(c.s.length-1,lstep(i)+d));S.lv[c.n]=s;S.bp[c.s[s]]=0;save();R()}
 function sw(){const v=+$('wk2').value;if(v>20&&v<300){S.wt.push({d:Date.now(),kg:v});S.P.kg=v;save();R()}}
 function setLd(i,k){const v=+$('ld'+i).value;if(v>0){S.ld[k].kg=v;save();R()}}
 function acctUI(){return `<section class="card"><div class="row"><span class="ic" style="font-weight:800">${AU.u?esc(AU.u[0].toUpperCase()):IC.set}</span><div class="grow"><b>${AU.u?esc(AU.u):'אורח'}</b><div class="note">${AU.u?'מסונכרן בין מכשירים':'נשמר רק במכשיר הזה'}</div>${AU.fb&&AU.em?`<div class="note" dir="ltr" style="text-align:right">${esc(AU.em)}</div>`:''}</div>${AU.u||CLD()||FBON()?`<button class="btn2" onclick="${AU.u?'logout()':'logout(1)'}">${AU.u?'התנתק':'התחבר'}</button>`:''}</div>
 <p class="note">${AU.u?'':'כדי לא לאבד נתונים או להעביר אותם לטלפון אחר: שומרים גיבוי, ובמכשיר החדש בוחרים ״שחזר מגיבוי״.'}</p><div class="row"><button class="btn2 grow" onclick="bkOut()">שמור גיבוי</button><label class="btn2 grow" tabindex="0" style="text-align:center" onkeydown="if(event.key==='Enter')this.click()">שחזר מגיבוי<input type="file" accept=".json,application/json" onchange="bkIn(this.files[0]);this.value=''"></label></div><p id="bkm" class="note" hidden></p></section>`}
-function bkOut(){try{const b=new Blob([JSON.stringify({app:'hamaamen',v:1,at:Date.now(),s:blob()})],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='hamaamen-backup-'+dk(new Date())+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}catch(e){const m=$('bkm');if(m){m.hidden=false;m.textContent='שמירת הגיבוי נכשלה בדפדפן הזה.'}}}
+function bkOut(){try{const b=new Blob([JSON.stringify({app:'hamaamen',v:1,at:Date.now(),s:blob()})],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='myhomegymcoach-backup-'+dk(new Date())+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}catch(e){const m=$('bkm');if(m){m.hidden=false;m.textContent='שמירת הגיבוי נכשלה בדפדפן הזה.'}}}
 function bkIn(f){if(!f)return;const r=new FileReader(),m=t=>{const e=$('bkm');if(e){e.hidden=false;e.textContent=t}};r.onload=()=>{try{const o=JSON.parse(r.result),d=o&&o.app==='hamaamen'?o.s:null;if(!d||typeof d!=='object'||!d.P)return m('הקובץ הזה לא גיבוי של MY HOME GYM COACH.');ldS(d);save();S.v=S.setup?'set':'wiz';R();const e=$('bkm');if(e){e.hidden=false;e.textContent='הגיבוי שוחזר.'}}catch(e){m('לא הצלחתי לקרוא את הקובץ.')}};r.onerror=()=>m('לא הצלחתי לקרוא את הקובץ.');r.readAsText(f)}
 const DTL={r0:'מנוחה',f:'כוח',r:'ריצה',fr:'שניהם'};
 function dty(j){const f=S.cal.fit.includes(j),r=S.cal.run.includes(j);return f&&r?'fr':f?'f':r?'r':'r0'}
@@ -1420,7 +1485,8 @@ function settings(){const P=S.P,
   lvl:['רמה',`${seg('lvl',Q[3].o)}<div class="fld"><span>דרגה בתוך הרמה</span><div class="seg" role="group" aria-label="דרגה בתוך הרמה">${[[1,'1 · קל'],[2,'2'],[3,'3 · עצים']].map(x=>`<button class="${sub()===x[0]?'on':''}" aria-pressed="${sub()===x[0]}" data-f="g_sub_${x[0]}" onclick="setP('sub',${x[0]})">${x[1]}</button>`).join('')}</div></div><p class="note">דרגה גבוהה = יותר סטים. הדרגה משתנה לבד לפי המשוב שלך.</p>`],
   goal:['מטרות',goalPick()],
   focus:['דגש',chs('focus',FO)],
-  lim:['להימנע מעומס על',chs('lim',Q[4].o)]},
+  lim:['להימנע מעומס על',chs('lim',Q[4].o)],
+  bug:['דיווח על בעיה',bugUI()]},
  sht=S.sh&&SH[S.sh];
   return `<div ${sht?'inert':''} class="setp">${hd('הגדרות')}
   <section class="sgp" aria-labelledby="plh"><h2 id="plh">התכנית שלך</h2>
@@ -1457,8 +1523,13 @@ function settings(){const P=S.P,
    ${LK('לענות שוב על השאלון','',"S.q=0;S.v='wiz';R()")}
    ${LK('פרטיות ותנאי שימוש','','legalGo()')}
   </div></section>
+  <section class="sgp" aria-labelledby="g6"><h2 id="g6">עזרה ומשוב</h2><div class="sl">
+   ${LK('דיווח על בעיה','',"S.bgs='';sh('bug')")}
+   ${SW('an','שליחת נתוני שימוש אנונימיים',P.an!==0,1,0,'רק ספירות: כמה פתחו את האפליקציה היום, כמה אימונים התחילו והסתיימו, סוג המכשיר. בלי שם, בלי מזהה ובלי נתוני אימון. עוזר לנו להבין מה לשפר.')}
+   ${ADM()?LK('לוח נתונים (בעלים)','',"go('adm')"):''}
+  </div></section>
   <div class="sfoot"><p class="note">האפליקציה לא מחליפה מאמן מוסמך או רופא. בכאב חד עוצרים ומתייעצים.</p>
-  <div class="set" style="border:0">${S.delAsk?`<p class="note">${AU.fb?'למחוק את החשבון ואת כל נתוני האימון מהענן ומהמכשיר?':'למחוק את כל נתוני האימון מהמכשיר הזה?'} אי אפשר לבטל את זה.</p><div class="row"><button class="btn2 grow" onclick="S.delAsk=0;S.delErr='';R()">ביטול</button><button class="btn2 grow" style="color:var(--bad,#e5484d)" onclick="fbDelete()">כן, למחוק</button></div>`:`<button class="dang" onclick="S.delAsk=1;R()">${AU.fb?'מחיקת החשבון והנתונים':'מחיקת כל הנתונים'}</button>`}${S.delErr?`<p class="note" role="alert" style="color:var(--bad)">${esc(S.delErr)}</p>`:''}</div></div></div>
+  <div class="set" style="border:0">${S.delAsk?`<p class="note">${AU.fb?'למחוק את החשבון ואת כל נתוני האימון מהענן ומהמכשיר?':'למחוק את כל נתוני האימון מהמכשיר הזה?'} אי אפשר לבטל את זה.</p><div class="row"><button class="btn2 grow" onclick="S.delAsk=0;S.delErr='';R()">ביטול</button><button class="btn2 grow" style="color:var(--bad,#e5484d)" onclick="fbDelete()">כן, למחוק</button></div>`:`<button class="dang" onclick="S.delAsk=1;if(AU.fb)fbInit().then(fbListen).catch(()=>{});R()">${AU.fb?'מחיקת החשבון והנתונים':'מחיקת כל הנתונים'}</button>`}${S.delErr?`<p class="note" role="alert" style="color:var(--bad)">${esc(S.delErr)}</p>`:''}</div></div></div>
   ${sht?`<div class="shb" onclick="if(event.target===this)shx()"><div class="shp" role="dialog" aria-modal="true" aria-labelledby="shh" onkeydown="if(event.key==='Escape')shx()"><div class="shg" aria-hidden="true"></div><h2 id="shh" tabindex="-1" data-f="shh">${sht[0]}</h2>${sht[1]}<button class="btn" data-f="shok" onclick="shx()">סיום</button></div></div>`:''}`}
 
 /* ---------- assessment ---------- */
@@ -1609,7 +1680,7 @@ const mixA=()=>mfree()||S.P.mus!==0;
 function audioMode(){try{if(navigator.audioSession)navigator.audioSession.type=mixA()?'ambient':'playback'}catch(e){}}
 function ms(){if(!('mediaSession' in navigator)||!w||w.ph==='done'||mixA())return;
   try{const m=navigator.mediaSession;m.metadata=new MediaMetadata({title:cur().name,artist:st().wu?'סט חימום':'סט '+st().s+' מתוך '+cur().set,album:'MY HOME GYM COACH'});m.playbackState='playing';['play','pause','nexttrack'].forEach(a=>m.setActionHandler(a,act));m.setActionHandler('previoustrack',back);try{m.setActionHandler('stop',act)}catch(e){}}catch(e){}}
-function start(k,d,mm,o,lc,sdk){
+function start(k,d,mm,o,lc,sdk){try{TEL.ev('start',k===2?'assess':k===1?'run':'fit')}catch(e){}
   const rwd=k===1&&sdk?(([y,m,d])=>new Date(y,m-1,d).getDay())(String(sdk).split('-').map(Number)):undefined;
   let D=k===2?assessPlan(mm):k===1?runPlan(o,rwd):(plan(mm,lc,sdk?wkMA(sdk):null,sdk?{d,m:(S.sw||{})[sdk]}:null)[d]||[]);if(k===0)D=[...wuFor(D),...D,...cdFor(D)];
   w={D,fi:k===0?d:null,rk:k===1?runKind(runInfo(o,rwd),D):'',Q:steps(D,k),q:0,ph:'work',t:0,tt:0,el:0,t0:Date.now(),end:0,dn:0,fd:{},k:k===1?'run':'fit',as:k===2,res:{},kgs:{},sets:{},tip:0,ask:0};if(k===1)w.rty=runInfo(o,rwd).ty;setT(T0());
@@ -1767,7 +1838,7 @@ function wrestore(){const cmd=wcmd();let o=null;try{o=JSON.parse(localStorage.ge
 addEventListener('hashchange',()=>{if(wcmd()&&w&&w.ph!=='done'&&!w.ask)act()});
 addEventListener('storage',e=>{if(e.key==='fit1wo'&&w&&w.ph!=='done')wlost()});
 function end(ok){clearInterval(tm);gStop();vStop();if(w)w.el=Math.floor((Date.now()-w.t0)/1000);
-  if(ok){w.ask=0;S.log.push({d:Date.now(),min:Math.max(1,Math.round(w.el/60)),n:w.D.length,k:w.k,dk:dk(new Date())});
+  if(ok){w.ask=0;try{TEL.ev('done',(w.as?'assess':w.k)+':'+Math.max(1,Math.round(w.el/60)))}catch(e){}S.log.push({d:Date.now(),min:Math.max(1,Math.round(w.el/60)),n:w.D.length,k:w.k,dk:dk(new Date())});
     // ריצה עם GPS: מרחק, קצב ממוצע, זמן לכל ק״מ ומסלול מקוצר. מסלול נשמר רק ל־20 הריצות האחרונות כדי שהגיבוי לא יתנפח
     if(w.k==='run'&&w.g&&w.g.d>=50){const LE=S.log[S.log.length-1],g=w.g;LE.km=Math.round(g.d/10)/100;if(w.rty)LE.rty=w.rty;LE.pace=Math.round(gAvg());gSegEnd();LE.spl=g.spl.slice();if(g.sg&&g.sg.length)LE.sg=g.sg.slice();LE.rt=rtCut(g.r,150);S.log.filter(l=>l.rt).slice(0,-20).forEach(l=>delete l.rt)}if(w.as)applyAssess(w.res);applyLoads();
     // יומן שבועי: סטים שבוצעו לכל שריר ושיאים; סימון שבוע הקלה; הקלה מוקדמת כשצריך
@@ -2342,7 +2413,7 @@ function fig(n,g,sm){const k=pat(n,g),MU=mus(n,k);
   if(!f3ok())return figSvg(n,g,sm);
   return `<div class="fg3${sm?' sm':''}" data-n="${esc(n)}" data-g="${esc(g||'')}" role="img" aria-label="הדמיית תנועה: ${esc(n)}"></div>${cap}${sm?'':'<p class="cap" style="font-size:12px">גרירה לצדדים מסובבת את הדמות</p>'}`}
 let F3OK=null;
-function f3ok(){if(F3OK!==null)return F3OK;try{const c=document.createElement('canvas');F3OK=!!(window.THREE&&(c.getContext('webgl')||c.getContext('experimental-webgl')))}catch(e){F3OK=false}return F3OK}
+function f3ok(){if(F3OK!==null)return F3OK;try{const c=document.createElement('canvas');F3OK=!!(c.getContext('webgl')||c.getContext('experimental-webgl'))}catch(e){F3OK=false}return F3OK}
 function f3init(){if(F3.r)return true;try{
   const r=new THREE.WebGLRenderer({antialias:true,alpha:true});r.setPixelRatio(Math.min(window.devicePixelRatio||1,2));r.outputEncoding=THREE.sRGBEncoding;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=.9;
   const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,2,.05,30);
@@ -2429,8 +2500,16 @@ function f3mount(){const host=document.querySelector('.fg3');if(!host)return;if(
 const H3={st:0,root:null,B:{},bind:[],surf:null,jnt:null,mw:null,col:null,len:{},palm:{},live:false,key:'',t0:0,scene:null,eq:[],fx:[]};
 const H3MU=['chest','abs','back','glutes','quads','hamstrings','calves','delts','biceps','triceps','forearms'];
 const D2R=Math.PI/180;
-function h3load(){if(H3.st)return;if(!window.THREE||!THREE.GLTFLoader){H3.st=-1;return}H3.st=1;
-  const fail=e=>{console.log('h3 load failed',e&&e.message||e);H3.st=-1;try{f3mount()}catch(x){}};
+// three.js (כ־600KB) נטען רק כשצריך להציג דמות, ולא מעכב את פתיחת האפליקציה
+const THREEJS=['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js','https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js'];
+function h3load(){if(H3.st)return;H3.st=1;if(window.THREE&&THREE.GLTFLoader)return h3load2();
+  ldJs(THREEJS[0]).then(()=>ldJs(THREEJS[1])).then(h3load2,()=>{H3.st=-1;try{f3mount()}catch(x){}})}
+// טעינה מוקדמת ברקע (רק הורדה, בלי עיבוד): כשנכנסים לאימון הדמות מופיעה מהר. לא במצב חיסכון בנתונים או ברשת איטית
+let PF3=0;function pf3d(){if(PF3||H3.st||!f3ok())return;const c=navigator.connection;if(c&&(c.saveData||/2g/.test(c.effectiveType||'')))return;PF3=1;
+  const go=()=>{if(H3.st)return;THREEJS.forEach(u=>fetch(u,{mode:'no-cors'}).catch(()=>{}));['models/body.wasm','models/xbot.wasm'].forEach(u=>fetch(u).catch(()=>{}))};
+  setTimeout(()=>window.requestIdleCallback?requestIdleCallback(go,{timeout:5000}):go(),3000)}
+function h3load2(){h3tmp();
+  const fail=e=>{console.log('h3 load failed',e&&e.message||e);try{TEL.err('3D: '+(e&&e.message||e))}catch(x){}H3.st=-1;try{f3mount()}catch(x){}};
   // skeleton: X Bot rig. Body: the anatomical muscle model (MuscularSystem100, reduced), skinned onto that rig at load time.
   const body=fetch('models/body.wasm').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
   try{new THREE.GLTFLoader().load('models/xbot.wasm',g=>{body.then(bb=>{try{h3prep(g,bb);H3.st=2}catch(e){return fail(e)}try{f3mount()}catch(e){console.log(e)}})},undefined,fail)}catch(e){fail(e)}}
@@ -2501,8 +2580,8 @@ function h3prep(g,bb){const m=g.scene,B=H3.B;m.updateMatrixWorld(true);
     const bm=new THREE.SkinnedMesh(G,mat);bm.frustumCulled=false;bm.castShadow=true;m.add(bm);m.updateMatrixWorld(true);bm.bind(new THREE.Skeleton(bones),bm.matrixWorld);
     H3.surf.visible=false;if(H3.jnt)H3.jnt.visible=false;H3.surf=bm;H3.jnt=null;
     const mw={};H3MU.forEach((k,j)=>{const gi=D.groups.indexOf(k),a=new Float32Array(D.n);for(let i=0;i<D.n;i++)if(D.gid[i]===gi)a[i]=1;mw[k]=a});
-    H3.mw=mw;H3.sh=D.sh;H3.ten=new Uint8Array(D.n);const ti=D.groups.indexOf('tendon');for(let i=0;i<D.n;i++)H3.ten[i]=D.gid[i]===ti?1:0;H3.col=new THREE.BufferAttribute(new Float32Array(D.n*3),3);G.setAttribute('color',H3.col)}catch(e){console.log('body model failed, using X Bot',e);bb=null}}
-  if(!bb){
+    H3.mw=mw;H3.sh=D.sh;H3.ten=new Uint8Array(D.n);const ti=D.groups.indexOf('tendon');for(let i=0;i<D.n;i++)H3.ten[i]=D.gid[i]===ti?1:0;H3.col=new THREE.BufferAttribute(new Float32Array(D.n*3),3);G.setAttribute('color',H3.col)}catch(e){console.log('body model failed, using X Bot',e);try{TEL.err('3D body: '+(e&&e.message||e))}catch(x){}bb=null}}
+  if(!bb){if(H3.surf.geometry.attributes.position.count<100)throw new Error('no body model');
   // muscle membership per vertex (bind pose: facing +Z, left = +X)
   const s=H3.surf,G=s.geometry,P=G.attributes.position,N=G.attributes.normal,SI=G.attributes.skinIndex,SW=G.attributes.skinWeight,bn=s.skeleton.bones.map(b=>b.name.replace(/^mixamorig:?/,'')),n=P.count;
   const mw={};H3MU.forEach(k=>mw[k]=new Float32Array(n));const v=new THREE.Vector3(),nv=new THREE.Vector3();
@@ -2530,7 +2609,7 @@ function h3colourBody(MU){const n=H3.col.count,a=H3.col.array,C=x=>new THREE.Col
   const P=MU[0],S2=MU[1];for(let i=0;i<n;i++){c.copy(H3.ten[i]?ten:mus);S2.forEach(k=>{if(H3.mw[k][i])c.copy(sec)});P.forEach(k=>{if(H3.mw[k][i])c.copy(pri)});if(!H3.ten[i])c.multiplyScalar(.86+H3.sh[i]/255*.28);a[i*3]=c.r;a[i*3+1]=c.g;a[i*3+2]=c.b}H3.col.needsUpdate=true}
 /* ---- pose maths ---- */
 // אם ספריית התלת-ממד לא נטענה (אין רשת / חסימה) האפליקציה ממשיכה לעבוד עם ההדמיה הדו-ממדית
-const _T3=window.THREE,_a=_T3&&new _T3.Vector3(),_b=_T3&&new _T3.Vector3(),_q=_T3&&new _T3.Quaternion(),_q2=_T3&&new _T3.Quaternion(),_q3=_T3&&new _T3.Quaternion();
+let _a,_b,_q,_q2,_q3;function h3tmp(){if(_a||!window.THREE)return;_a=new THREE.Vector3();_b=new THREE.Vector3();_q=new THREE.Quaternion();_q2=new THREE.Quaternion();_q3=new THREE.Quaternion()}
 const h3d=(a,ab,sd)=>{a*=D2R;ab=(ab||0)*D2R;return new THREE.Vector3(Math.sin(a)*Math.cos(ab),-Math.cos(a)*Math.cos(ab),sd*Math.sin(ab))};
 const h3t=a=>{a*=D2R;return new THREE.Vector3(Math.sin(a),Math.cos(a),0)};
 const h3p=k=>H3.B[k].getWorldPosition(new THREE.Vector3());
@@ -2941,35 +3020,75 @@ async function fbUser(u){
 let FBL=0;function fbListen(f){if(FBL)return;FBL=1;f.auth.getRedirectResult().catch(()=>{S.au.err='הכניסה לא הצליחה. אפשר לנסות שוב.';R()});f.auth.onAuthStateChanged(fbUser)}
 function fbStart(){if(!AU.fb&&S.v!=='auth')return;fbInit().then(fbListen).catch(()=>{})}
 
+/* ---------- לוח נתונים לבעל האפליקציה ----------
+   נפתח מההגדרות אחרי שנכנסים פעם אחת לכתובת האתר עם ?admin בסוף, ורק כשמחוברים עם חשבון ה-Google של הבעלים
+   (כללי Firestore מתירים קריאה רק לו). מציג 30 יום אחרונים: פתיחות, אימונים, מכשירים, שגיאות ודיווחים.
+   בכל פתיחה מוחק מסמכים שעברו 90 יום (מדיניות השמירה שבדף הפרטיות). */
+const ADM=()=>{try{if(/[?&]admin\b/.test(location.search))localStorage.setItem('fit1adm','1');return localStorage.getItem('fit1adm')==='1'}catch(e){return false}};
+async function admLoad(){const A=S.ad;try{if(!AU.fb)throw new Error('login');const f=FB||await fbInit();await new Promise(r=>{const un=f.auth.onAuthStateChanged(()=>{un();r()})});
+    const d30=TEL.day(Date.now()-29*864e5);
+    const [st,rp]=await Promise.all([f.db.collection('stats').where('day','>=',d30).limit(20000).get(),f.db.collection('reports').orderBy('t','desc').limit(80).get()]);
+    A.stats=st.docs.map(d=>d.data());A.reps=rp.docs.map(d=>Object.assign({id:d.id},d.data()));A.st='ok';if(S.v==='adm')R();
+    // ניקוי: מה שעבר את תאריך התפוגה
+    const now=new Date();for(const c of ['stats','reports']){try{const old=await f.db.collection(c).where('exp','<',now).limit(400).get();if(!old.empty){const b=f.db.batch();old.docs.forEach(d=>b.delete(d.ref));await b.commit()}}catch(e){}}
+  }catch(e){A.st='err';A.e=e&&e.message==='login'?'צריך להיות מחובר עם חשבון ה-Google של בעל האפליקציה.':/permission|insufficient/i.test(e&&(e.code||e.message)||'')?'אין הרשאה. צריך להיות מחובר עם חשבון הבעלים, ושהכללים המעודכנים יודבקו ב-Firebase.':'הטעינה נכשלה: '+(e&&(e.code||e.message)||'')}
+  if(S.v==='adm')R()}
+function admUI(){const A=S.ad||(S.ad={st:0});if(!A.st){A.st='load';admLoad()}
+  const top=`<header class="top"><button class="ic" onclick="go('set')" aria-label="חזרה">${IC.cr}</button><div class="grow"><div class="eye">30 הימים האחרונים</div><h1>לוח נתונים</h1></div><button class="btn2" onclick="S.ad=null;R()">רענון</button></header>`;
+  if(A.st==='load')return top+'<p class="note">טוען…</p>';
+  if(A.st==='err')return top+`<section class="card"><p class="err" role="alert">${esc(A.e)}</p></section>`;
+  const T=A.stats,days=[];for(let i=29;i>=0;i--)days.push(TEL.day(Date.now()-i*864e5));
+  const cnt=(f)=>T.filter(f).length,op=T.filter(x=>x.k==='open'),today=days[29];
+  const per=days.map(d=>op.filter(x=>x.day===d).length),mx=Math.max(1,...per);
+  const st=k=>cnt(x=>x.k==='start'&&(!k||x.x===k)),dn=k=>cnt(x=>x.k==='done'&&(!k||String(x.x||'').split(':')[0]===k));
+  const pl=['ios','android','desktop','other'].map(p=>[p,op.filter(x=>x.p===p).length]).filter(x=>x[1]),PLN={ios:'אייפון',android:'אנדרואיד',desktop:'מחשב',other:'אחר'};
+  const kp=(l,v,s)=>`<div class="tl" style="cursor:default"><span>${l}</span><b class="n">${v}</b>${s?`<span class="note">${s}</span>`:''}</div>`;
+  const pct=(a,b)=>b?Math.round(a/b*100)+'%':'–';
+  const errs={};A.reps.filter(r=>r.k==='err').forEach(r=>{const g=errs[r.m]||(errs[r.m]={m:r.m,n:0,t:0,v:new Set(),p:new Set(),d:r.d});g.n++;g.t=Math.max(g.t,r.t||0);if(r.v)g.v.add(r.v);if(r.p)g.p.add(r.p)});
+  const EG=Object.values(errs).sort((a,b)=>b.t-a.t),BG=A.reps.filter(r=>r.k==='bug');
+  const when=t=>t?new Date(t).toLocaleString('he-IL',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}):'';
+  return `${top}
+  <section class="card"><div class="tls">${kp('פתיחות היום',per[29])}${kp('ממוצע ליום',Math.round(per.reduce((a,b)=>a+b,0)/30*10)/10)}${kp('מכשירים חדשים',cnt(x=>x.k==='open'&&x.n===1))}${kp('סיימו שאלון',cnt(x=>x.k==='setup'))}${kp('אימונים שהסתיימו',dn(),'מתוך '+st()+' שהתחילו ('+pct(dn(),st())+')')}${kp('מותקנת במסך הבית',pct(cnt(x=>x.k==='open'&&x.i===1),op.length))}</div></section>
+  <section class="card"><h2>פתיחות ביום</h2><div role="img" aria-label="פתיחות ביום, 30 הימים האחרונים. היום: ${per[29]}, שיא: ${mx}" style="display:flex;align-items:flex-end;gap:2px;height:96px;direction:ltr;margin-top:8px">${per.map((v,i)=>`<i title="${days[i]}: ${v}" style="flex:1;height:${Math.max(2,v/mx*100)}%;background:${i===29?'var(--ac)':'var(--run)'};border-radius:3px 3px 0 0;opacity:${v?1:.25}"></i>`).join('')}</div><div class="row note" style="direction:ltr;justify-content:space-between"><span>${days[0].slice(5)}</span><span>${today.slice(5)}</span></div></section>
+  <section class="card"><h2>אימונים לפי סוג</h2>${[['fit','כוח'],['run','ריצה'],['assess','בדיקת רמה']].map(([k,l])=>`<div class="srow"><span class="l">${l}</span><span class="v">${dn(k)} מתוך ${st(k)} (${pct(dn(k),st(k))})</span></div>`).join('')}
+  <h2 style="margin-top:12px">מכשירים</h2>${pl.map(([p,n])=>`<div class="srow"><span class="l">${PLN[p]}</span><span class="v">${n} פתיחות (${pct(n,op.length)})</span></div>`).join('')||'<p class="note">עוד אין נתונים</p>'}</section>
+  <section class="card"><h2>שגיאות (${EG.length})</h2>${EG.length?EG.map(g=>`<details class="er" style="display:block"><summary><b dir="ltr" style="display:block;text-align:left;word-break:break-word">${esc(g.m)}</b><span class="note">${g.n} פעמים · אחרונה ${when(g.t)} · ${[...g.p].join(', ')} · מסך ${esc([...g.v].join(', '))}</span></summary><pre dir="ltr" style="white-space:pre-wrap;font-size:12px;overflow:auto">${esc(g.d||'')}</pre></details>`).join(''):'<p class="note">אין שגיאות. יופי.</p>'}</section>
+  <section class="card"><h2>דיווחים ממשתמשים (${BG.length})</h2>${BG.length?BG.map(r=>`<div class="er" style="display:block"><p>${esc(r.m)}</p><p class="note">${when(r.t)} · ${esc(r.p||'')}${r.v?' · מסך '+esc(r.v):''}${r.em?` · <bdi dir="ltr">${esc(r.em)}</bdi>`:''}</p>${r.d?`<p class="note" dir="ltr" style="text-align:left;font-size:12px">${esc(r.d)}</p>`:''}</div>`).join(''):'<p class="note">עוד אין דיווחים.</p>'}</section>
+  <p class="note">הנתונים אנונימיים ונמחקים אחרי 90 יום.</p>`}
 /* ---------- פרטיות ותנאי שימוש ---------- */
 // כתובת ליצירת קשר שתוצג בדף הפרטיות (למשל מייל). ריק = לא מוצג
 // TODO(maor): כתובת זמנית! להחליף במייל אמיתי לפני השקה לקהל
 const CONTACT='example@example.co.il';
 let LGB='home';function legalGo(){LGB=S.v==='legal'?LGB:S.v;go('legal')}
 // מחיקה מלאה: המסמך בענן, משתמש ה-Google ב-Firebase, וכל מה שנשמר במכשיר
-function wipeLocal(){try{['fit1','fit1auth','fit1w','fit1wo','fit1c','odok'].forEach(k=>localStorage.removeItem(k));sessionStorage.removeItem('fit1auth')}catch(e){}}
-async function fbDelete(){S.delErr='';try{if(AU.fb&&FB){const u=FB.auth.currentUser;await fbDoc().delete();
+function wipeLocal(){try{['fit1','fit1auth','fit1w','fit1wo','fit1c','odok','fit1q','fit1d','fit1an'].forEach(k=>localStorage.removeItem(k));sessionStorage.removeItem('fit1auth')}catch(e){}}
+async function fbDelete(){S.delErr='';
+  // Google מבקשת כניסה טרייה (עד 5 דקות) לפני מחיקת משתמש. חלון האימות נפתח מיד בלחיצה, אחרת ספארי באייפון חוסם אותו
+  let ra=null;try{const u0=FB&&FB.auth.currentUser;if(AU.fb&&u0&&!(Date.now()-Date.parse(u0.metadata.lastSignInTime)<4*60e3))ra=u0.reauthenticateWithPopup(new firebase.auth.GoogleAuthProvider())}catch(e){}
+  try{if(AU.fb){if(ra)await ra;
+  // אם ספריית Firebase עוד לא נטענה (למשל פתחו ישר את ההגדרות), טוענים ומחכים למשתמש. אחרת המחיקה הייתה מוחקת רק את המכשיר והחשבון בענן נשאר
+  const f=FB||await fbInit();await new Promise(r=>{const un=f.auth.onAuthStateChanged(()=>{un();r()})});const u=f.auth.currentUser;if(!u||u.uid!==AU.id)throw new Error('not signed in');await fbDoc().delete();
   // Google מבקשת כניסה טרייה לפני מחיקת משתמש. אם עבר זמן מאז הכניסה, מאמתים שוב ומוחקים
   if(u)try{await u.delete()}catch(e){if(e&&e.code==='auth/requires-recent-login'){await u.reauthenticateWithPopup(new firebase.auth.GoogleAuthProvider());await u.delete()}else throw e}
   try{await FB.auth.signOut()}catch(e){}AU.fb=0}}
-  catch(e){S.delErr='המחיקה לא הושלמה. צריך חיבור לאינטרנט ואישור בחלון של Google. אפשר לנסות שוב.';R();return}
+  catch(e){try{TEL.err('delete account: '+(e&&(e.code||e.message)))}catch(x){}S.delErr='המחיקה לא הושלמה. צריך חיבור לאינטרנט ואישור בחלון של Google. אפשר לנסות שוב.';R();return}
   S.delAsk=0;wipeLocal();location.reload()}
 // שם המפעיל (אדם או עסק) שיוצג בדף הפרטיות. ריק = "מפעיל האפליקציה"
 // TODO(maor): להוסיף שם מלא או שם עסק. החוק באירופה מחייב לציין מי אחראי למידע
 const OWNER='';
 function legal(){const li=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`,who=OWNER?esc(OWNER):'מפעיל האפליקציה';
-  return `<header class="top"><button class="ic" onclick="go(LGB)" aria-label="חזרה">${IC.cr}</button><div class="grow"><div class="eye">עודכן לאחרונה: 30 בנובמבר 2026</div><h1>פרטיות ותנאי שימוש</h1></div></header>
+  return `<header class="top"><button class="ic" onclick="go(LGB)" aria-label="חזרה">${IC.cr}</button><div class="grow"><div class="eye">עודכן לאחרונה: 9 בדצמבר 2026</div><h1>פרטיות ותנאי שימוש</h1></div></header>
   <section class="card lg"><h2>הבהרה חשובה</h2>
   <p>MY HOME GYM COACH הוא כלי עזר לאימון עצמי בבית. הוא <b>אינו מאמן כושר מוסמך, פיזיותרפיסט או רופא</b>, ואינו מחליף ייעוץ או ליווי מקצועי. התכניות, המשקלים המוצעים וההדמיות הם הערכה כללית שמבוססת על הפרטים שהוזנו, והם נוצרים אוטומטית בלי בדיקה של איש מקצוע.</p>
   ${li(['לפני שמתחילים, מומלץ להתייעץ עם רופא. במיוחד חשוב לעשות זאת כשיש מצב רפואי, פציעה, הריון, או אחרי תקופה ארוכה בלי פעילות.','בזמן אימון עוצרים מיד כשמופיעים כאב חד, סחרחורת, קוצר נשימה חריג או לחץ בחזה.','כדאי לבדוק שהציוד תקין ויציב, ולהתאמן במקום בטוח ומרווח. זיהוי הציוד מתמונה הוא הערכה, וכדאי לוודא שהציוד והמשקל נכונים.','השימוש באפליקציה, בתרגילים ובציוד הוא באחריות המשתמש בלבד. מפעילי האפליקציה אינם אחראים לפציעה, לנזק או לכל תוצאה של השימוש בה, ככל שהחוק מתיר.','האפליקציה מיועדת לגילאי 16 ומעלה. מתחת לגיל 18 משתמשים בה רק בהסכמת הורה.'])}</section>
   <section class="card lg"><h2>איזה מידע נשמר</h2>
-  ${li(['<b>כאורח:</b> נתוני האימון נשמרים רק בדפדפן במכשיר הזה, ולא נשלחים אלינו.','<b>עם חשבון Google:</b> נשמרים השם, כתובת המייל ומזהה החשבון, וגם נתוני האימון: פרופיל, ציוד, תכנית, משקלים, היסטוריה והערות. המידע נשמר בשירות Google Firebase, בשרתים באירופה (בלגיה).','<b>מידע על הגוף והבריאות:</b> גיל, גובה, משקל גוף, ומגבלות או כאבים שמסמנים. זה מידע רגיש, ולכן מזינים אותו רק אם רוצים, והוא משמש רק להתאמת האימון. אפשר להשאיר שדות ריקים, והתכנית תהיה פחות מותאמת.','<b>תמונות לזיהוי ציוד:</b> באתר, התמונה מעובדת בתוך המכשיר ולא נשלחת לשום מקום ולא נשמרת. בגרסה שפועלת בתוך Claude, התמונה נשלחת ל-Claude (חברת Anthropic) לצורך הזיהוי בלבד.','<b>מיקום בריצה:</b> רק בזמן אימון ריצה ורק אחרי שמאשרים הרשאת מיקום. ממנו מחושבים מרחק וקצב, ונשמר מסלול מקוצר של 20 הריצות האחרונות (באותו מקום כמו שאר הנתונים). מחוץ לריצה לא נאסף מיקום.','<b>מה לא נאסף:</b> אין אנשי קשר, אין עוגיות פרסום ואין כלי מעקב או סטטיסטיקה.'])}</section>
+  ${li(['<b>כאורח:</b> נתוני האימון נשמרים רק בדפדפן במכשיר הזה, ולא נשלחים אלינו.','<b>עם חשבון Google:</b> נשמרים השם, כתובת המייל ומזהה החשבון, וגם נתוני האימון: פרופיל, ציוד, תכנית, משקלים, היסטוריה והערות. המידע נשמר בשירות Google Firebase, בשרתים באירופה (בלגיה).','<b>מידע על הגוף והבריאות:</b> גיל, גובה, משקל גוף, ומגבלות או כאבים שמסמנים. זה מידע רגיש, ולכן מזינים אותו רק אם רוצים, והוא משמש רק להתאמת האימון. אפשר להשאיר שדות ריקים, והתכנית תהיה פחות מותאמת.','<b>תמונות לזיהוי ציוד:</b> באתר, התמונה מעובדת בתוך המכשיר ולא נשלחת לשום מקום ולא נשמרת. בגרסה שפועלת בתוך Claude, התמונה נשלחת ל-Claude (חברת Anthropic) לצורך הזיהוי בלבד.','<b>מיקום בריצה:</b> רק בזמן אימון ריצה ורק אחרי שמאשרים הרשאת מיקום. ממנו מחושבים מרחק וקצב, ונשמר מסלול מקוצר של 20 הריצות האחרונות (באותו מקום כמו שאר הנתונים). מחוץ לריצה לא נאסף מיקום.','<b>סטטיסטיקת שימוש אנונימית:</b> רק ספירות: פתיחה של האפליקציה (פעם ביום), סיום השאלון, התחלה וסיום של אימון, סוג המכשיר (אייפון, אנדרואיד או מחשב) והאם האפליקציה מותקנת במסך הבית. בלי שם, בלי מזהה, בלי נתוני אימון, ובלי שמירה של כתובת IP אצלנו. אפשר לכבות בהגדרות ← ״שליחת נתוני שימוש אנונימיים״.','<b>דיווחי תקלות:</b> כשמשהו נכשל באפליקציה, נשלחים לבד תיאור התקלה, המסך שבו קרתה וסוג הדפדפן, בלי נתוני אימון ובלי מזהה. כששולחים ״דיווח על בעיה״ נשמר גם מה שכתבת, ורק אם סימנת, גם כתובת המייל כדי לחזור אליך.','<b>מה לא נאסף:</b> אין אנשי קשר, אין עוגיות, אין פרסומות ואין כלי מעקב של חברות אחרות.'])}</section>
   <section class="card lg"><h2>למה משתמשים במידע</h2>
-  ${li(['כדי לבנות תכנית אימון, לעקוב אחרי ההתקדמות ולסנכרן בין מכשירים. זה הבסיס לעיבוד: הפעלת השירות שביקשת.','את המידע הרגיש על הגוף והבריאות מעבדים רק על סמך ההסכמה שלך, שניתנת כשמזינים אותו. אפשר לבטל אותה בכל רגע: מוחקים את השדה, או את כל החשבון.','אין באפליקציה פרסומות. לא מוכרים מידע, לא משתמשים בו לשיווק ולא בונים ממנו פרופיל לגורם אחר.'])}</section>
+  ${li(['כדי לבנות תכנית אימון, לעקוב אחרי ההתקדמות ולסנכרן בין מכשירים. זה הבסיס לעיבוד: הפעלת השירות שביקשת.','את המידע הרגיש על הגוף והבריאות מעבדים רק על סמך ההסכמה שלך, שניתנת כשמזינים אותו. אפשר לבטל אותה בכל רגע: מוחקים את השדה, או את כל החשבון.','סטטיסטיקה אנונימית ודיווחי תקלות: כדי לגלות תקלות מהר ולהבין מה לשפר (אינטרס לגיטימי). אפשר לכבות את הסטטיסטיקה בהגדרות.','אין באפליקציה פרסומות. לא מוכרים מידע, לא משתמשים בו לשיווק ולא בונים ממנו פרופיל לגורם אחר.'])}</section>
   <section class="card lg"><h2>מי עוד נוגע במידע</h2>
-  ${li(['<b>Google Firebase:</b> כניסה עם Google ושמירת החשבון. Google היא ספק שמעבד את המידע בשבילנו, לפי התנאים שלה, ועשויה לטפל בו גם מחוץ לאירופה במסגרת ההגנות שהחוק דורש.','<b>GitHub Pages:</b> אירוח האתר. כמו בכל אתר, השרת רואה כתובת IP ופרטי דפדפן.','<b>שירותי הורדה של ספריות וגופנים:</b> Google Fonts, Google gstatic (קוד הכניסה), cdnjs, jsDelivr, ו-Hugging Face (מודל זיהוי הציוד, רק כשמשתמשים בסריקה). הם מקבלים כתובת IP בזמן ההורדה, ולא את נתוני האימון.','<b>OpenStreetMap (קרן OSM, בריטניה):</b> אריחי המפה בסיכום הריצה. בתצוגת תלת־ממד (רק כשלוחצים עליה) גם גבהי השטח מ־AWS Terrain Tiles (Amazon) ובניינים מ־OpenFreeMap, באותו אופן. השרת מקבל כתובת IP ואת האזור שמוצג על המפה, ולכן יכול להסיק בערך איפה רצת. המסלול עצמו ונתוני האימון לא נשלחים. אפשר לכבות בהגדרות ← ״מסלול על מפה״.','מסירה לרשויות תיעשה רק אם החוק מחייב.'])}</section>
+  ${li(['<b>Google Firebase:</b> כניסה עם Google ושמירת החשבון. Google היא ספק שמעבד את המידע בשבילנו, לפי התנאים שלה, ועשויה לטפל בו גם מחוץ לאירופה במסגרת ההגנות שהחוק דורש. גם הסטטיסטיקה האנונימית ודיווחי התקלות נשמרים שם.','<b>GitHub Pages:</b> אירוח האתר. כמו בכל אתר, השרת רואה כתובת IP ופרטי דפדפן.','<b>שירותי הורדה של ספריות וגופנים:</b> Google Fonts, Google gstatic (קוד הכניסה), cdnjs, jsDelivr, ו-Hugging Face (מודל זיהוי הציוד, רק כשמשתמשים בסריקה). הם מקבלים כתובת IP בזמן ההורדה, ולא את נתוני האימון.','<b>OpenStreetMap (קרן OSM, בריטניה):</b> אריחי המפה בסיכום הריצה. בתצוגת תלת־ממד (רק כשלוחצים עליה) גם גבהי השטח מ־AWS Terrain Tiles (Amazon) ובניינים מ־OpenFreeMap, באותו אופן. השרת מקבל כתובת IP ואת האזור שמוצג על המפה, ולכן יכול להסיק בערך איפה רצת. המסלול עצמו ונתוני האימון לא נשלחים. אפשר לכבות בהגדרות ← ״מסלול על מפה״.','מסירה לרשויות תיעשה רק אם החוק מחייב.'])}</section>
   <section class="card lg"><h2>כמה זמן המידע נשמר</h2>
-  ${li(['בחשבון: כל עוד החשבון קיים. כשמוחקים את החשבון, הנתונים נמחקים מהענן מיד.','במכשיר: עד שמתנתקים, מוחקים את נתוני הדפדפן או מסירים את האפליקציה.'])}</section>
+  ${li(['בחשבון: כל עוד החשבון קיים. כשמוחקים את החשבון, הנתונים נמחקים מהענן מיד.','במכשיר: עד שמתנתקים, מוחקים את נתוני הדפדפן או מסירים את האפליקציה.','סטטיסטיקה אנונימית ודיווחי תקלות: עד 90 יום, ואז נמחקים.'])}</section>
   <section class="card lg"><h2>הזכויות שלך</h2>
   ${li(['<b>לעיין ולקבל עותק:</b> בהגדרות ← ״שמור גיבוי״ יורד קובץ עם כל הנתונים. אפשר להעביר אותו גם לשירות אחר.','<b>לתקן:</b> כל פרט אפשר לשנות בעצמך באפליקציה.','<b>למחוק:</b> בהגדרות ← ״מחיקת החשבון והנתונים״ (או ״מחיקת כל הנתונים״ כאורח). המחיקה כוללת את הנתונים בענן, את החשבון אצלנו ב-Firebase ואת מה שנשמר במכשיר.','<b>לבטל הסכמה או להתנגד לשימוש:</b> מוחקים את המידע או את החשבון, או פונים אלינו.','בקשה שלא מסתדרת באפליקציה עצמה, פונים אלינו ונענה תוך 30 יום.','אפשר גם להתלונן לרשות להגנת הפרטיות בישראל, או לרשות הגנת המידע במדינה באירופה שבה גרים.'])}</section>
   <section class="card lg"><h2>אבטחה</h2>
@@ -3000,7 +3119,7 @@ document.addEventListener('click',e=>{const sm=e.target.closest&&e.target.closes
 const CV=1;
 const cnLocal=()=>{try{return JSON.parse(localStorage.getItem('fit1c')||'null')}catch(e){return null}};
 const consOk=()=>{const c=S.cn||cnLocal();return !!(c&&c.v>=CV)};
-function consGo(){const c={v:CV,at:Date.now()};S.cn=c;try{localStorage.setItem('fit1c',JSON.stringify(c))}catch(e){}save();R()}
+function consGo(){const c={v:CV,at:Date.now()};S.cn=c;try{localStorage.setItem('fit1c',JSON.stringify(c))}catch(e){}save();R();try{TEL.open(!!AU.u)}catch(e){}}
 function consUI(){return `<div class="auth"><div class="brand">${LG(84)}<div class="wm" role="heading" aria-level="1"><b>MY HOME GYM</b><small>COACH</small></div></div>
   <section class="card lg"><h2>לפני שמתחילים</h2><p>כדי להתאים לך אימון, האפליקציה שומרת פרטים כמו גיל, גובה, משקל ומגבלות גופניות. זה מידע על הבריאות, ולכן צריך את ההסכמה שלך.</p>
   <label class="cns"><input type="checkbox" id="cnb" onchange="$('cng').disabled=!this.checked"><span>קראתי ואני מסכים/ה ל<button class="ghost lk" onclick="event.preventDefault();legalGo()">תנאי השימוש ולמדיניות הפרטיות</button>, ולשמירת מידע על הגוף והבריאות שלי לצורך התאמת האימון.</span></label></section>
@@ -3009,6 +3128,17 @@ function consUI(){return `<div class="auth"><div class="brand">${LG(84)}<div cla
 
 /* ---------- render ---------- */
 function go(v){S.v=v;S.sh=0;S.inf='';R()}
+// אם מסך נכשל בבנייה: מסך חירום במקום מסך ריק או קפוא. השגיאה כבר נשלחה לניטור
+function crashUI(){const v=S.v;return `<div class="auth"><div class="brand">${LG(64)}</div><section class="card lg"><h1>משהו השתבש במסך הזה</h1><p class="note">שלחנו לעצמנו דיווח על התקלה. הנתונים והאימונים שלך שמורים.</p></section>
+<button class="btn" onclick="S.sh=0;S.v=S.setup?'home':'wiz';R()">חזרה למסך הראשי</button>${v!=='set'?`<button class="btn2" onclick="S.v='set';S.bgs='';S.sh='bug';R()">לספר לנו מה קרה</button>`:''}</div>`}
+async function bugGo(){const t=$('bgt'),tx=(t?t.value:'').trim();S.bgt=t?t.value:'';if(tx.length<3){S.bgs='empty';R();return}
+  const d=$('bgd'),e=$('bge');S.bgs='busy';R();let r=false;try{r=await TEL.bug(tx,!d||d.checked,e&&e.checked&&AU.em?AU.em:'')}catch(x){}
+  S.bgs=r===true?'ok':r==='q'?'q':'fail';if(r)S.bgt='';R()}
+const BGM={empty:'כדאי לכתוב בכמה מילים מה קרה.',busy:'שולח…',ok:'תודה! הדיווח נשלח, ונבדוק אותו.',q:'אין חיבור כרגע. הדיווח יישלח לבד כשהאינטרנט יחזור.',fail:'השליחה לא הצליחה. אפשר לנסות שוב בעוד כמה דקות.'};
+function bugUI(){return `<p class="note">מה קרה, ומה ניסית לעשות? כל פרט עוזר לתקן מהר.</p><textarea id="bgt" rows="5" maxlength="2000" aria-label="תיאור הבעיה" placeholder="למשל: בסוף הריצה המפה לא הופיעה">${esc(S.bgt||'')}</textarea>
+<label class="cns"><input type="checkbox" id="bgd" checked><span>לצרף פרטים טכניים: סוג המכשיר והדפדפן, המסך הנוכחי ושגיאות אחרונות. בלי נתוני אימון.</span></label>
+${AU.em?`<label class="cns"><input type="checkbox" id="bge"><span>אפשר לחזור אליי במייל <bdi dir="ltr">${esc(AU.em)}</bdi></span></label>`:''}
+<button class="btn2" data-f="bgsend" onclick="bugGo()" ${S.bgs==='busy'?'disabled':''}>שליחת הדיווח</button>${S.bgs?`<p class="note" role="status"${S.bgs==='fail'||S.bgs==='empty'?' style="color:var(--bad)"':''}>${BGM[S.bgs]}</p>`:''}`}
 function nav(){const o=document.querySelector('nav');if(o)o.remove();
   if(['wiz','work','auth','assess','legal'].includes(S.v)||(S.v==='equip'&&S.first))return;
   const h=document.createElement('nav');h.setAttribute('aria-label','ניווט');
@@ -3016,9 +3146,9 @@ function nav(){const o=document.querySelector('nav');if(o)o.remove();
   document.body.appendChild(h)}
 let lk=null;
 // טווחי מספרים (6–10) מתהפכים בטקסט מימין לשמאל; עוטפים אותם כבידוד LTR
-const nr=h=>h.replace(/(\d+(?:\.\d+)?)–(\d+(?:\.\d+)?)/g,'\u2066$1–$2\u2069');
-function R(){const fa=document.activeElement,fk=S.fx||(fa&&fa.dataset&&fa.dataset.f);S.fx=null;const y=window.scrollY,k=S.v+(S.v==='wiz'?':'+S.q:'')+(S.v==='work'&&w?':'+w.q+w.ph:'');$('app').innerHTML=nr((!consOk()&&!['auth','legal','work'].includes(S.v)?consUI:({wiz,home,equip,set:settings,work,assess,auth,legal})[S.v])());nav();try{f3mount()}catch(e){};try{whInit()}catch(e){};wsave();window.scrollTo(0,k===lk?y:0);if(!fk&&lk!==null&&k!==lk){const h=document.querySelector('#app h1,#app [role=heading]');if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}}if(fk&&k===lk){const fe=document.querySelector(`[data-f="${fk}"]`);if(fe)fe.focus({preventScroll:true})}lk=k}
-wrestore();R();resume();
+const nr=h=>h.replace(/(\d+(?:[.:]\d+)?)–(\d+(?:[.:]\d+)?)/g,'\u2066$1–$2\u2069');
+function R(){const fa=document.activeElement,fk=S.fx||(fa&&fa.dataset&&fa.dataset.f);S.fx=null;const y=window.scrollY,k=S.v+(S.v==='wiz'?':'+S.q:'')+(S.v==='work'&&w?':'+w.q+w.ph:'');let h;try{h=(!consOk()&&!['auth','legal','work'].includes(S.v)?consUI:({wiz,home,equip,set:settings,work,assess,auth,legal,adm:admUI})[S.v]||home)()}catch(e){try{TEL.err('render '+S.v+': '+(e&&e.message),e&&e.stack)}catch(x){}h=crashUI()}$('app').innerHTML=nr(h);nav();try{f3mount()}catch(e){};try{whInit()}catch(e){};try{if(S.v==='home')pf3d()}catch(e){};wsave();window.scrollTo(0,k===lk?y:0);if(!fk&&lk!==null&&k!==lk){const h=document.querySelector('#app h1,#app [role=heading]');if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}}if(fk&&k===lk){const fe=document.querySelector(`[data-f="${fk}"]`);if(fe)fe.focus({preventScroll:true})}lk=k}
+wrestore();R();resume();try{TEL.setOn(S.P.an!==0);if(consOk())TEL.open(!!AU.u)}catch(e){}
 /* PWA: התקנה למסך הבית ועבודה בלי אינטרנט. בודקים עדכון בכל פעם שחוזרים לאפליקציה */
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(r=>{document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{})})}
 </script>
