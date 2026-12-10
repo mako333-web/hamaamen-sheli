@@ -2766,7 +2766,7 @@ function h3rotW(bk,axis,ang){const b=H3.B[bk];_q.setFromAxisAngle(axis,ang*D2R);
 function h3ik(S,up,lo,end,T,pole){const sP=h3p(S+up),L1=H3.len[S+up],L2=H3.len[S+lo],d=T.clone().sub(sP);let D=d.length();D=Math.min(Math.max(D,Math.abs(L1-L2)+1e-3),L1+L2-1e-3);const dh=d.normalize();
   const ca=(L1*L1+D*D-L2*L2)/(2*L1*D),sa=Math.sqrt(Math.max(0,1-ca*ca));let ph=pole.clone().addScaledVector(dh,-pole.dot(dh));if(ph.lengthSq()<1e-6)ph.set(1,0,0);ph.normalize();
   const E=sP.clone().addScaledVector(dh,ca*L1).addScaledVector(ph,sa*L1);h3aim(S+up,S+lo,E.clone().sub(sP));h3aim(S+lo,S+end,sP.addScaledVector(dh,D).sub(h3p(S+lo)))}
-const H3DEF={t:0,sp:0,hd:0,tw:0,ln:0,sh:0,R:[0,0,5,0],L:[0,0,5,0],aR:[0,0,9,4,0],aL:[0,0,9,4,0],g:.35,air:0};
+const H3DEF={t:0,sp:0,hd:0,tw:0,ln:0,sh:0,wf:0,R:[0,0,5,0],L:[0,0,5,0],aR:[0,0,9,4,0],aL:[0,0,9,4,0],g:.35,air:0};
 function h3mix(A,B,e){const o={};for(const k in H3DEF){const a=A[k],b=B[k];if(Array.isArray(a))o[k]=a.map((x,i)=>x==null||b[i]==null?(e<.5?x:b[i]):x+(b[i]-x)*e);else o[k]=a+(b-a)*e}return o}
 function h3norm(p){const o={};for(const k in H3DEF){let v=p[k];if(v==null){if(k[0]==='a'&&k.length===2&&p.a)v=p.a;else if((k==='R'||k==='L')&&p.l)v=p.l}if(v==null)v=H3DEF[k];o[k]=Array.isArray(v)?H3DEF[k].map((d,i)=>v[i]!==undefined?v[i]:d):v}if(p.fR!==undefined)o.R[3]=p.fR;if(p.fL!==undefined)o.L[3]=p.fL;return o}
 function h3pose(P){const B=H3.B;H3.bind.forEach(([b,q])=>b.quaternion.copy(q));H3.root.position.set(0,0,0);H3.root.rotation.set(0,0,0);H3.root.updateMatrixWorld(true);
@@ -2781,23 +2781,27 @@ function h3pose(P){const B=H3.B;H3.bind.forEach(([b,q])=>b.quaternion.copy(q));H
     h3aim(S+'UpLeg',S+'Leg',h3d(l[0],l[2],sd));h3aim(S+'Leg',S+'Foot',h3d(l[1],l[2]*.6,sd));
     const fa=(l[3]==null?l[1]+90:90+l[3])-39;h3aim(S+'Foot',S+'ToeBase',h3d(fa,6,sd));
     const yq=P.tw?new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),-P.tw*D2R):null,Y=v=>yq?v.applyQuaternion(yq):v;h3aim(S+'Arm',S+'ForeArm',Y(h3d(a[0],a[2],sd)));h3aim(S+'ForeArm',S+'Hand',Y(h3d(a[1],a[3],sd)));h3twist(S+'ForeArm',S+'Hand',sd*a[4]);
+    // wf = כיפוף/פשיטה של שורש כף היד (כפיפות שורש כף יד): סיבוב היד סביב ציר המפרקים
+    if(P.wf){const c=h3gc(S);h3rotW(S+'Hand',c.ax,P.wf*sd)}
     h3grip(S,P.g)});
   // תנוחות בצד (פלאנק צידי): הגוף נבנה עומד ואז מוטה על הצד סביב ציר הקדימה
   if(H3.mo&&H3.mo.roll){H3.root.rotation.x=H3.mo.roll*D2R;H3.root.updateMatrixWorld(true)}}
 function h3grip(S,g){const B=H3.B,hq=B[S+'Hand'].getWorldQuaternion(new THREE.Quaternion()),pn=H3.palm[S].clone().applyQuaternion(hq);
   ['Index','Middle','Ring','Pinky','Thumb'].forEach(F=>{for(let i=1;i<=3;i++){const k=S+'Hand'+F+i,c=S+'Hand'+F+(i+1),b=B[k];if(!b||!B[c])continue;b.getWorldPosition(_a);B[c].getWorldPosition(_b);const d=_b.sub(_a).normalize(),ax=new THREE.Vector3().crossVectors(d,pn);if(ax.lengthSq()<1e-6)continue;ax.normalize();
     const ang=(F==='Thumb'?(i===1?.35:.6):i===1?.9:1.1)*g*62;h3rotW(k,ax,ang)}})}
-const H3CT={foot:['Foot',.082],toe:['ToeBase',.012],toe2:['Toe_End',.012],hand:['Hand',.03],fing:['HandMiddle2',.012],knee:['Leg',.06],elbow:['ForeArm',.045]};
+const H3CT={foot:['Foot',.082],toe:['ToeBase',.012],toe2:['Toe_End',.012],hand:['Hand',.03],dbh:['Hand',.1],fing:['HandMiddle2',.012],knee:['Leg',.06],elbow:['ForeArm',.045]};
 const H3CT1={hip:['Hips',.11],back:['Spine2',.11],head:['Head',.1],low:['Spine',.11]};
 function h3cpts(ct){const o=[];ct.forEach(c=>{if(H3CT1[c])o.push([h3p(H3CT1[c][0]),H3CT1[c][1]]);else if(H3CT[c])['Right','Left'].forEach(S=>o.push([h3p(S+H3CT[c][0]),H3CT[c][1]]));else if(/^[RL]/.test(c)&&H3CT[c.slice(1)]){const q=H3CT[c.slice(1)];o.push([h3p((c[0]==='R'?'Right':'Left')+q[0]),q[1]])}});return o}
 function h3jp(j){if(H3CT1[j])return h3p(H3CT1[j][0]);if(/^[RL]/.test(j)&&H3CT[j.slice(1)]){return h3p((j[0]==='R'?'Right':'Left')+H3CT[j.slice(1)][0])}const c=H3CT[j]||['Foot'];return h3p('Right'+c[0]).add(h3p('Left'+c[0])).multiplyScalar(.5)}
 function h3bsq(){const n2=h3p('Neck'),s2=h3p('Spine2'),u=n2.clone().sub(s2).normalize();return s2.lerp(n2,.75).addScaledVector(new THREE.Vector3(-u.y,u.x,0),.11)}
+// מיקום המוט: על הגב העליון (סקוואט), על הכתפיים מקדימה (סקוואט חזיתי), או בקפל הירך (היפ תראסט)
+function h3barP(k){if(k==='back')return h3bsq();const n2=h3p('Neck'),s2=h3p('Spine2'),hp=h3p('Hips'),u=n2.clone().sub(hp).normalize(),f=new THREE.Vector3(u.y,-u.x,0);if(k==='front')return s2.lerp(n2,.85).addScaledVector(f,.1);return hp.addScaledVector(f,.15).addScaledVector(u,-.04)}
 function h3gc(S){const B=H3.B,h=h3p(S+'Hand'),m=h3p(S+'HandMiddle1'),q=B[S+'Hand'].getWorldQuaternion(new THREE.Quaternion()),pn=H3.palm[S].clone().applyQuaternion(q);return{p:h.lerp(m,.75).addScaledVector(pn,.035),ax:h3p(S+'HandIndex1').sub(h3p(S+'HandPinky1')).normalize(),pn,dir:m.sub(h3p(S+'Hand')).normalize()}}
 /* ---- motions: keyframes in degrees (world angles; t = torso pitch, legs [thigh, shin, spread, foot], arms [upper, fore, spread, fore-spread, twist]) ---- */
 const H3MO={
  squat:{k:[{a:[12,14,12,5],hd:0,g:.2},{t:40,hd:-28,l:[82,-28,14,0],a:[84,88,12,4],g:.2}],d:[1.5,1.1],h:[.35,.2],pin:'foot',ct:['foot','toe']},
- goblet:{k:[{a:[28,168,6,-38],g:1},{t:30,hd:-22,l:[84,-30,16,0],a:[52,175,10,-34],g:1}],d:[1.5,1.1],h:[.35,.2],pin:'foot',ct:['foot','toe']},
- bbsquat:{k:[{a:[-38,172,60,-22],g:1},{t:42,hd:-30,l:[80,-28,14,0],a:[-6,200,60,-22],g:1}],d:[1.5,1.1],h:[.35,.2],pin:'foot',ct:['foot','toe']},
+ goblet:{k:[{a:[24,160,8,-36],g:1},{t:30,hd:-22,l:[84,-30,16,0],a:[46,166,10,-32],g:1}],d:[1.5,1.1],h:[.35,.2],pin:'foot',ct:['foot','toe']},
+ bbsquat:{k:[{a:[-38,172,60,-22],g:1},{t:42,hd:-30,l:[80,-28,14,0],a:[-6,200,60,-22],g:1}],d:[1.5,1.1],h:[.35,.2],pin:'foot',ct:['foot','toe'],bback:1},
  trxsquat:{k:[{t:6,a:[72,76,10,4],g:1},{t:22,hd:-15,l:[90,-25,14,0],a:[86,92,10,4],g:1}],d:[1.5,1.1],h:[.35,.2],pin:'foot',ct:['foot','toe'],trx:'hands'},
  bandsquat:{k:[{a:[22,162,22,-12],g:1},{t:38,hd:-26,l:[82,-28,14,0],a:[48,170,22,-12],g:1}],d:[1.5,1.1],h:[.35,.2],pin:'foot',ct:['foot','toe']},
  lunge:{k:[{R:[30,0,6,0],L:[-24,-42,6,-34],a:[0,0,9,3]},{t:4,hd:-6,R:[84,-6,6,0],L:[-6,-96,6,-36],a:[0,0,9,3]}],d:[1.4,1.1],h:[.3,.2],pin:'Rfoot',ct:['foot'],lockF:'L',cam:72},
@@ -2829,14 +2833,14 @@ const H3MO={
  ohpress:{k:[{a:[18,180,72,0,0],g:1},{a:[178,180,16,4,0],g:1}],d:[1.1,1.4],h:[.3,.2],pin:'foot',ct:['foot','toe'],cam:40},
  ohpress1:{k:[{aR:[18,180,72,0,0],aL:[0,0,9,4,0],g:1},{aR:[178,180,16,4,0],aL:[0,0,9,4,0],g:1}],d:[1.1,1.4],h:[.3,.2],pin:'foot',ct:['foot','toe'],cam:40},
  bbpress:{k:[{a:[42,178,32,-12,0],g:1},{a:[178,180,14,4,0],g:1,hd:4}],d:[1.1,1.4],h:[.3,.2],pin:'foot',ct:['foot','toe'],cam:45},
- ohext:{k:[{a:[176,180,8,-14,0],g:1},{a:[172,-18,8,-16,0],g:1}],d:[1.4,1.1],h:[.3,.2],pin:'foot',ct:['foot','toe'],cam:75},
- curl:{k:[{a:[0,2,9,4,-80],g:1},{a:[4,148,9,0,-80],g:1}],d:[1,1.5],h:[.2,.3],pin:'foot',ct:['foot','toe'],cam:45},
+ ohext:{k:[{a:[170,180,8,-14,0],g:1},{a:[164,300,10,-14,0],hd:-10,g:1}],d:[1.4,1.1],h:[.3,.2],pin:'foot',ct:['foot','toe'],cam:75},
+ curl:{k:[{a:[8,10,8,18,-80],g:1},{a:[4,148,9,0,-80],g:1}],d:[1,1.5],h:[.2,.3],pin:'foot',ct:['foot','toe'],cam:45},
  row1:{k:[{t:76,hd:-30,R:[-4,-6,6,0],L:[24,-14,6,0],aL:[4,4,6,0,90],aR:[0,0,10,0,0],g:1},{t:76,hd:-30,R:[-4,-6,6,0],L:[24,-14,6,0],aL:[4,4,6,0,90],aR:[-72,-6,10,0,0],g:1}],d:[1,1.4],h:[.2,.3],pin:'foot',ct:['foot','toe'],lockH:'L',bench:'Lhand',cam:65},
  bentrow:{k:[{t:56,hd:-28,l:[24,-10,8,0],a:[0,0,14,2,0],g:1},{t:56,hd:-28,l:[24,-10,8,0],a:[-70,-6,24,0,0],g:1}],d:[1,1.4],h:[.2,.3],pin:'foot',ct:['foot','toe'],cam:65},
  bbrow:{k:[{t:56,hd:-28,l:[24,-10,8,0],a:[0,0,18,-2,90],g:1},{t:56,hd:-28,l:[24,-10,8,0],a:[-66,-8,24,-2,90],g:1}],d:[1,1.4],h:[.2,.3],pin:'foot',ct:['foot','toe'],cam:65},
- rdl:{k:[{a:[4,4,7,-3,90],g:1},{t:72,hd:-30,l:[14,-2,6,0],a:[0,0,8,-3,90],g:1}],d:[1.6,1.1],h:[.3,.2],pin:'foot',ct:['foot','toe'],cam:70},
- rdl1:{k:[{a:[4,4,7,-3,90],g:1,L:[-6,-12,5,null]},{t:84,hd:-30,R:[10,-4,6,0],L:[-92,-94,6,null],a:[0,0,8,-3,90],g:1}],d:[1.6,1.1],h:[.3,.3],pin:'Rfoot',ct:['Rfoot','Rtoe'],cam:72},
- deadlift:{k:[{a:[4,4,10,0,90],g:1},{t:52,hd:-30,l:[64,-24,10,0],a:[0,0,10,0,90],g:1}],d:[1.6,1.1],h:[.3,.3],pin:'foot',ct:['foot','toe'],cam:70},
+ rdl:{k:[{a:[13,13,2,-8,90],g:1},{t:72,hd:-30,l:[14,-2,6,0],a:[0,0,8,-3,90],g:1}],d:[1.6,1.1],h:[.3,.2],pin:'foot',ct:['foot','toe'],cam:70},
+ rdl1:{k:[{a:[13,13,2,-8,90],g:1,L:[-6,-12,5,null]},{t:84,hd:-30,R:[10,-4,6,0],L:[-92,-94,6,null],a:[0,0,8,-3,90],g:1}],d:[1.6,1.1],h:[.3,.3],pin:'Rfoot',ct:['Rfoot','Rtoe'],cam:72},
+ deadlift:{k:[{a:[13,13,4,-6,90],g:1},{t:52,hd:-30,l:[64,-24,10,0],a:[0,0,10,0,90],g:1}],d:[1.6,1.1],h:[.3,.3],pin:'foot',ct:['foot','toe'],cam:70},
  swing:{k:[{t:62,hd:-28,l:[34,-14,12,0],a:[-22,-24,2,-6,90],g:1},{t:-4,a:[88,88,2,-6,90],g:1}],d:[.55,.75],h:[.04,.06],pin:'foot',ct:['foot','toe'],cam:70},
  bandrow:{k:[{t:4,l:[12,-8,8,0],a:[84,86,10,0,90],g:1},{t:2,l:[12,-8,8,0],a:[-38,84,16,0,90],g:1}],d:[1,1.4],h:[.2,.3],pin:'foot',ct:['foot','toe'],band:'front',cam:55},
  facepull:{k:[{l:[6,-4,8,0],a:[98,100,12,0,0],g:1},{l:[6,-4,8,0],a:[96,165,76,-20,0],g:1}],d:[1,1.4],h:[.2,.3],pin:'foot',ct:['foot','toe'],band:'high',cam:40},
@@ -2865,9 +2869,9 @@ const H3MO={
  seatrow:{k:[{t:22,hd:-10,l:[112,62,8,99],a:[86,86,10,4,90],g:1},{t:-6,l:[112,62,8,99],a:[-36,118,22,0,90],g:1}],d:[1,1.4],h:[.2,.3],pin:'foot',ct:['hip'],base:.3,lockF:1,mach:'seatrow',cam:72},
  pulldown:{k:[{t:-8,l:[90,4,12,null],a:[172,178,24,10,0],g:1},{t:-14,hd:4,l:[90,4,12,null],a:[22,176,62,-10,0],g:1}],d:[1.3,1.2],h:[.3,.35],pin:'hip',ct:['hip'],base:.46,mach:'pulldown',cam:40},
  calf:{k:[{a:[2,4,10,6,90],l:[0,0,6,0],g:.3},{a:[2,4,10,6,90],l:[0,0,6,-40],g:.3}],d:[.9,1.3],h:[.4,.2],pin:'toe',ct:['toe','toe2'],cam:70},
- frontraise:{k:[{a:[4,4,8,-3,90],g:1},{a:[86,88,8,-3,90],g:1}],d:[1.1,1.5],h:[.3,.2],pin:'foot',ct:['foot','toe'],cam:60},
+ frontraise:{k:[{a:[13,13,2,-8,90],g:1},{a:[86,88,8,-3,90],g:1}],d:[1.1,1.5],h:[.3,.2],pin:'foot',ct:['foot','toe'],cam:60},
  revfly:{k:[{t:62,hd:-28,l:[14,-4,6,0],a:[0,4,10,6,0],g:1},{t:62,hd:-28,l:[14,-4,6,0],a:[0,8,80,76,0],g:1}],d:[1.1,1.5],h:[.3,.2],pin:'foot',ct:['foot','toe'],cam:25},
- tkick:{k:[{t:68,hd:-28,l:[16,-4,6,0],a:[-62,6,10,4,90],g:1},{t:68,hd:-28,l:[16,-4,6,0],a:[-66,-64,10,4,90],g:1}],d:[1,1.4],h:[.3,.2],pin:'foot',ct:['foot','toe'],cam:75},
+ tkick:{k:[{t:68,hd:-28,l:[16,-4,6,0],a:[-62,6,14,4,0],g:1},{t:68,hd:-28,l:[16,-4,6,0],a:[-66,-64,14,4,0],g:1}],d:[1,1.4],h:[.3,.2],pin:'foot',ct:['foot','toe'],cam:75},
  wallsit:{k:[{t:0,hd:0,l:[88,0,10,0],a:[0,2,14,4,90],g:.2},{t:2,hd:-2,l:[86,-2,10,0],a:[0,2,14,4,90],g:.2}],d:[2.2,2.2],h:[0,0],pin:'foot',ct:['foot','toe'],cam:72},
  gkick:{k:[{t:90,hd:-14,R:[0,-90,6,null],L:[0,-90,6,null],a:[0,0,12,4,90],g:0},{t:88,hd:-20,R:[-88,-178,6,null],L:[0,-90,6,null],a:[0,0,12,4,90],g:0}],d:[1,1.3],h:[.3,.2],pin:'Lknee',ct:['knee','hand'],lockH:1,cam:75},
  birddog:{k:[{t:90,hd:-14,R:[0,-90,6,null],L:[0,-90,6,null],a:[0,0,12,4,90],g:0},{t:90,hd:-16,R:[-90,-92,6,null],L:[0,-90,6,null],aR:[0,0,12,4,90],aL:[90,92,12,4,90],g:.2}],d:[1.3,1.3],h:[.6,.2],pin:'Lknee',ct:['knee','hand'],lockH:'R',cam:70},
@@ -2894,8 +2898,8 @@ const H3MO={
  standabd:{k:[{t:2,l:[0,0,5,0],aR:[30,40,40,20,90],aL:[0,0,9,4,0],g:.6},{t:4,R:[0,0,5,0],L:[0,0,38,0],aR:[30,40,40,20,90],aL:[0,0,9,4,0],g:.6}],d:[1,1.4],h:[.3,.2],pin:'Rfoot',ct:['Rfoot','Rtoe'],lockH:'R',post:'R',cam:20},
  tibraise:{k:[{t:-10,hd:10,l:[16,16,8,0],a:[0,0,12,4,0],g:.2},{t:-10,hd:10,l:[16,16,8,34],a:[0,0,12,4,0],g:.2}],d:[.9,1.2],h:[.3,.2],pin:'foot',ct:['foot'],wall:'back',wd:-1,cam:72},
  seatext:{k:[{t:0,l:[90,2,8,0],a:[10,40,26,0,0],g:.4},{t:0,R:[90,84,8,null],L:[90,2,8,0],a:[10,40,26,0,0],g:.4}],d:[1.1,1.5],h:[.3,.4],pin:'hip',ct:['hip'],base:.46,bench:'seat',cam:72},
- deadbug:{k:[{t:-90,l:[180,90,8,null],a:[180,180,12,4,90],g:0},{t:-90,R:[100,100,8,null],L:[180,90,8,null],aR:[180,180,12,4,90],aL:[-96,-96,12,4,90],g:0},{t:-90,l:[180,90,8,null],a:[180,180,12,4,90],g:0},{t:-90,L:[100,100,8,null],R:[180,90,8,null],aL:[180,180,12,4,90],aR:[-96,-96,12,4,90],g:0}],d:[1.2,1,1.2,1],h:[.4,.2,.4,.2],pin:'back',ct:['hip','back','head'],cam:72},
- vup:{k:[{t:-90,l:[92,92,4,null],a:[-90,-90,12,4,90],g:0},{t:-40,sp:16,hd:14,l:[138,138,4,null],a:[128,128,10,4,90],g:0}],d:[.9,1.2],h:[.3,.3],pin:'hip',ct:['hip','low'],cam:75},
+ deadbug:{k:[{t:-90,l:[180,90,8,null],a:[180,180,12,4,90],g:0},{t:-90,R:[100,100,8,null],L:[180,90,8,null],aR:[180,180,12,4,90],aL:[264,264,12,4,90],g:0},{t:-90,l:[180,90,8,null],a:[180,180,12,4,90],g:0},{t:-90,L:[100,100,8,null],R:[180,90,8,null],aL:[180,180,12,4,90],aR:[264,264,12,4,90],g:0}],d:[1.2,1,1.2,1],h:[.4,.2,.4,.2],pin:'back',ct:['hip','back','head'],cam:72},
+ vup:{k:[{t:-90,l:[92,92,4,null],a:[-90,-90,12,4,90],g:0},{t:-40,sp:16,hd:14,l:[138,138,4,null],a:[-232,-232,10,4,90],g:0}],d:[.9,1.2],h:[.3,.3],pin:'hip',ct:['hip','low'],cam:75},
  seattuck:{k:[{t:-32,hd:12,l:[80,80,6,null],a:[-30,-30,22,6,90],g:0},{t:-22,sp:14,hd:10,l:[150,40,6,null],a:[-30,-30,22,6,90],g:0}],d:[1,1.2],h:[.3,.2],pin:'hip',ct:['hip','hand'],lockH:1,cam:75},
  rollout:{k:[{t:40,hd:-14,l:[16,-90,8,-118],a:[22,22,16,6,90],g:.6},{t:80,hd:-10,l:[-58,-90,8,-118],a:[106,106,16,6,90],g:.6}],d:[2,1.3],h:[.3,.3],pin:'knee',ct:['knee','hand'],cam:75},
  lsit:{k:[{t:0,sp:8,a:[-2,-2,16,0,-90],g:1,l:[88,88,5,null]},{t:2,sp:10,a:[-3,-3,16,0,-90],g:1,l:[86,86,5,null]}],d:[1.6,1.6],h:[0,0],pin:'hand',ct:['foot'],base:.75,lockH:1,pbars:1,cam:72},
@@ -2929,7 +2933,7 @@ const H3MO={
  sqcalf:{k:[{a:[12,14,12,5],hd:0,g:.2,l:[0,0,8,0]},{t:40,hd:-28,l:[82,-28,14,0],a:[84,88,12,4],g:.2},{a:[60,64,12,4],hd:0,g:.2,l:[0,0,8,-40]}],d:[1.1,1.1,.9],h:[.2,.2,.4],pin:'toe',ct:['toe','toe2'],cam:60},
  ballwsq:{k:[{t:-4,hd:6,l:[20,20,10,0],a:[0,2,14,4,90],g:.2},{t:0,hd:-2,l:[88,0,10,0],a:[60,64,14,4,90],g:.2}],d:[1.6,1.2],h:[.3,.3],pin:'foot',ct:['foot','toe'],cam:72},
  thruster:{k:[{t:30,hd:-22,l:[84,-30,16,0],a:[18,180,72,0,0],g:1},{a:[178,180,16,4,0],g:1}],d:[.9,1.3],h:[.15,.25],pin:'foot',ct:['foot','toe'],cam:40},
- gmorn:{k:[{a:[-38,172,60,-22],g:1},{t:70,hd:-26,l:[14,-4,8,0],a:[24,236,60,-22],g:1}],d:[1.6,1.2],h:[.3,.2],pin:'foot',ct:['foot','toe'],cam:72},
+ gmorn:{k:[{a:[-38,172,60,-22],g:1},{t:70,hd:-26,l:[14,-4,8,0],a:[24,236,60,-22],g:1}],d:[1.6,1.2],h:[.3,.2],pin:'foot',ct:['foot','toe'],bback:1,cam:72},
  farmer:{k:[{t:1,R:[22,-10,5,0],L:[-8,-14,5,-10],a:[2,2,12,4,0],g:1},{t:1,R:[0,-4,5,0],L:[4,-8,5,0],a:[2,2,12,4,0],g:1},{t:1,L:[22,-10,5,0],R:[-8,-14,5,-10],a:[2,2,12,4,0],g:1},{t:1,R:[4,-8,5,0],L:[0,-4,5,0],a:[2,2,12,4,0],g:1}],d:[.4,.4,.4,.4],h:[0,0,0,0],ct:['foot','toe'],an:'foot',cam:60},
  isocurl:{k:[{a:[6,92,9,4,-80],g:1},{a:[6,94,9,4,-80],g:1,sp:1}],d:[2,2],h:[0,0],pin:'foot',ct:['foot','toe'],cam:45},
  dbfly:{k:[{t:-90,l:[72,8,18,0],a:[180,180,12,6,90],g:1},{t:-90,l:[72,8,18,0],a:[180,180,80,70,90],g:1}],d:[1.4,1.1],h:[.2,.3],pin:'back',ct:['foot'],lockF:1,bench:'back',cam:72},
@@ -2955,20 +2959,20 @@ const H3MO={
  machpress:{k:[{t:-6,l:[90,2,10,0],a:[30,100,60,20,90],g:1},{t:-6,l:[90,2,10,0],a:[90,90,30,10,90],g:1}],d:[1.3,1.1],h:[.2,.3],pin:'hip',ct:['hip'],base:.46,bench:'seat',cam:60},
  seatohp:{k:[{t:-4,l:[90,2,10,0],a:[18,180,72,0,0],g:1},{t:-4,l:[90,2,10,0],a:[178,180,16,4,0],g:1}],d:[1.1,1.4],h:[.3,.2],pin:'hip',ct:['hip'],base:.46,bench:'seat',cam:40},
  wristrock:{k:[{t:90,hd:-10,l:[0,-90,8,-118],a:[0,0,12,4,90],g:0},{t:84,hd:-14,l:[-22,-90,8,-118],a:[-22,-22,12,4,90],g:0}],d:[1.2,1.2],h:[.2,.2],pin:'knee',ct:['knee','hand'],lockH:1,cam:75},
- pullover:{k:[{t:-90,l:[72,8,18,0],a:[176,178,8,-6,90],g:1},{t:-90,l:[72,8,18,0],a:[-84,-80,10,-6,90],g:1}],d:[1.8,1.4],h:[.2,.4],pin:'back',ct:['foot'],lockF:1,bench:'back',both:1,cam:72},
- skull:{k:[{t:-90,l:[72,8,18,0],a:[172,178,10,-4,90],g:1},{t:-90,l:[72,8,18,0],a:[166,-78,10,-4,90],g:1}],d:[1.8,1.2],h:[.2,.3],pin:'back',ct:['foot'],lockF:1,bench:'back',cam:72},
- wristcurl:{k:[{t:22,hd:-14,l:[90,2,10,0],a:[50,96,12,0,-90],g:1},{t:22,hd:-14,l:[90,2,10,0],a:[50,74,12,0,-90],g:1}],d:[.9,1.2],h:[.2,.3],pin:'hip',ct:['hip'],base:.46,bench:'seat',cam:65},
- wristext:{k:[{t:22,hd:-14,l:[90,2,10,0],a:[50,98,12,0,90],g:1},{t:22,hd:-14,l:[90,2,10,0],a:[50,80,12,0,90],g:1}],d:[.9,1.2],h:[.2,.3],pin:'hip',ct:['hip'],base:.46,bench:'seat',cam:65},
+ pullover:{k:[{t:-90,l:[72,8,18,0],a:[176,178,8,-6,90],g:1},{t:-90,l:[72,8,18,0],a:[248,248,10,-6,90],g:1}],d:[1.8,1.4],h:[.2,.4],pin:'back',ct:['foot'],lockF:1,bench:'back',both:1,cam:72},
+ skull:{k:[{t:-90,l:[72,8,18,0],a:[172,178,8,-2,0],g:1},{t:-90,l:[72,8,18,0],a:[164,264,8,-2,0],g:1}],d:[1.8,1.2],h:[.2,.3],pin:'back',ct:['foot'],lockF:1,bench:'back',cam:72},
+ wristcurl:{k:[{t:34,hd:-16,l:[90,2,12,0],a:[14,84,10,0,-90],wf:-40,g:1},{t:34,hd:-16,l:[90,2,12,0],a:[14,84,10,0,-90],wf:45,g:1}],d:[.9,1.2],h:[.2,.3],pin:'hip',ct:['hip'],base:.46,bench:'seat',cam:65},
+ wristext:{k:[{t:34,hd:-16,l:[90,2,12,0],a:[14,84,10,0,90],wf:40,g:1},{t:34,hd:-16,l:[90,2,12,0],a:[14,84,10,0,90],wf:-40,g:1}],d:[.9,1.2],h:[.2,.3],pin:'hip',ct:['hip'],base:.46,bench:'seat',cam:65},
  carry1:{k:[{t:1,R:[22,-10,5,0],L:[-8,-14,5,-10],aR:[2,2,10,4,0],aL:[-12,-4,14,6,0],g:1},{t:1,R:[0,-4,5,0],L:[4,-8,5,0],aR:[2,2,10,4,0],aL:[2,8,14,6,0],g:1},{t:1,L:[22,-10,5,0],R:[-8,-14,5,-10],aR:[2,2,10,4,0],aL:[14,18,14,6,0],g:1},{t:1,R:[4,-8,5,0],L:[0,-4,5,0],aR:[2,2,10,4,0],aL:[2,8,14,6,0],g:1}],d:[.4,.4,.4,.4],h:[0,0,0,0],ct:['foot','toe'],an:'foot',one:1,cam:60},
  carryrack:{k:[{t:1,R:[22,-10,5,0],L:[-8,-14,5,-10],aR:[14,158,30,-34,0],aL:[-12,-4,14,6,0],g:1},{t:1,R:[0,-4,5,0],L:[4,-8,5,0],aR:[14,158,30,-34,0],aL:[2,8,14,6,0],g:1},{t:1,L:[22,-10,5,0],R:[-8,-14,5,-10],aR:[14,158,30,-34,0],aL:[14,18,14,6,0],g:1},{t:1,R:[4,-8,5,0],L:[0,-4,5,0],aR:[14,158,30,-34,0],aL:[2,8,14,6,0],g:1}],d:[.4,.4,.4,.4],h:[0,0,0,0],ct:['foot','toe'],an:'foot',cam:50},
  carryoh:{k:[{t:1,R:[22,-10,5,0],L:[-8,-14,5,-10],aR:[176,178,10,4,0],aL:[-12,-4,14,6,0],g:1},{t:1,R:[0,-4,5,0],L:[4,-8,5,0],aR:[176,178,10,4,0],aL:[2,8,14,6,0],g:1},{t:1,L:[22,-10,5,0],R:[-8,-14,5,-10],aR:[176,178,10,4,0],aL:[14,18,14,6,0],g:1},{t:1,R:[4,-8,5,0],L:[0,-4,5,0],aR:[176,178,10,4,0],aL:[2,8,14,6,0],g:1}],d:[.4,.4,.4,.4],h:[0,0,0,0],ct:['foot','toe'],an:'foot',cam:50},
- renegade:{k:[{t:73,hd:-12,l:[-73,-73,14,null],a:[2,2,16,6,90],g:1},{t:73,hd:-12,l:[-73,-73,14,null],aR:[-70,-6,12,0,90],aL:[2,2,16,6,90],g:1}],d:[.9,1.3],h:[.3,.2],pin:'toe',ct:['toe','toe2'],lockH:'L',cam:60},
- seatcalf:{k:[{t:4,l:[90,2,10,0],a:[40,84,18,0,90],g:1},{t:4,l:[90,2,10,-36],a:[40,84,18,0,90],g:1}],d:[.9,1.3],h:[.3,.2],pin:'toe',ct:['toe','toe2'],bench:'seat',cam:72},
+ renegade:{k:[{t:73,hd:-12,l:[-73,-73,14,null],a:[2,2,16,6,0],g:1},{t:73,hd:-12,l:[-73,-73,14,null],aR:[-70,-6,12,0,0],aL:[2,2,16,6,0],g:1}],d:[.9,1.3],h:[.3,.2],pin:'toe',ct:['toe','toe2','dbh'],lockH:'L',cam:60},
+ seatcalf:{k:[{t:16,hd:-10,l:[90,2,10,0],a:[10,44,14,-4,0],g:1},{t:16,hd:-10,l:[90,2,10,-36],a:[10,44,14,-4,0],g:1}],d:[.9,1.3],h:[.3,.2],pin:'toe',ct:['toe','toe2'],bench:'seat',cam:72},
  snatch:{k:[{t:58,hd:-28,l:[38,-16,12,0],aR:[-14,-14,4,-4,90],aL:[40,40,30,10,0],g:1},{t:-2,hd:0,l:[2,-4,8,-20],aR:[96,150,30,-10,90],aL:[-10,-10,16,6,0],g:1},{t:2,l:[10,-6,9,0],aR:[178,180,8,4,90],aL:[0,4,12,6,0],g:1}],d:[.45,.35,1.2],h:[0,0,.6],pin:'foot',ct:['foot','toe'],one:1,cam:55},
- shrugup:{k:[{a:[2,3,14,4,90],l:[0,0,6,0],g:1},{t:1,sh:30,a:[2,3,14,4,90],l:[0,0,6,0],g:1}],d:[.8,1.3],h:[.2,.5],pin:'foot',ct:['foot','toe'],cam:30},
+ shrugup:{k:[{a:[2,3,14,4,0],l:[0,0,6,0],g:1},{t:1,sh:30,a:[2,3,14,4,0],l:[0,0,6,0],g:1}],d:[.8,1.3],h:[.2,.5],pin:'foot',ct:['foot','toe'],cam:30},
  sidebend:{k:[{t:0,l:[0,0,8,0],aR:[1,2,10,4,0],aL:[150,90,60,40,0],g:1},{t:0,ln:22,l:[0,0,8,0],aR:[1,2,10,4,0],aL:[150,90,60,40,0],g:1}],d:[1.3,1.3],h:[.2,.3],pin:'foot',ct:['foot','toe'],one:1,cam:10},
  woodchop:{k:[{t:4,tw:44,l:[6,-4,14,0],a:[156,160,4,-14,90],g:1},{t:38,tw:-34,hd:-14,l:[36,-18,14,0],a:[26,26,4,-14,90],g:1}],d:[.7,1.3],h:[.2,.2],pin:'foot',ct:['foot','toe'],both:1,cam:20},
- devilpress:{k:[{t:4,a:[176,178,16,6,90],g:1},{t:58,hd:-30,l:[100,-36,14,0],a:[22,22,16,4,90],g:1,an:'hand'},{t:73,hd:-12,l:[-73,-73,6,null],a:[2,2,16,6,90],g:1,an:'hand'},{t:58,hd:-30,l:[100,-36,14,0],a:[22,22,16,4,90],g:1,an:'foot'},{t:30,hd:-14,l:[30,-14,12,0],a:[90,96,16,4,90],g:1}],d:[.6,.45,.45,.5,.5],h:[.3,0,.1,0,0],ct:['foot','toe','toe2','hand'],an:'foot',cam:72},
+ devilpress:{k:[{t:4,a:[176,178,16,6,90],g:1},{t:58,hd:-30,l:[100,-36,14,0],a:[22,22,16,4,90],g:1,an:'dbh'},{t:73,hd:-12,l:[-73,-73,6,null],a:[2,2,16,6,90],g:1,an:'dbh'},{t:58,hd:-30,l:[100,-36,14,0],a:[22,22,16,4,90],g:1,an:'foot'},{t:30,hd:-14,l:[30,-14,12,0],a:[90,96,16,4,90],g:1}],d:[.6,.45,.45,.5,.5],h:[.3,0,.1,0,0],ct:['foot','toe','toe2','dbh'],an:'foot',cam:72},
  tgu:{k:[{t:-90,R:[140,30,10,0],L:[92,92,10,null],aR:[178,180,8,4,0],aL:[90,90,34,10,0],g:1},{t:-50,sp:6,R:[140,30,10,0],L:[100,96,10,null],aR:[180,180,8,4,0],aL:[50,-90,40,10,0],g:1},{t:-18,R:[120,40,10,0],L:[96,92,10,null],aR:[180,180,8,4,0],aL:[-30,-30,30,10,0],g:1}],d:[1.3,1.1,1.8],h:[.4,.3,.6],ct:['hip','back','head','Rfoot','Lfoot','Lhand'],an:'Rfoot',cam:72},
  clean:{k:[{t:36,hd:-20,l:[26,-12,10,0],a:[2,2,14,4,90],g:1},{t:-4,l:[2,-4,8,-24],a:[40,60,24,0,90],g:1},{t:2,l:[22,-12,10,0],a:[28,166,30,-30,90],g:1}],d:[.4,.4,1.2],h:[.2,0,.6],pin:'foot',ct:['foot','toe'],cam:55},
  cleanpress:{k:[{t:36,hd:-20,l:[26,-12,10,0],aR:[2,2,14,4,90],aL:[0,0,14,4,0],g:1},{t:2,l:[12,-8,10,0],aR:[28,166,30,-30,90],aL:[0,0,14,4,0],g:1},{t:2,l:[6,-4,10,0],aR:[178,180,10,4,90],aL:[0,0,14,4,0],g:1}],d:[.6,1,1.3],h:[.2,.3,.4],pin:'foot',ct:['foot','toe'],cam:45},
@@ -2993,13 +2997,38 @@ const H3MO={
  pikeupt:{k:[{t:80,hd:-10,l:[-80,-80,4,null],a:[2,2,14,6,90],g:0},{t:146,hd:16,l:[-40,-40,4,null],a:[36,36,14,6,90],g:0}],d:[1.2,1.3],h:[.3,.3],pin:'hand',ct:['hand','fing'],lockH:1,trx:'feet',cam:76},
  stirpot:{k:[{t:50,hd:-10,l:[-50,-50,4,null],a:[0,90,12,-6,90],g:0},{t:50,hd:-10,l:[-50,-50,4,null],a:[10,96,22,-6,90],g:0},{t:50,hd:-10,l:[-50,-50,4,null],a:[14,90,12,-6,90],g:0},{t:50,hd:-10,l:[-50,-50,4,null],a:[6,86,2,-6,90],g:0}],d:[.7,.7,.7,.7],h:[0,0,0,0],pin:'toe',ct:['toe','toe2'],ball2:'arms',cam:72},
  ballext:{k:[{t:126,hd:20,l:[-56,-56,10,null],a:[30,90,40,0,0],g:0},{t:78,hd:-12,l:[-56,-56,10,null],a:[30,90,40,0,0],g:0}],d:[1.2,1.4],h:[.2,.4],pin:'toe',ct:['toe','toe2'],ball2:'belly',cam:72},
- vpass:{k:[{t:-90,l:[92,92,4,null],a:[-90,-90,12,4,90],g:1},{t:-40,sp:16,hd:14,l:[138,138,4,null],a:[128,128,10,4,90],g:1}],d:[.9,1.2],h:[.3,.3],pin:'hip',ct:['hip','low'],ball2:'grip',cam:75},
+ vpass:{k:[{t:-90,l:[92,92,4,null],a:[-90,-90,12,4,90],g:1},{t:-40,sp:16,hd:14,l:[138,138,4,null],a:[-232,-232,10,4,90],g:1}],d:[.9,1.2],h:[.3,.3],pin:'hip',ct:['hip','low'],ball2:'grip',cam:75},
  hang:{k:[{a:[176,178,22,10,0],g:1,l:[4,-24,5,null]},{a:[176,178,22,10,0],g:1,l:[5,-26,5,null],sp:2}],d:[1.8,1.8],h:[0,0],pin:'hand',ct:['foot'],base:.28,lockH:1,bar:1,cam:30},
  flexhang:{k:[{a:[-8,172,24,0,180],g:1,l:[4,-30,5,null],hd:-8,t:-4},{a:[-9,172,24,0,180],g:1,l:[6,-32,5,null],hd:-8,t:-4}],d:[1.8,1.8],h:[0,0],pin:'hand',ct:['foot'],base:.28,lockH:1,bar:1,cam:35},
  supphold:{k:[{a:[-4,-4,16,0,-90],g:1,l:[6,-70,5,null]},{a:[-5,-5,16,0,-90],g:1,l:[8,-72,5,null],sp:2}],d:[1.8,1.8],h:[0,0],pin:'hand',ct:['foot'],base:.75,lockH:1,pbars:1,cam:72},
  scapdip:{k:[{a:[-4,-4,16,0,-90],g:1,l:[6,-70,5,null]},{a:[-6,-6,16,0,-90],sh:12,g:1,l:[6,-70,5,null]}],d:[.9,1.2],h:[.2,.3],pin:'hand',ct:['foot'],base:.75,lockH:1,pbars:1,cam:72},
+ /* דצמבר 2026 (ביומכניקה מול הציוד): תנועות ייעודיות כשהתנועה הכללית לא תאמה את הציוד או את האחיזה האמיתית */
+ hammer:{k:[{a:[6,8,10,10,0],g:1},{a:[4,146,9,0,0],g:1}],d:[1,1.5],h:[.2,.3],pin:'foot',ct:['foot','toe'],cam:45},
+ zottman:{k:[{a:[8,10,8,18,-80],g:1},{a:[4,148,9,0,-80],g:1},{a:[4,148,9,0,90],g:1},{a:[16,16,4,-6,90],g:1}],d:[1,.5,1.6,.5],h:[.2,.2,0,.2],pin:'foot',ct:['foot','toe'],cam:45},
+ conccurl:{k:[{t:38,hd:-22,l:[84,2,26,0],aR:[22,22,4,-6,-80],aL:[34,56,26,4,90],g:1},{t:38,hd:-22,l:[84,2,26,0],aR:[22,150,4,-10,-80],aL:[34,56,26,4,90],g:1}],d:[1,1.4],h:[.2,.3],pin:'hip',ct:['hip'],base:.46,bench:'seat',one:1,cam:60},
+ inclcurl:{k:[{t:-34,hd:12,l:[86,4,10,0],a:[0,2,10,12,-80],g:1},{t:-34,hd:14,l:[86,4,10,0],a:[0,136,10,2,-80],g:1}],d:[1,1.5],h:[.2,.3],pin:'hip',ct:['hip'],base:.46,mach:'incline',cam:65},
+ dbcalf:{k:[{a:[2,3,14,4,0],l:[0,0,6,0],g:1},{a:[2,3,14,4,0],l:[0,0,6,-40],g:1}],d:[.9,1.3],h:[.4,.2],pin:'toe',ct:['toe','toe2'],cam:70},
+ dbcalf1:{k:[{aR:[2,3,14,4,0],aL:[50,60,14,4,90],R:[0,0,6,0],L:[8,-60,6,null],g:1},{aR:[2,3,14,4,0],aL:[50,60,14,4,90],R:[0,0,6,-40],L:[8,-60,6,null],g:1}],d:[.9,1.3],h:[.4,.2],pin:'Rtoe',ct:['Rtoe','Rtoe2'],one:1,lockH:'L',post:'L',cam:70},
+ bbcalf:{k:[{a:[-38,172,60,-22],l:[0,0,8,0],g:1},{a:[-38,172,60,-22],l:[0,0,8,-40],g:1}],d:[.9,1.3],h:[.4,.2],pin:'toe',ct:['toe','toe2'],bback:1,cam:60},
+ suitcase:{k:[{aR:[2,2,12,4,0],aL:[2,2,12,4,0],g:1},{t:34,hd:-20,l:[80,-34,10,0],aR:[0,0,20,6,0],aL:[0,0,12,4,0],g:1}],d:[1.6,1.1],h:[.3,.3],pin:'foot',ct:['foot','toe'],one:1,cam:30},
+ sumodl:{k:[{a:[8,8,2,-4,90],l:[4,-2,24,0],g:1},{t:40,hd:-26,l:[62,-26,30,0],a:[0,0,4,-4,90],g:1}],d:[1.6,1.1],h:[.3,.3],pin:'foot',ct:['foot','toe'],cam:40},
+ hipthrust:{k:[{t:-58,hd:-18,l:[116,22,12,0],a:[90,96,74,10,90],g:1},{t:-92,hd:-14,l:[90,2,12,0],a:[90,96,74,10,90],g:1}],d:[1.2,1.1],h:[.2,.6],pin:'back',ct:['foot'],lockF:1,bench:'upback',bhip:1,cam:72},
+ hipthrust1:{k:[{t:-58,hd:-18,R:[116,22,12,0],L:[150,50,8,null],a:[90,96,74,10,90],g:1},{t:-92,hd:-14,R:[90,2,12,0],L:[128,40,8,null],a:[90,96,74,10,90],g:1}],d:[1.2,1.1],h:[.2,.6],pin:'back',ct:['Rfoot'],lockF:'R',bench:'upback',cam:72},
+ benchbridge:{k:[{t:-90,l:[122,104,8,4],a:[90,90,14,4,-90],g:0},{t:-118,hd:30,l:[106,88,8,4],a:[90,90,14,4,-90],g:0}],d:[1.2,1.2],h:[.25,.5],pin:'head',ct:['hip','back','head'],lockF:1,bench:'feet',cam:80},
+ fsquat:{k:[{a:[80,220,16,-75,90],g:.8},{t:24,hd:-18,l:[90,-34,14,0],a:[70,204,16,-75,90],g:.8}],d:[1.5,1.1],h:[.35,.2],pin:'foot',ct:['foot','toe'],bfront:1,cam:70},
+ bblunge:{k:[{R:[30,0,6,0],L:[-24,-42,6,-34],a:[-38,172,60,-22],g:1},{t:4,hd:-6,R:[84,-6,6,0],L:[-6,-96,6,-36],a:[-38,172,60,-22],g:1}],d:[1.4,1.1],h:[.3,.2],pin:'Rfoot',ct:['foot'],lockF:'L',bback:1,cam:72},
+ pinch:{k:[{a:[2,3,16,6,0],l:[0,0,6,0],g:.7},{t:1,a:[2,3,17,6,0],l:[0,0,6,0],g:.7}],d:[1.6,1.6],h:[0,0],pin:'foot',ct:['foot','toe'],plates:1,nogrip:1,cam:55},
+ ballpress:{k:[{t:-90,l:[86,4,18,0],a:[178,180,12,4,90],g:1},{t:-90,l:[86,4,18,0],a:[104,180,70,0,90],g:1}],d:[1.4,1],h:[.2,.3],pin:'back',ct:['foot'],lockF:1,ball:'upback',cam:72},
+ ballplank:{k:[{t:58,hd:-8,l:[-58,-58,4,null],a:[10,96,12,-6,90],g:0},{t:57,hd:-10,l:[-57,-57,4,null],a:[10,96,12,-6,90],g:0}],d:[2.2,2.2],h:[0,0],pin:'toe',ct:['toe','toe2'],lockH:1,ball2:'arms',br:1,cam:75},
+ ballroll:{k:[{t:24,hd:-10,l:[24,-90,8,-118],a:[60,96,14,6,90],g:0},{t:66,hd:-8,l:[-36,-90,8,-118],a:[104,112,14,6,90],g:0}],d:[2,1.3],h:[.3,.3],pin:'knee',ct:['knee'],ball2:'arms',br:1,cam:75},
+ trxlunge:{k:[{R:[24,-4,6,0],L:[-28,-92,6,null],a:[60,70,10,4]},{t:12,hd:-10,R:[80,-14,6,0],L:[-2,-110,6,null],a:[70,80,10,4]}],d:[1.4,1.1],h:[.3,.2],pin:'Rfoot',ct:['Rfoot','Rtoe'],lockF:'L',trx:'Lfoot',cam:72},
+ csrow:{k:[{t:48,hd:-20,l:[-8,-8,8,0],a:[0,0,14,4,0],g:1},{t:48,hd:-20,l:[-8,-8,8,0],a:[-66,-4,22,0,0],g:1}],d:[1,1.4],h:[.2,.3],pin:'foot',ct:['foot','toe'],mach:'inclp',cam:65},
+ yraise:{k:[{t:48,hd:-20,l:[-8,-8,8,0],a:[0,2,14,4,0],g:1},{t:48,hd:-26,l:[-8,-8,8,0],a:[128,130,34,34,0],g:1}],d:[1.1,1.5],h:[.3,.3],pin:'foot',ct:['foot','toe'],mach:'inclp',cam:40},
+ kcossack:{k:[{t:8,l:[0,-2,30,0],a:[28,168,6,-38],g:1},{t:28,hd:-20,R:[80,-30,40,0],L:[20,10,40,-50],a:[40,172,8,-36],g:1,sz:.3},{t:8,l:[0,-2,30,0],a:[28,168,6,-38],g:1},{t:28,hd:-20,L:[80,-30,40,0],R:[20,10,40,-50],a:[40,172,8,-36],g:1,sz:-.3}],d:[1.2,1.1,1.2,1.1],h:[.2,.4,.2,.4],pin:'foot',ct:['foot','toe'],lockF:1,both:1,cam:10},
+ kohpress1:{k:[{t:0,R:[88,2,8,0],L:[0,-90,8,-118],aR:[18,180,72,0,0],aL:[0,0,12,4,0],g:1},{t:0,R:[88,2,8,0],L:[0,-90,8,-118],aR:[178,180,16,4,0],aL:[0,0,12,4,0],g:1}],d:[1.1,1.4],h:[.3,.2],pin:'Lknee',ct:['Lknee','Rfoot'],one:1,cam:40},
 };/* תרגילים שקיבלו תנועה של תרגיל אחר (בדיקת כל 313 התרגילים, דצמבר 2026): לכל אחד תנועה משלו */
-const H3OV={'שכיבות סמיכה על הברכיים':'kpush','שכיבות סמיכה רחבות':'wpush','שכיבות שכמות':'scappush','פלאנק ג׳קס':'pjack','החזקת דוב':'bearhold','ריצה עם עקבים לישבן':'bkick','צעידה במקום':'march','קפיצות פיסוק ללא קפיצה':'stepjack','מרפק לברך בעמידה':'elbknee',
+const H3OV={'כפיפת פטישים':'hammer','כפיפת זוטמן':'zottman','כפיפת ריכוז':'conccurl','כפיפת מרפקים בשיפוע':'inclcurl','עליות על בהונות עם משקולות':'dbcalf','עליות על בהונות על רגל אחת':'dbcalf1','עליות על בהונות עם מוט':'bbcalf','דדליפט מזוודה':'suitcase','דדליפט סומו':'sumodl','היפ תראסט עם מוט':'hipthrust','היפ תראסט על ספסל':'hipthrust','היפ תראסט על רגל אחת על ספסל':'hipthrust1','גשר המסטרינג עם רגליים על ספסל':'benchbridge','סקוואט חזיתי עם מוט':'fsquat','לאנג׳ אחורי עם מוט':'bblunge','החזקת צלחות בצביטה':'pinch','לחיצת חזה על כדור':'ballpress','פלאנק אמות על כדור':'ballplank','גלגול כדור קדימה':'ballroll','לאנג׳ אחורי ב-TRX':'trxlunge','חתירה בתמיכת חזה על ספסל משופע':'csrow','הרמות Y בשכיבה על ספסל משופע':'yraise','סקוואט קוזאקי עם קטלבל':'kcossack','לחיצת כתף ביד אחת בכריעה':'kohpress1',
+ 'שכיבות סמיכה על הברכיים':'kpush','שכיבות סמיכה רחבות':'wpush','שכיבות שכמות':'scappush','פלאנק ג׳קס':'pjack','החזקת דוב':'bearhold','ריצה עם עקבים לישבן':'bkick','צעידה במקום':'march','קפיצות פיסוק ללא קפיצה':'stepjack','מרפק לברך בעמידה':'elbknee',
  'הרמות Y-T-W בשכיבה על הבטן':'ytw','מלאך שלג הפוך':'snowangel','פרפר הפוך בשכיבה על הבטן':'pronet','קוברה בשכיבה על הבטן':'cobra','שחיין':'swimmer','קימה מכיסא':'chairsq','סקוואט בעזרת אחיזה':'postsq','סקוואט עם עלייה לבהונות':'sqcalf','סקוואט עם כדור על הקיר':'ballwsq',
  'תרסטר במשקולות':'thruster','גוד מורנינג משקל גוף':'gmorn','גוד מורנינג עם מוט':'gmorn','גוד מורנינג בגומייה':'gmorn','הליכת חקלאי':'farmer','כפיפת מרפקים איזומטרית עם מגבת':'isocurl','פרפר לחזה במשקולות':'dbfly','פרפר בכבלים':'flyst',
  'כפיפות בטן באופניים':'bicycle','נגיעות עקבים':'heeltap','מספריים':'flutter','כפיפות בטן הפוכות':'revcrunch','הרמות רגליים ישרות במקבילים':'pbleg','כפיפת מרפקים ב-TRX':'trxcurl','פרפר הפוך ב-TRX':'trxrfly',
@@ -3036,7 +3065,10 @@ function h3mach(k,add,bench){const M=h3mats(),V=(x,y,z)=>new THREE.Vector3(x,y,z
     const f=c.clone().addScaledVector(bk,.08);add(post(f,V(f.x,fl,0),.03),null,1)};
   const seat=(y,x,len)=>{add(box(len||.45,.08,.4,M.pad,V(x,y-.04,0)),null,1);add(post(V(x,y-.08,0),V(x,fl,0),.04),null,1);add(box(.5,.04,.4,M.steel,V(x,.02,0)),null,1)};
   const sy=hip.y-.11;
-  if(k==='legext'||k==='pulldown'){seat(sy,hip.x+.12,.5);backrest(.6);
+  // ספסל משופע: מושב + משענת לאורך הגב (incline) או מול החזה לשכיבה על הבטן (inclp)
+  if(k==='incline'){seat(sy,hip.x+.1,.42);backrest(.85,.13)}
+  else if(k==='inclp'){const bk=V(-Math.cos(tt),Math.sin(tt),0),c=hip.clone().lerp(h3p('Spine2'),.6).addScaledVector(bk,-.17);add(box(.07,.85,.4,M.pad,c,-tt),null,1);const lo=c.clone().addScaledVector(V(Math.sin(tt),Math.cos(tt),0),-.42);add(post(lo,V(lo.x,fl,0),.035),null,1);add(box(.5,.04,.4,M.steel,V(lo.x,.02,0)),null,1)}
+  else if(k==='legext'||k==='pulldown'){seat(sy,hip.x+.12,.5);backrest(.6);
     if(k==='legext')add(roller(),()=>{const a=h3p('RightLeg'),b=h3p('RightFoot'),d=b.clone().sub(a).normalize();return{pos:a.lerp(b,.82).add(V(d.y,-d.x,0).multiplyScalar(-.07)).setZ(0)}});
     else{const kn=h3p('RightLeg');add(roller(.5),null,1).position.set(kn.x-.02,kn.y+.12,0);
       const top=V(hip.x+.05,2.45,0);add(post(V(hip.x-.45,fl,0),V(hip.x-.45,2.5,0),.04),null,1);add(post(V(hip.x-.45,2.48,0),V(top.x+.05,2.48,0),.035),null,1);
@@ -3059,6 +3091,9 @@ function h3mach(k,add,bench){const M=h3mats(),V=(x,y,z)=>new THREE.Vector3(x,y,z
     add(h3cyl(.004,1,M.steel,6),()=>{const a=h3gc('Right').p,b=h3gc('Left').p;return{line:[fw.clone().add(V(-.05,.05,0)),a.add(b).multiplyScalar(.5)]}})}}
 function h3setup(n,g){const sc=H3.scene,M=h3mats();H3.eq.forEach(o=>sc.remove(o.m));H3.eq=[];
   const mk=h3pick(n,g),mo=H3MO[mk],x=exInfo(n,g),eq=x[1]||'bw';H3.mo=mo;H3.mk=mk;H3.keys=mo.k.map(h3norm);
+  // יד שמחזיקה משקולת/קטלבל/מוט תמיד סגורה סביב הידית (לא כף יד פתוחה)
+  const held=/dumbbell|kettle|barbell/.test(eq)&&!mo.nogrip;if(held)H3.keys.forEach(P=>{if(P.g<.9)P.g=.95});
+  H3.bar=/barbell/.test(eq)?(mo.bback?'back':mo.bfront?'front':mo.bhip?'hip':''):'';
   h3colour(mus(n,pat(n,g)));
   // key 0: place on floor, remember pins and locks
   const base=mo.base||0,plc=(P,i)=>{h3pose(P);const cp=h3cpts(mo.ct);let mn=1e9;cp.forEach(([p,r])=>mn=Math.min(mn,p.y-r));return base-mn};
@@ -3072,12 +3107,13 @@ function h3setup(n,g){const sc=H3.scene,M=h3mats();H3.eq.forEach(o=>sc.remove(o.
   const g0={R:h3gc('Right'),L:h3gc('Left')};
   // equipment
   const add=(m,upd,stat)=>{sc.add(m);H3.eq.push({m,upd,stat});return m};
-  const both=(/גביע|סווינג|פשיטת מרפקים/.test(n)||(['goblet','ohext','swing'].includes(mk)||mo.both)||/kettle/.test(eq)&&!isU(n))&&!/barbell/.test(eq);
-  if(/barbell/.test(eq)&&!mo.land)add(h3bb(),()=>{if(mk==='bbsquat')return{p:h3bsq(),ax:new THREE.Vector3(0,0,1)};const a=h3gc('Right'),b=h3gc('Left');return{p:a.p.clone().add(b.p).multiplyScalar(.5),ax:a.p.clone().sub(b.p).normalize()}});
+  const both=mk!=='skull'&&(/גביע|סווינג|פשיטת מרפקים/.test(n)||(['goblet','ohext','swing'].includes(mk)||mo.both)||/kettle/.test(eq)&&!isU(n))&&!/barbell/.test(eq);
+  if(/barbell/.test(eq)&&mo.plates){['Right','Left'].forEach(S=>{const pl=h3cyl(.16,.035,M.plate,28);add(pl,()=>{const c=h3gc(S);return{p:c.p.clone().addScaledVector(c.pn,-.02).add(new THREE.Vector3(0,-.11,0)),ax:new THREE.Vector3(0,0,1)}})})}
+  else if(/barbell/.test(eq)&&!mo.land)add(h3bb(),()=>{if(H3.bar)return{p:h3barP(H3.bar),ax:new THREE.Vector3(0,0,1)};const a=h3gc('Right'),b=h3gc('Left');return{p:a.p.clone().add(b.p).multiplyScalar(.5),ax:a.p.clone().sub(b.p).normalize()}});
   else if(/dumbbell/.test(eq)){if(both)add(h3db(),()=>{const a=h3gc('Right'),b=h3gc('Left'),p=a.p.clone().add(b.p).multiplyScalar(.5);return{p:mk==='ohext'?p.addScaledVector(a.dir,-.02).add(new THREE.Vector3(0,-.11,0)):p.add(new THREE.Vector3(0,-.1,0)),ax:mk==='ohext'?a.dir.clone().negate():new THREE.Vector3(0,1,0)}});
     else(mo.one?['Right']:['Right','Left']).forEach(S=>add(h3db(),()=>{const c=h3gc(S);return{p:c.p,ax:c.ax}}))}
-  else if(/kettle/.test(eq)){if(both)add(h3kb(),()=>{const a=h3gc('Right'),b=h3gc('Left'),p=a.p.clone().add(b.p).multiplyScalar(.5);const dn=mk==='swing'?p.clone().sub(h3p('Spine2')).normalize():new THREE.Vector3(0,-1,0);return{p,kb:dn,ax:a.p.clone().sub(b.p).normalize()}});
-    else['Right'].forEach(S=>add(h3kb(),()=>{const c=h3gc(S),hi=c.p.y>h3p(S+'Arm').y-.25;return{p:c.p,kb:hi?c.pn.clone().negate().add(new THREE.Vector3(0,-.6,0)).normalize():new THREE.Vector3(0,-1,0),ax:c.ax}}))}
+  else if(/kettle/.test(eq)){if(both)add(h3kb(),()=>{const a=h3gc('Right'),b=h3gc('Left'),p=a.p.clone().add(b.p).multiplyScalar(.5);const dn=mk==='swing'?p.clone().sub(h3p('Spine2')).normalize():mk==='halo'?p.clone().sub(h3p('Head')).setY(0).normalize().add(new THREE.Vector3(0,-.5,0)).normalize():new THREE.Vector3(0,-1,0);return{p,kb:dn,ax:a.p.clone().sub(b.p).normalize()}});
+    else['Right'].forEach(S=>add(h3kb(),()=>{const c=h3gc(S),hi=c.p.y>h3p(S+'Arm').y-.25;return{p:c.p,kb:hi?(c.p.y>h3p(S+'Arm').y+.25?new THREE.Vector3(-1.4,-1,Math.sign(c.p.z)*.3):new THREE.Vector3(.1,-.8,Math.sign(c.p.z)*1.3)).normalize():new THREE.Vector3(0,-1,0),ax:c.ax}}))}
   const bench=(cx,top,len,wid,rot)=>{const g2=new THREE.Group(),t=new THREE.Mesh(new THREE.BoxGeometry(len,.08,wid),M.pad);t.position.y=top-.04;t.castShadow=t.receiveShadow=true;g2.add(t);[-1,1].forEach(s=>{const l=new THREE.Mesh(new THREE.BoxGeometry(.05,top-.08,wid*.85),M.steel);l.position.set(s*(len/2-.08),(top-.08)/2,0);l.castShadow=true;g2.add(l)});g2.position.x=cx;if(rot)g2.rotation.y=rot;add(g2,null,1)};
   if(mo.bench){const b=mo.bench;if(b==='back'){const p=h3p('Spine1');bench(p.x+.25,p.y-.13,1.2,.32)}
     else if(b==='hand'){const p=g0.R.p.clone().add(g0.L.p).multiplyScalar(.5);bench(mk==='dip'?p.x-.12:p.x,p.y-.04,.4,1.1)}
@@ -3086,12 +3122,15 @@ function h3setup(n,g){const sc=H3.scene,M=h3mats();H3.eq.forEach(o=>sc.remove(o.
     else if(b==='Lfoot'){const p=h3p('LeftToeBase');bench(p.x-.05,p.y+.02,.4,.9)}
     else if(b==='Rstep'){const p=h3p('RightFoot');bench(p.x+.04,p.y-.08,.45,.9)}
     else if(b==='seat'){const p=h3p('Hips');bench(p.x-.06,p.y-.13,.42,.42)}
+    else if(b==='feet'){const p=h3jp('foot');bench(p.x+.02,Math.min(h3p('RightFoot').y,h3p('LeftFoot').y)-.07,.45,.9)}
+    else if(b==='upback'){const p=h3p('Spine2');bench(p.x-.1,p.y-.12,.42,1.1)}
     else if(b==='Ltop'){const p=h3p('LeftFoot');bench(p.x,p.y-.06,.45,.42);H3.eq[H3.eq.length-1].m.position.z=p.z}}
   if(mo.bar){const p=g0.R.p.clone().add(g0.L.p).multiplyScalar(.5),gg=new THREE.Group(),bar=h3cyl(.017,1.3,M.chrome);bar.rotation.x=Math.PI/2;gg.add(bar);[-1,1].forEach(s=>{const u=h3cyl(.03,p.y+.1,M.steel);u.position.set(0,-(p.y+.1)/2+.05,s*.65);gg.add(u)});gg.position.set(p.x,p.y,0);add(gg,null,1)}
   if(mo.pbars){['Right','Left'].forEach(S=>{const p=h3gc(S).p,gg=new THREE.Group(),b=h3cyl(.022,1.2,M.chrome);b.rotation.z=Math.PI/2;gg.add(b);[-1,1].forEach(s2=>{const u=h3cyl(.03,p.y,M.steel);u.position.set(s2*.5,-p.y/2,0);gg.add(u)});gg.position.set(p.x,p.y-.02,p.z*1.05);add(gg,null,1)})}
   if(mo.table){const p=g0.R.p.clone().add(g0.L.p).multiplyScalar(.5),gg=new THREE.Group(),top=new THREE.Mesh(new THREE.BoxGeometry(1.1,.05,1.2),M.wood);top.position.set(-.5,.04,0);top.castShadow=true;gg.add(top);[[-1,-1],[-1,1]].forEach(([a,b])=>{const l=new THREE.Mesh(new THREE.BoxGeometry(.06,p.y+.04,.06),M.wood);l.position.set(-1,-(p.y)/2+.04,b*.55);gg.add(l)});gg.position.set(p.x+.03,p.y,0);add(gg,null,1)}
-  if(mo.ball){const r=.32,bl=new THREE.Mesh(new THREE.SphereGeometry(r,32,24),M.ball);bl.castShadow=true;if(mo.ball==='back'){const p=h3p('Spine');bl.position.set(p.x+.02,r,0);add(bl,null,1)}else if(mo.ball==='feet'){const p=h3jp('foot'),r2=Math.max(.24,Math.min(.33,(p.y-.08)/2));bl.scale.setScalar(r2/r);bl.position.set(p.x+.01,r2,0);add(bl,null,1)}else add(bl,()=>{const p=h3p('RightLeg').lerp(h3p('RightFoot'),.55);return{pos:new THREE.Vector3(p.x,r,0)}})}
-  if(mo.trx){const an=new THREE.Vector3(mo.trx==='feet'?h3jp('foot').x:g0.R.p.x+(mk==='trxrow'?.15:-.25),2.5,0);['Right','Left'].forEach(S=>{const m=h3cyl(.012,1,M.strap,8);add(m,()=>({line:[an,mo.trx==='feet'?h3p(S+'Foot'):h3gc(S).p]}))})}
+  if(mo.ball){const r=.32,bl=new THREE.Mesh(new THREE.SphereGeometry(r,32,24),M.ball);bl.castShadow=true;if(mo.ball==='upback'){const p=h3p('Spine2'),r2=Math.max(.24,Math.min(.34,(p.y-.1)/2));bl.scale.setScalar(r2/r);bl.position.set(p.x-.04,r2,0);add(bl,null,1)}else if(mo.ball==='back'){const p=h3p('Spine');bl.position.set(p.x+.02,r,0);add(bl,null,1)}else if(mo.ball==='feet'){const p=h3jp('foot'),r2=Math.max(.24,Math.min(.33,(p.y-.08)/2));bl.scale.setScalar(r2/r);bl.position.set(p.x+.01,r2,0);add(bl,null,1)}else add(bl,()=>{const p=h3p('RightLeg').lerp(h3p('RightFoot'),.55);return{pos:new THREE.Vector3(p.x,r,0)}})}
+  if(mo.trx==='Lfoot'){const an=new THREE.Vector3(h3p('LeftFoot').x+.3,2.4,-.08);add(h3cyl(.012,1,M.strap,8),()=>({line:[an,h3p('LeftFoot')]}))}
+  else if(mo.trx){const an=new THREE.Vector3(mo.trx==='feet'?h3jp('foot').x:g0.R.p.x+(mk==='trxrow'?.15:-.25),2.5,0);['Right','Left'].forEach(S=>{const m=h3cyl(.012,1,M.strap,8);add(m,()=>({line:[an,mo.trx==='feet'?h3p(S+'Foot'):h3gc(S).p]}))})}
   if(mo.band){['Right','Left'].forEach((S,i)=>{const m=h3cyl(.009,1,M.band,8);add(m,()=>{const h=h3gc(S).p,sd=i?-1:1;let a;if(mo.band==='front')a=new THREE.Vector3(1.25,1.05,sd*.1);else if(mo.band==='high')a=new THREE.Vector3(1.25,1.75,0);else if(mo.band==='back')a=new THREE.Vector3(-1.1,1.25,sd*.2);else if(mo.band==='side')a=new THREE.Vector3(.7,1.15,-1.1);else if(mo.band==='knees')return{line:[h3p('RightLeg').add(new THREE.Vector3(0,.07,0)),h3p('LeftLeg').add(new THREE.Vector3(0,.07,0))]};return{line:[a,h]}})});
     if(/סקוואט בגומייה/.test(n))['Right','Left'].forEach(S=>{const m=h3cyl(.009,1,M.band,8);add(m,()=>({line:[h3p(S+'Foot').add(new THREE.Vector3(.02,-.07,0)),h3gc(S).p]}))})}
   if(mo.mach)h3mach(mo.mach,add,bench);
@@ -3103,7 +3142,7 @@ function h3setup(n,g){const sc=H3.scene,M=h3mats();H3.eq.forEach(o=>sc.remove(o.
   if(mo.ball2){const r=mo.ball2==='grip'?.2:.32,bl=new THREE.Mesh(new THREE.SphereGeometry(r,32,24),M.ball);bl.castShadow=true;
     if(mo.ball2==='belly'){const p=h3p('Spine');bl.position.set(p.x,r,0);add(bl,null,1)}
     else if(mo.ball2==='feet')add(bl,()=>{const p=h3p('RightFoot').add(h3p('LeftFoot')).multiplyScalar(.5);return{pos:new THREE.Vector3(p.x+.06,Math.max(.24,p.y-.3),0)}});
-    else if(mo.ball2==='arms')add(bl,()=>{const p=h3p('RightForeArm').add(h3p('LeftForeArm')).add(h3p('RightHand')).add(h3p('LeftHand')).multiplyScalar(.25);return{pos:new THREE.Vector3(p.x,Math.max(r,p.y-r-.03),0)}});
+    else if(mo.ball2==='arms'){const p0=h3p('RightForeArm').add(h3p('LeftForeArm')).add(h3p('RightHand')).add(h3p('LeftHand')).multiplyScalar(.25),r2=mo.br?Math.max(.2,Math.min(.33,(p0.y-.05)/2)):r;bl.scale.setScalar(r2/r);add(bl,()=>{const p=h3p('RightForeArm').add(h3p('LeftForeArm')).add(h3p('RightHand')).add(h3p('LeftHand')).multiplyScalar(.25);return{pos:new THREE.Vector3(p.x,Math.max(r2,p.y-r2-.05),0)}})}
     else add(bl,()=>{const p=h3gc('Right').p.add(h3gc('Left').p).multiplyScalar(.5);return{pos:p}})}
   if(mo.rope){const t=new THREE.Mesh(new THREE.TorusGeometry(1,.007,6,80),M.yel);add(t,(ph)=>{const a=h3gc('Right').p,b=h3gc('Left').p,c=a.clone().add(b).multiplyScalar(.5),r=c.y+.01;return{rope:[c,r,ph]}})}
   // camera framing from all keys
@@ -3126,7 +3165,7 @@ function h3frame(t){const mo=H3.mo,K=H3.keys,nK=K.length;let tt=t%H3.cyc,i=0,e=0
     const fq=k.endsWith('F')?H3.B[S+'Foot'].getWorldQuaternion(new THREE.Quaternion()):H3.B[S+'Hand'].getWorldQuaternion(new THREE.Quaternion());
     if(k.endsWith('F')){h3ik(S,'UpLeg','Leg','Foot',T,pole);h3setWQ(H3.B[S+'Foot'],fq)}else{h3ik(S,'Arm','ForeArm','Hand',T,pole);h3setWQ(H3.B[S+'Hand'],fq);h3grip(S,P.g)}}
   if(mo.mach==='bike'){const C=H3.crank,f=-2*Math.PI*((t%H3.cyc)/H3.cyc);[['Right',0],['Left',Math.PI]].forEach(([S,o])=>{const z=h3p(S+'Foot').z,T=new THREE.Vector3(C.x+Math.cos(f+o)*.17,C.y+Math.sin(f+o)*.17,z);h3ik(S,'UpLeg','Leg','Foot',T,new THREE.Vector3(1,.4,0))})}
-  if(H3.mk==='bbsquat'){const bp=h3bsq();['Right','Left'].forEach(S=>{for(let it=0;it<2;it++){const gc=h3gc(S),T=new THREE.Vector3(bp.x,bp.y,Math.sign(gc.p.z)*.34).sub(gc.p.sub(h3p(S+'Hand')));h3ik(S,'Arm','ForeArm','Hand',T,h3p(S+'ForeArm').sub(h3p(S+'Arm')).add(new THREE.Vector3(0,-.5,0)))}})}
+  if((H3.bar&&H3.bar!=='front')||H3.mk==='bbsquat'){const bk=H3.bar||'back',bp=h3barP(bk),wz=bk==='front'?.24:bk==='hip'?.3:.34,pv=bk==='front'?new THREE.Vector3(1,.3,0):bk==='hip'?new THREE.Vector3(0,.5,0):new THREE.Vector3(0,-.5,0);['Right','Left'].forEach(S=>{for(let it=0;it<2;it++){const gc=h3gc(S),T=new THREE.Vector3(bp.x,bp.y,Math.sign(gc.p.z)*wz).sub(gc.p.sub(h3p(S+'Hand')));h3ik(S,'Arm','ForeArm','Hand',T,bk==='front'?pv.clone().setZ(Math.sign(gc.p.z)*.12):h3p(S+'ForeArm').sub(h3p(S+'Arm')).add(pv))}})}
   const ph=(t%H3.cyc)/H3.cyc;
   H3.eq.forEach(o=>{if(!o.upd)return;const r=o.upd(ph),m=o.m;if(r.line){h3axis(m,r.line[0],r.line[1]);return}if(r.pos){m.position.copy(r.pos);return}
     if(r.rope){const[c,rad,p]=r.rope;m.position.copy(c);m.scale.set(rad,rad,1);m.rotation.set(0,0,0);m.rotateZ(-(i===1?.5+e*.5:e*.5)*2*Math.PI-Math.PI/2);return}
