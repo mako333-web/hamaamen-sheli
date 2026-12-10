@@ -2809,7 +2809,7 @@ function h3cpts(ct){const o=[];ct.forEach(c=>{if(H3CT1[c])o.push([h3p(H3CT1[c][0
 function h3jp(j){if(H3CT1[j])return h3p(H3CT1[j][0]);if(/^[RL]/.test(j)&&H3CT[j.slice(1)]){return h3p((j[0]==='R'?'Right':'Left')+H3CT[j.slice(1)][0])}const c=H3CT[j]||['Foot'];return h3p('Right'+c[0]).add(h3p('Left'+c[0])).multiplyScalar(.5)}
 function h3bsq(){const n2=h3p('Neck'),s2=h3p('Spine2'),u=n2.clone().sub(s2).normalize();return s2.lerp(n2,.75).addScaledVector(new THREE.Vector3(-u.y,u.x,0),.11)}
 // מיקום המוט: על הגב העליון (סקוואט), על הכתפיים מקדימה (סקוואט חזיתי), או בקפל הירך (היפ תראסט)
-function h3barP(k){if(k==='back')return h3bsq();const n2=h3p('Neck'),s2=h3p('Spine2'),hp=h3p('Hips'),u=n2.clone().sub(hp).normalize(),f=new THREE.Vector3(u.y,-u.x,0);if(k==='front')return s2.lerp(n2,.85).addScaledVector(f,.1);return hp.addScaledVector(f,.15).addScaledVector(u,-.04)}
+function h3barP(k){if(k==='back')return h3bsq();const n2=h3p('Neck'),s2=h3p('Spine2'),hp=h3p('Hips'),u=n2.clone().sub(hp).normalize(),f=new THREE.Vector3(u.y,-u.x,0);if(k==='front')return n2.clone().addScaledVector(f,.08).addScaledVector(u,.09);return hp.addScaledVector(f,.15).addScaledVector(u,-.04)}
 function h3gc(S){const B=H3.B,h=h3p(S+'Hand'),m=h3p(S+'HandMiddle1'),pn=h3pn(S);return{p:H3.wrap?h3p(S+'HandMiddle1').lerp(h3p(S+'HandRing1'),.3).addScaledVector(pn,H3R).addScaledVector(m.clone().sub(h).normalize(),-.006):h.lerp(m,.75).addScaledVector(pn,.035),ax:h3p(S+'HandIndex1').sub(h3p(S+'HandPinky1')).normalize(),pn,dir:m.sub(h3p(S+'Hand')).normalize()}}
 /* ---- motions: keyframes in degrees (world angles; t = torso pitch, legs [thigh, shin, spread, foot], arms [upper, fore, spread, fore-spread, twist]) ---- */
 const H3MO={
@@ -2841,10 +2841,10 @@ const H3MO={
  ballbridge:{k:[{t:-90,l:[132,118,8,4],a:[90,90,14,4,-90],g:0},{t:-128,hd:38,l:[110,100,8,4],a:[90,90,14,4,-90],g:0}],d:[1.2,1.2],h:[.25,.5],pin:'head',ct:['hip','back','head'],lockF:1,ball:'feet',cam:80},
  ballcrunch:{k:[{t:-104,hd:0,l:[60,10,10,0],a:[-80,-80,12,4],g:.3},{t:-66,sp:20,hd:12,l:[60,10,10,0],a:[-60,-60,12,4],g:.3}],d:[1.2,1.3],h:[.35,.25],pin:'low',ct:['low'],base:.64,lockF:1,ball:'back',cam:80},
  balltuck:{k:[{t:80,hd:-10,l:[-80,-80,4,null],a:[2,2,14,6,90],g:0},{t:100,hd:-4,l:[34,-92,4,null],a:[22,22,14,6,90],g:0}],d:[1.2,1.2],h:[.3,.3],pin:'hand',ct:['hand','fing'],lockH:1,ball:'shin',cam:78},
- hangknee:{k:[{a:[178,178,16,6],g:1,l:[6,-6,5,null]},{t:-6,sp:18,a:[178,178,16,6],g:1,l:[100,8,6,null]}],d:[1.2,1.3],h:[.3,.3],pin:'hand',ct:['foot'],base:.3,lockH:1,bar:1,cam:65},
- pullup:{k:[{a:[176,178,22,10,0],g:1,l:[4,-28,5,null]},{a:[18,176,64,-10,0],g:1,l:[4,-30,5,null],hd:-8}],d:[1.3,1.2],h:[.3,.35],pin:'hand',ct:['foot'],base:.28,lockH:1,bar:1,cam:30},
-npull:{k:[{a:[176,178,12,10,90],g:1,l:[4,-28,5,null]},{a:[18,176,35,-10,90],g:1,l:[4,-30,5,null],hd:-8}],d:[1.3,1.2],h:[.3,.35],pin:'hand',ct:['foot'],base:.28,lockH:1,bar:2,cam:30},
- chinup:{k:[{a:[176,178,12,6,180],g:1,l:[4,-28,5,null]},{a:[-8,172,24,0,180],g:1,l:[4,-30,5,null],hd:-8,t:-4}],d:[1.3,1.2],h:[.3,.35],pin:'hand',ct:['foot'],base:.28,lockH:1,bar:1,cam:35},
+ hangknee:{k:[{a:[178,178,16,6,180],g:1,l:[6,-6,5,null]},{t:-6,sp:18,a:[178,178,16,6,180],g:1,l:[100,8,6,null]}],d:[1.2,1.3],h:[.3,.3],pin:'hand',ct:['foot'],base:.3,lockH:1,bar:1,cam:65},
+ pullup:{k:[{a:[176,178,22,10,180],g:1,l:[4,-28,5,null]},{a:[18,176,64,-10,180],g:1,l:[4,-30,5,null],hd:-8}],d:[1.3,1.2],h:[.3,.35],pin:'hand',ct:['foot'],base:.28,lockH:1,bar:1,cam:30},
+npull:{k:[{a:[176,178,12,10,-90],g:1,l:[4,-28,5,null]},{a:[18,176,35,-10,-90],g:1,l:[4,-30,5,null],hd:-8}],d:[1.3,1.2],h:[.3,.35],pin:'hand',ct:['foot'],base:.28,lockH:1,bar:2,cam:30},
+ chinup:{k:[{a:[176,178,12,6,0],g:1,l:[4,-28,5,null]},{a:[-8,172,24,0,0],g:1,l:[4,-30,5,null],hd:-8,t:-4}],d:[1.3,1.2],h:[.3,.35],pin:'hand',ct:['foot'],base:.28,lockH:1,bar:1,cam:35},
  ohpress:{k:[{a:[18,180,72,0,0],g:1},{a:[178,180,16,4,0],g:1}],d:[1.1,1.4],h:[.3,.2],pin:'foot',ct:['foot','toe'],cam:40},
  ohpress1:{k:[{aR:[18,180,72,0,0],aL:[0,0,9,4,0],g:1},{aR:[178,180,16,4,0],aL:[0,0,9,4,0],g:1}],d:[1.1,1.4],h:[.3,.2],pin:'foot',ct:['foot','toe'],cam:40},
  bbpress:{k:[{a:[42,178,32,-12,0],g:1},{a:[178,180,14,4,0],g:1,hd:4}],d:[1.1,1.4],h:[.3,.2],pin:'foot',ct:['foot','toe'],cam:45},
@@ -3004,8 +3004,8 @@ renegade:{k:[{t:73,hd:-12,l:[-73,-73,14,null],a:[2,2,16,6,0],g:1},{t:73,hd:-12,l
  plantar:{k:[{t:-4,l:[90,90,8,80],a:[66,74,14,4,90],g:1},{t:-4,l:[90,90,8,8],a:[66,74,14,4,90],g:1}],d:[.9,1.3],h:[.2,.3],pin:'hip',ct:['hip','foot'],band2:'f2h',cam:72},
  flyst:{k:[{t:6,R:[14,-6,6,0],L:[-10,-10,6,0],a:[90,92,78,74,90],g:1},{t:8,R:[14,-6,6,0],L:[-10,-10,6,0],a:[90,92,6,4,90],g:1}],d:[1,1.4],h:[.2,.3],pin:'Rfoot',ct:['foot','toe'],band:'back',cam:30},
  trxfly:{k:[{t:46,hd:-8,l:[-46,-46,4,null],a:[86,88,72,66,90],g:1},{t:36,hd:-8,l:[-36,-36,4,null],a:[86,88,6,4,90],g:1}],d:[1.4,1.1],h:[.2,.3],pin:'toe',ct:['toe','toe2'],trx:'hands',cam:40},
- scappull:{k:[{a:[176,178,22,10,0],g:1,l:[4,-28,5,null]},{a:[170,174,26,10,0],sh:-10,g:1,l:[4,-28,5,null],hd:-4}],d:[.8,1.2],h:[.3,.4],pin:'hand',ct:['foot'],base:.28,lockH:1,bar:1,cam:30},
- wiper:{k:[{a:[178,178,16,6],g:1,l:[92,92,5,null],sp:16,t:-6},{a:[178,178,16,6],g:1,R:[88,88,40,null],L:[88,88,-30,null],sp:14,t:-6},{a:[178,178,16,6],g:1,l:[92,92,5,null],sp:16,t:-6},{a:[178,178,16,6],g:1,L:[88,88,40,null],R:[88,88,-30,null],sp:14,t:-6}],d:[1,1,1,1],h:[.2,.2,.2,.2],pin:'hand',ct:['foot'],base:.3,lockH:1,bar:1,cam:20},
+ scappull:{k:[{a:[176,178,22,10,180],g:1,l:[4,-28,5,null]},{a:[170,174,26,10,180],sh:-10,g:1,l:[4,-28,5,null],hd:-4}],d:[.8,1.2],h:[.3,.4],pin:'hand',ct:['foot'],base:.28,lockH:1,bar:1,cam:30},
+ wiper:{k:[{a:[178,178,16,6,180],g:1,l:[92,92,5,null],sp:16,t:-6},{a:[178,178,16,6,180],g:1,R:[88,88,40,null],L:[88,88,-30,null],sp:14,t:-6},{a:[178,178,16,6,180],g:1,l:[92,92,5,null],sp:16,t:-6},{a:[178,178,16,6,180],g:1,L:[88,88,40,null],R:[88,88,-30,null],sp:14,t:-6}],d:[1,1,1,1],h:[.2,.2,.2,.2],pin:'hand',ct:['foot'],base:.3,lockH:1,bar:1,cam:20},
  copenhagen:{k:[{t:-2,hd:4,R:[0,0,-8,null],L:[0,0,3,null],aR:[0,90,70,0,0],aL:[0,4,12,0,0],g:0},{t:2,hd:2,R:[0,0,-14,null],L:[0,0,3,null],aR:[0,90,70,0,0],aL:[0,4,12,0,0],g:0}],d:[1.6,1.6],h:[1,1],ct:['Relbow','Lfoot'],roll:70,bench:'Ltop',cam:14},
  revhyper:{k:[{t:90,hd:-10,l:[12,12,8,null],a:[30,30,24,6,90],g:1},{t:90,hd:-14,l:[-86,-86,8,null],a:[30,30,24,6,90],g:1}],d:[1,1.4],h:[.2,.4],pin:'back',ct:['back'],base:.52,lockH:1,bench:'back',cam:72},
  supcurl:{k:[{t:-104,hd:14,l:[96,96,8,null],a:[90,90,30,4,-90],g:0},{t:-128,hd:34,l:[138,30,8,null],a:[90,90,30,4,-90],g:0}],d:[1,1.4],h:[.2,.3],pin:'head',ct:['back','head'],ball2:'feet',cam:72},
@@ -3016,8 +3016,8 @@ renegade:{k:[{t:73,hd:-12,l:[-73,-73,14,null],a:[2,2,16,6,0],g:1},{t:73,hd:-12,l
  stirpot:{k:[{t:50,hd:-10,l:[-50,-50,4,null],a:[0,90,12,-6,90],g:0},{t:50,hd:-10,l:[-50,-50,4,null],a:[10,96,22,-6,90],g:0},{t:50,hd:-10,l:[-50,-50,4,null],a:[14,90,12,-6,90],g:0},{t:50,hd:-10,l:[-50,-50,4,null],a:[6,86,2,-6,90],g:0}],d:[.7,.7,.7,.7],h:[0,0,0,0],pin:'toe',ct:['toe','toe2'],ball2:'arms',cam:72},
  ballext:{k:[{t:126,hd:20,l:[-56,-56,10,null],a:[30,90,40,0,0],g:0},{t:78,hd:-12,l:[-56,-56,10,null],a:[30,90,40,0,0],g:0}],d:[1.2,1.4],h:[.2,.4],pin:'toe',ct:['toe','toe2'],ball2:'belly',cam:72},
  vpass:{k:[{t:-90,l:[92,92,4,null],a:[-90,-90,12,4,90],g:1},{t:-40,sp:16,hd:14,l:[138,138,4,null],a:[-232,-232,10,4,90],g:1}],d:[.9,1.2],h:[.3,.3],pin:'hip',ct:['hip','low'],ball2:'grip',cam:75},
- hang:{k:[{a:[176,178,22,10,0],g:1,l:[4,-24,5,null]},{a:[176,178,22,10,0],g:1,l:[5,-26,5,null],sp:2}],d:[1.8,1.8],h:[0,0],pin:'hand',ct:['foot'],base:.28,lockH:1,bar:1,cam:30},
- flexhang:{k:[{a:[-8,172,24,0,180],g:1,l:[4,-30,5,null],hd:-8,t:-4},{a:[-9,172,24,0,180],g:1,l:[6,-32,5,null],hd:-8,t:-4}],d:[1.8,1.8],h:[0,0],pin:'hand',ct:['foot'],base:.28,lockH:1,bar:1,cam:35},
+ hang:{k:[{a:[176,178,22,10,180],g:1,l:[4,-24,5,null]},{a:[176,178,22,10,180],g:1,l:[5,-26,5,null],sp:2}],d:[1.8,1.8],h:[0,0],pin:'hand',ct:['foot'],base:.28,lockH:1,bar:1,cam:30},
+ flexhang:{k:[{a:[-8,172,24,0,0],g:1,l:[4,-30,5,null],hd:-8,t:-4},{a:[-9,172,24,0,0],g:1,l:[6,-32,5,null],hd:-8,t:-4}],d:[1.8,1.8],h:[0,0],pin:'hand',ct:['foot'],base:.28,lockH:1,bar:1,cam:35},
  supphold:{k:[{a:[-4,-4,16,0,-90],g:1,l:[6,-70,5,null]},{a:[-5,-5,16,0,-90],g:1,l:[8,-72,5,null],sp:2}],d:[1.8,1.8],h:[0,0],pin:'hand',ct:['foot'],base:.75,lockH:1,pbars:1,cam:72},
  scapdip:{k:[{a:[-4,-4,16,0,-90],g:1,l:[6,-70,5,null]},{a:[-6,-6,16,0,-90],sh:12,g:1,l:[6,-70,5,null]}],d:[.9,1.2],h:[.2,.3],pin:'hand',ct:['foot'],base:.75,lockH:1,pbars:1,cam:72},
  /* דצמבר 2026 (ביומכניקה מול הציוד): תנועות ייעודיות כשהתנועה הכללית לא תאמה את הציוד או את האחיזה האמיתית */
@@ -3033,7 +3033,7 @@ renegade:{k:[{t:73,hd:-12,l:[-73,-73,14,null],a:[2,2,16,6,0],g:1},{t:73,hd:-12,l
  hipthrust:{k:[{t:-58,hd:-18,l:[116,22,12,0],a:[90,96,74,10,90],g:1},{t:-92,hd:-14,l:[90,2,12,0],a:[90,96,74,10,90],g:1}],d:[1.2,1.1],h:[.2,.6],pin:'back',ct:['foot'],lockF:1,bench:'upback',bhip:1,cam:72},
  hipthrust1:{k:[{t:-58,hd:-18,R:[116,22,12,0],L:[150,50,8,null],a:[90,96,74,10,90],g:1},{t:-92,hd:-14,R:[90,2,12,0],L:[128,40,8,null],a:[90,96,74,10,90],g:1}],d:[1.2,1.1],h:[.2,.6],pin:'back',ct:['Rfoot'],lockF:'R',bench:'upback',cam:72},
  benchbridge:{k:[{t:-90,l:[122,104,8,4],a:[90,90,14,4,-90],g:0},{t:-118,hd:30,l:[106,88,8,4],a:[90,90,14,4,-90],g:0}],d:[1.2,1.2],h:[.25,.5],pin:'head',ct:['hip','back','head'],lockF:1,bench:'feet',cam:80},
- fsquat:{k:[{a:[80,220,16,-75,90],g:.8},{t:24,hd:-18,l:[90,-34,14,0],a:[70,204,16,-75,90],g:.8}],d:[1.5,1.1],h:[.35,.2],pin:'foot',ct:['foot','toe'],bfront:1,cam:70},
+ fsquat:{k:[{a:[80,200,20,0,0],g:0},{t:24,hd:-18,l:[90,-34,14,0],a:[70,190,20,0,0],g:0}],d:[1.5,1.1],h:[.35,.2],pin:'foot',ct:['foot','toe'],bfront:1,nogrip:1,cam:70},
  bblunge:{k:[{R:[30,0,6,0],L:[-24,-42,6,-34],a:[-38,172,60,-22],g:1},{t:4,hd:-6,R:[84,-6,6,0],L:[-6,-96,6,-36],a:[-38,172,60,-22],g:1}],d:[1.4,1.1],h:[.3,.2],pin:'Rfoot',ct:['foot'],lockF:'L',bback:1,cam:72},
  pinch:{k:[{a:[2,3,16,6,0],l:[0,0,6,0],g:.7},{t:1,a:[2,3,17,6,0],l:[0,0,6,0],g:.7}],d:[1.6,1.6],h:[0,0],pin:'foot',ct:['foot','toe'],plates:1,nogrip:1,cam:55},
  ballpress:{k:[{t:-90,l:[86,4,18,0],a:[178,180,12,4,90],g:1},{t:-90,l:[86,4,18,0],a:[104,180,70,0,90],g:1}],d:[1.4,1],h:[.2,.3],pin:'back',ct:['foot'],lockF:1,ball:'upback',cam:72},
@@ -3208,7 +3208,12 @@ function h3frame(t){const mo=H3.mo,K=H3.keys,nK=K.length;let tt=t%H3.cyc,i=0,e=0
     const fq=k.endsWith('F')?H3.B[S+'Foot'].getWorldQuaternion(new THREE.Quaternion()):H3.B[S+'Hand'].getWorldQuaternion(new THREE.Quaternion());
     if(k.endsWith('F')){h3ik(S,'UpLeg','Leg','Foot',T,pole);h3setWQ(H3.B[S+'Foot'],fq)}else{h3ik(S,'Arm','ForeArm','Hand',T,pole);h3setWQ(H3.B[S+'Hand'],fq);h3grip(S,P.g)}}
   if(mo.mach==='bike'){const C=H3.crank,f=-2*Math.PI*((t%H3.cyc)/H3.cyc);[['Right',0],['Left',Math.PI]].forEach(([S,o])=>{const z=h3p(S+'Foot').z,T=new THREE.Vector3(C.x+Math.cos(f+o)*.17,C.y+Math.sin(f+o)*.17,z);h3ik(S,'UpLeg','Leg','Foot',T,new THREE.Vector3(1,.4,0))})}
-  if((H3.bar&&H3.bar!=='front')||H3.mk==='bbsquat'){const bk=H3.bar||'back',bp=h3barP(bk),wz=bk==='front'?.24:bk==='hip'?.3:.34,pv=bk==='front'?new THREE.Vector3(1,.3,0):bk==='hip'?new THREE.Vector3(0,.5,0):new THREE.Vector3(0,-.5,0);['Right','Left'].forEach(S=>{for(let it=0;it<2;it++){const gc=h3gc(S),T=new THREE.Vector3(bp.x,bp.y,Math.sign(gc.p.z)*wz).sub(gc.p.sub(h3p(S+'Hand')));h3ik(S,'Arm','ForeArm','Hand',T,bk==='front'?pv.clone().setZ(Math.sign(gc.p.z)*.12):h3p(S+'ForeArm').sub(h3p(S+'Arm')).add(pv))}})}
+  // סקוואט חזיתי באחיזה קלאסית (פרונט ראק): המוט על הכתפיים הקדמיות, המרפקים גבוהים קדימה, שורש כף היד מכופף לאחור, כף היד פונה למעלה והמוט מונח על האצבעות
+  if(H3.bar==='front'){const bp=h3barP('front'),up=new THREE.Vector3(0,1,0);['Right','Left'].forEach(S=>{const sz=Math.sign(h3p(S+'Arm').z),W=new THREE.Vector3(bp.x+.065,bp.y-.04,sz*.22);
+    for(let it=0;it<2;it++)h3ik(S,'Arm','ForeArm','Hand',W,new THREE.Vector3(1,-.3,sz*.2));
+    const D=new THREE.Vector3(-1,.15,-sz*.1).normalize(),d=h3p(S+'HandMiddle1').sub(h3p(S+'Hand')).normalize(),q=new THREE.Quaternion().setFromUnitVectors(d,D),aa=new THREE.Vector3(),an=2*Math.acos(Math.min(1,Math.abs(q.w)));if(an>1e-3){aa.set(q.x,q.y,q.z).normalize().multiplyScalar(q.w<0?-1:1);h3rotW(S+'Hand',aa,an/D2R)}
+    const n=h3pn(S),tu=up.clone().addScaledVector(D,-up.dot(D)).normalize(),ang=Math.atan2(new THREE.Vector3().crossVectors(n,tu).dot(D),n.dot(tu));h3rotW(S+'Hand',D,ang/D2R);h3grip(S,.55)})}
+  else if(H3.bar||H3.mk==='bbsquat'){const bk=H3.bar||'back',bp=h3barP(bk),wz=bk==='front'?.24:bk==='hip'?.3:.34,pv=bk==='front'?new THREE.Vector3(1,.3,0):bk==='hip'?new THREE.Vector3(0,.5,0):new THREE.Vector3(0,-.5,0);['Right','Left'].forEach(S=>{for(let it=0;it<2;it++){const gc=h3gc(S),T=new THREE.Vector3(bp.x,bp.y,Math.sign(gc.p.z)*wz).sub(gc.p.sub(h3p(S+'Hand')));h3ik(S,'Arm','ForeArm','Hand',T,bk==='front'?pv.clone().setZ(Math.sign(gc.p.z)*.12):h3p(S+'ForeArm').sub(h3p(S+'Arm')).add(pv))}})}
   const ph=(t%H3.cyc)/H3.cyc;
   H3.eq.forEach(o=>{if(!o.upd)return;const r=o.upd(ph),m=o.m;if(r.line){h3axis(m,r.line[0],r.line[1]);return}if(r.pos){m.position.copy(r.pos);return}
     if(r.rope){const[c,rad,p]=r.rope;m.position.copy(c);m.scale.set(rad,rad,1);m.rotation.set(0,0,0);m.rotateZ(-(i===1?.5+e*.5:e*.5)*2*Math.PI-Math.PI/2);return}
