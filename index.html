@@ -1038,6 +1038,7 @@ const HVAR=['ירידה איטית של 3 שניות','עצירה של 2 שני�
 const BAL65=()=>MOB.filter(x=>x[4]==='bal');
 // תרגילי ניתור חזקים שלא ניתנים מגיל 60
 // תחליפים ביתיים (תיק גב, מגבת) שלא צריך כשיש משקולות
+const KB2=/חתירת גורילה/;
 const HSUB=/תיק גב|כפיפת מרפקים איזומטרית עם מגבת|משיכת מגבת לפולי עליון|חתירת מגבת על דלת/;
 const PLY=new Set(['שכיבות סמיכה עם מחיאה','ריצה עם עקבים לישבן','קפיצות מחליק','פלאנק ג׳קס','קפיצת ברכיים לחזה','דאבל אנדר','קפיצות בחבל על רגל אחת','סקוואט קפיצה']);
 /* בטיחות לפי גיל ושאלון הבריאות (דצמבר 2026, לקראת השקה):
@@ -1065,6 +1066,8 @@ function plan(mo,lc,mA,sw){
   if(S.P.notes&&S.P.npv!==2){parseNotes(S.P.notes);S.P.npv=2}
   const all=[...X,...S.cx.map(c=>[c.n,c.k||'cx:'+c.e,c.g,''])].filter(x=>x[1].split('+').every(e=>av.has(e))&&!nxr(x[0])&&!(lim&&lim!=='none'&&x[3].includes(lim))&&!(S.P.lims||[]).some(l=>x[3].includes(l))&&!(S.P.nx||[]).includes(x[0])&&!(S.P.ng||[]).includes(x[2])&&(!x[4]||LR[x[4]]<=lr||(CH[x[0]]!=null&&S.lv[LAD[CH[x[0]]].n]!=null)));
   // מאגר מורחב: מגיל 60 בלי תרגילי ניתור חזקים (פליאומטריקה), ומי שיש לו משקולות לא מקבל את גרסת "תיק גב"
+  // חתירת גורילה דורשת שני קטלבלים: בבית, מי שרשם רק קטלבל אחד מקבל במקומה חתירה אחרת לאותם שרירים
+  {const kt=lc==='home'&&(S.awt||S.aw)?awT().kettle||[]:[],kb1=kt.length>0&&kt.reduce((t,v)=>t+(+v[1]||0),0)<2;if(kb1)for(let k=all.length-1;k>=0;k--)if(KB2.test(all[k][0]))all.splice(k,1)}
   {const rw=S.eq.some(e=>/dumbbell|kettle|barbell/.test(e))||lc!=='home',o6=+S.P.age>=60,sf=safeX();for(let k=all.length-1;k>=0;k--){const n=all[k][0];if((o6&&PLY.has(n))||(sf.jump&&JMP.test(n)&&!JMPOK.test(n))||(sf.inv&&INV.test(n))||(sf.prg&&PRG.test(n))||(rw&&HSUB.test(n)))all.splice(k,1)}}
   S.avn=new Set(all.map(x=>x[0]));
   const base=ladPick(all),pool=base.filter(x=>!(x[0] in EZ&&lr>EZ[x[0]]));
@@ -2786,7 +2789,17 @@ function h3pose(P){const B=H3.B;H3.bind.forEach(([b,q])=>b.quaternion.copy(q));H
     h3grip(S,P.g)});
   // תנוחות בצד (פלאנק צידי): הגוף נבנה עומד ואז מוטה על הצד סביב ציר הקדימה
   if(H3.mo&&H3.mo.roll){H3.root.rotation.x=H3.mo.roll*D2R;H3.root.updateMatrixWorld(true)}}
-function h3grip(S,g){const B=H3.B,hq=B[S+'Hand'].getWorldQuaternion(new THREE.Quaternion()),pn=H3.palm[S].clone().applyQuaternion(hq);
+// אחיזה סביב ידית: כל פרק אצבע מתכופף עד שהמפרק הבא נוגע בהיקף הידית (רדיוס ידית + עובי אצבע), כך שהידית יושבת בתוך כף היד והאצבעות עוטפות אותה
+const H3R=.026;
+function h3wrap(S){const B=H3.B,c=h3gc(S),hx=c.ax,dl=p=>{const v=p.clone().sub(c.p);return v.sub(hx.clone().multiplyScalar(v.dot(hx))).length()};
+  ['Index','Middle','Ring','Pinky'].forEach(F=>{for(let i=1;i<=3;i++){const k=S+'Hand'+F+i,ch=S+'Hand'+F+(i+1);if(!B[k]||!B[ch])continue;const a=h3p(k),v=h3p(ch).sub(a),A=new THREE.Vector3().crossVectors(v.clone().normalize(),c.pn);if(A.lengthSq()<1e-6)continue;A.normalize();
+    let best=0,bd=1e9,prev=dl(a.clone().add(v));for(let t=2;t<=150;t+=2){const d=dl(a.clone().add(v.clone().applyAxisAngle(A,t*D2R)));if(d<=H3R&&prev>H3R){best=t-2+2*(prev-H3R)/(prev-d);bd=-1;break}if(d<bd){bd=d;best=t}prev=d}
+    h3rotW(k,A,best)}});
+  // האגודל נסגר מהצד השני של הידית
+  for(let i=1;i<=3;i++){const k=S+'HandThumb'+i,ch=S+'HandThumb'+(i+1);if(!B[k]||!B[ch])continue;const a=h3p(k),v=h3p(ch).sub(a);let bt=0,be=1e9;[c.ax,c.pn,c.dir].forEach(A=>{for(let t=-80;t<=80;t+=4){const q=a.clone().add(v.clone().applyAxisAngle(A,t*D2R)),e=Math.abs(dl(q)-H3R-.004)+Math.abs(q.clone().sub(c.p).dot(c.ax)-.035)*.6+Math.abs(t)*1e-5;if(e<be){be=e;bt=[A,t]}}});if(bt)h3rotW(k,bt[0],bt[1])}}
+// כיוון כף היד מחושב מהמבנה (רוחב פרקי האצבעות × כיוון האצבעות), כי הכיוון שנשמר בטעינה לא היה מאונך לאצבעות
+function h3pn(S){const h=h3p(S+'Hand'),d=h3p(S+'HandMiddle1').sub(h).normalize(),ax=h3p(S+'HandIndex1').sub(h3p(S+'HandPinky1')).normalize(),n=S==='Right'?ax.cross(d):d.cross(ax);return n.sub(d.clone().multiplyScalar(n.dot(d))).normalize()}
+function h3grip(S,g){if(g>=.75&&H3.wrap)return h3wrap(S);const B=H3.B,pn=h3pn(S);
   ['Index','Middle','Ring','Pinky','Thumb'].forEach(F=>{for(let i=1;i<=3;i++){const k=S+'Hand'+F+i,c=S+'Hand'+F+(i+1),b=B[k];if(!b||!B[c])continue;b.getWorldPosition(_a);B[c].getWorldPosition(_b);const d=_b.sub(_a).normalize(),ax=new THREE.Vector3().crossVectors(d,pn);if(ax.lengthSq()<1e-6)continue;ax.normalize();
     const ang=(F==='Thumb'?(i===1?.35:.6):i===1?.9:1.1)*g*62;h3rotW(k,ax,ang)}})}
 const H3CT={foot:['Foot',.082],toe:['ToeBase',.012],toe2:['Toe_End',.012],hand:['Hand',.03],dbh:['Hand',.1],fing:['HandMiddle2',.012],knee:['Leg',.06],elbow:['ForeArm',.045]};
@@ -2796,7 +2809,7 @@ function h3jp(j){if(H3CT1[j])return h3p(H3CT1[j][0]);if(/^[RL]/.test(j)&&H3CT[j.
 function h3bsq(){const n2=h3p('Neck'),s2=h3p('Spine2'),u=n2.clone().sub(s2).normalize();return s2.lerp(n2,.75).addScaledVector(new THREE.Vector3(-u.y,u.x,0),.11)}
 // מיקום המוט: על הגב העליון (סקוואט), על הכתפיים מקדימה (סקוואט חזיתי), או בקפל הירך (היפ תראסט)
 function h3barP(k){if(k==='back')return h3bsq();const n2=h3p('Neck'),s2=h3p('Spine2'),hp=h3p('Hips'),u=n2.clone().sub(hp).normalize(),f=new THREE.Vector3(u.y,-u.x,0);if(k==='front')return s2.lerp(n2,.85).addScaledVector(f,.1);return hp.addScaledVector(f,.15).addScaledVector(u,-.04)}
-function h3gc(S){const B=H3.B,h=h3p(S+'Hand'),m=h3p(S+'HandMiddle1'),q=B[S+'Hand'].getWorldQuaternion(new THREE.Quaternion()),pn=H3.palm[S].clone().applyQuaternion(q);return{p:h.lerp(m,.75).addScaledVector(pn,.035),ax:h3p(S+'HandIndex1').sub(h3p(S+'HandPinky1')).normalize(),pn,dir:m.sub(h3p(S+'Hand')).normalize()}}
+function h3gc(S){const B=H3.B,h=h3p(S+'Hand'),m=h3p(S+'HandMiddle1'),pn=h3pn(S);return{p:H3.wrap?h3p(S+'HandMiddle1').lerp(h3p(S+'HandRing1'),.3).addScaledVector(pn,H3R).addScaledVector(m.clone().sub(h).normalize(),-.006):h.lerp(m,.75).addScaledVector(pn,.035),ax:h3p(S+'HandIndex1').sub(h3p(S+'HandPinky1')).normalize(),pn,dir:m.sub(h3p(S+'Hand')).normalize()}}
 /* ---- motions: keyframes in degrees (world angles; t = torso pitch, legs [thigh, shin, spread, foot], arms [upper, fore, spread, fore-spread, twist]) ---- */
 const H3MO={
  squat:{k:[{a:[12,14,12,5],hd:0,g:.2},{t:40,hd:-28,l:[82,-28,14,0],a:[84,88,12,4],g:.2}],d:[1.5,1.1],h:[.35,.2],pin:'foot',ct:['foot','toe']},
@@ -2829,6 +2842,7 @@ const H3MO={
  balltuck:{k:[{t:80,hd:-10,l:[-80,-80,4,null],a:[2,2,14,6,90],g:0},{t:100,hd:-4,l:[34,-92,4,null],a:[22,22,14,6,90],g:0}],d:[1.2,1.2],h:[.3,.3],pin:'hand',ct:['hand','fing'],lockH:1,ball:'shin',cam:78},
  hangknee:{k:[{a:[178,178,16,6],g:1,l:[6,-6,5,null]},{t:-6,sp:18,a:[178,178,16,6],g:1,l:[100,8,6,null]}],d:[1.2,1.3],h:[.3,.3],pin:'hand',ct:['foot'],base:.3,lockH:1,bar:1,cam:65},
  pullup:{k:[{a:[176,178,22,10,0],g:1,l:[4,-28,5,null]},{a:[18,176,64,-10,0],g:1,l:[4,-30,5,null],hd:-8}],d:[1.3,1.2],h:[.3,.35],pin:'hand',ct:['foot'],base:.28,lockH:1,bar:1,cam:30},
+npull:{k:[{a:[176,178,12,10,90],g:1,l:[4,-28,5,null]},{a:[18,176,35,-10,90],g:1,l:[4,-30,5,null],hd:-8}],d:[1.3,1.2],h:[.3,.35],pin:'hand',ct:['foot'],base:.28,lockH:1,bar:2,cam:30},
  chinup:{k:[{a:[176,178,12,6,180],g:1,l:[4,-28,5,null]},{a:[-8,172,24,0,180],g:1,l:[4,-30,5,null],hd:-8,t:-4}],d:[1.3,1.2],h:[.3,.35],pin:'hand',ct:['foot'],base:.28,lockH:1,bar:1,cam:35},
  ohpress:{k:[{a:[18,180,72,0,0],g:1},{a:[178,180,16,4,0],g:1}],d:[1.1,1.4],h:[.3,.2],pin:'foot',ct:['foot','toe'],cam:40},
  ohpress1:{k:[{aR:[18,180,72,0,0],aL:[0,0,9,4,0],g:1},{aR:[178,180,16,4,0],aL:[0,0,9,4,0],g:1}],d:[1.1,1.4],h:[.3,.2],pin:'foot',ct:['foot','toe'],cam:40},
@@ -2898,9 +2912,11 @@ const H3MO={
  standabd:{k:[{t:2,l:[0,0,5,0],aR:[30,40,40,20,90],aL:[0,0,9,4,0],g:.6},{t:4,R:[0,0,5,0],L:[0,0,38,0],aR:[30,40,40,20,90],aL:[0,0,9,4,0],g:.6}],d:[1,1.4],h:[.3,.2],pin:'Rfoot',ct:['Rfoot','Rtoe'],lockH:'R',post:'R',cam:20},
  tibraise:{k:[{t:-10,hd:10,l:[16,16,8,0],a:[0,0,12,4,0],g:.2},{t:-10,hd:10,l:[16,16,8,34],a:[0,0,12,4,0],g:.2}],d:[.9,1.2],h:[.3,.2],pin:'foot',ct:['foot'],wall:'back',wd:-1,cam:72},
  seatext:{k:[{t:0,l:[90,2,8,0],a:[10,40,26,0,0],g:.4},{t:0,R:[90,84,8,null],L:[90,2,8,0],a:[10,40,26,0,0],g:.4}],d:[1.1,1.5],h:[.3,.4],pin:'hip',ct:['hip'],base:.46,bench:'seat',cam:72},
- deadbug:{k:[{t:-90,l:[180,90,8,null],a:[180,180,12,4,90],g:0},{t:-90,R:[100,100,8,null],L:[180,90,8,null],aR:[180,180,12,4,90],aL:[264,264,12,4,90],g:0},{t:-90,l:[180,90,8,null],a:[180,180,12,4,90],g:0},{t:-90,L:[100,100,8,null],R:[180,90,8,null],aL:[180,180,12,4,90],aR:[264,264,12,4,90],g:0}],d:[1.2,1,1.2,1],h:[.4,.2,.4,.2],pin:'back',ct:['hip','back','head'],cam:72},
+ deadbugb:{k:[{t:-90,l:[160,90,8,null],a:[164,164,12,4,90],g:0},{t:-90,R:[110,100,8,null],L:[160,90,8,null],aR:[164,164,12,4,90],aL:[264,264,12,4,90],g:0},{t:-90,l:[160,90,8,null],a:[164,164,12,4,90],g:0},{t:-90,L:[110,100,8,null],R:[160,90,8,null],aL:[164,164,12,4,90],aR:[264,264,12,4,90],g:0}],d:[1.2,1,1.2,1],h:[.4,.2,.4,.2],pin:'back',ct:['hip','back','head'],ball2:'hk',cam:72},
+deadbug:{k:[{t:-90,l:[180,90,8,null],a:[180,180,12,4,90],g:0},{t:-90,R:[100,100,8,null],L:[180,90,8,null],aR:[180,180,12,4,90],aL:[264,264,12,4,90],g:0},{t:-90,l:[180,90,8,null],a:[180,180,12,4,90],g:0},{t:-90,L:[100,100,8,null],R:[180,90,8,null],aL:[180,180,12,4,90],aR:[264,264,12,4,90],g:0}],d:[1.2,1,1.2,1],h:[.4,.2,.4,.2],pin:'back',ct:['hip','back','head'],cam:72},
  vup:{k:[{t:-90,l:[92,92,4,null],a:[-90,-90,12,4,90],g:0},{t:-40,sp:16,hd:14,l:[138,138,4,null],a:[-232,-232,10,4,90],g:0}],d:[.9,1.2],h:[.3,.3],pin:'hip',ct:['hip','low'],cam:75},
  seattuck:{k:[{t:-32,hd:12,l:[80,80,6,null],a:[-30,-30,22,6,90],g:0},{t:-22,sp:14,hd:10,l:[150,40,6,null],a:[-30,-30,22,6,90],g:0}],d:[1,1.2],h:[.3,.2],pin:'hip',ct:['hip','hand'],lockH:1,cam:75},
+benchtuck:{k:[{t:-32,hd:12,l:[80,80,6,null],a:[-30,-30,12,6,90],g:0},{t:-22,sp:14,hd:10,l:[150,40,6,null],a:[-30,-30,12,6,90],g:0}],d:[1,1.2],h:[.3,.2],pin:'hip',ct:['hip','hand'],lockH:1,base:.46,bench:'tuck',cam:75},
  rollout:{k:[{t:40,hd:-14,l:[16,-90,8,-118],a:[22,22,16,6,90],g:.6},{t:80,hd:-10,l:[-58,-90,8,-118],a:[106,106,16,6,90],g:.6}],d:[2,1.3],h:[.3,.3],pin:'knee',ct:['knee','hand'],cam:75},
  lsit:{k:[{t:0,sp:8,a:[-2,-2,16,0,-90],g:1,l:[88,88,5,null]},{t:2,sp:10,a:[-3,-3,16,0,-90],g:1,l:[86,86,5,null]}],d:[1.6,1.6],h:[0,0],pin:'hand',ct:['foot'],base:.75,lockH:1,pbars:1,cam:72},
  inchworm:{k:[{t:0,l:[0,0,5,0],a:[0,0,9,4,0],g:.2},{t:150,hd:24,l:[0,0,5,0],a:[0,0,14,6,90],g:0},{t:76,hd:-12,l:[-76,-76,4,null],a:[2,2,14,6,90],g:0},{t:150,hd:24,l:[0,0,5,0],a:[0,0,14,6,90],g:0}],d:[1.1,1.6,1.6,1.1],h:[.2,.2,.5,.2],ct:['foot','toe','hand'],an:'toe',cam:76},
@@ -2966,7 +2982,8 @@ const H3MO={
  carry1:{k:[{t:1,R:[22,-10,5,0],L:[-8,-14,5,-10],aR:[2,2,10,4,0],aL:[-12,-4,14,6,0],g:1},{t:1,R:[0,-4,5,0],L:[4,-8,5,0],aR:[2,2,10,4,0],aL:[2,8,14,6,0],g:1},{t:1,L:[22,-10,5,0],R:[-8,-14,5,-10],aR:[2,2,10,4,0],aL:[14,18,14,6,0],g:1},{t:1,R:[4,-8,5,0],L:[0,-4,5,0],aR:[2,2,10,4,0],aL:[2,8,14,6,0],g:1}],d:[.4,.4,.4,.4],h:[0,0,0,0],ct:['foot','toe'],an:'foot',one:1,cam:60},
  carryrack:{k:[{t:1,R:[22,-10,5,0],L:[-8,-14,5,-10],aR:[14,158,30,-34,0],aL:[-12,-4,14,6,0],g:1},{t:1,R:[0,-4,5,0],L:[4,-8,5,0],aR:[14,158,30,-34,0],aL:[2,8,14,6,0],g:1},{t:1,L:[22,-10,5,0],R:[-8,-14,5,-10],aR:[14,158,30,-34,0],aL:[14,18,14,6,0],g:1},{t:1,R:[4,-8,5,0],L:[0,-4,5,0],aR:[14,158,30,-34,0],aL:[2,8,14,6,0],g:1}],d:[.4,.4,.4,.4],h:[0,0,0,0],ct:['foot','toe'],an:'foot',cam:50},
  carryoh:{k:[{t:1,R:[22,-10,5,0],L:[-8,-14,5,-10],aR:[176,178,10,4,0],aL:[-12,-4,14,6,0],g:1},{t:1,R:[0,-4,5,0],L:[4,-8,5,0],aR:[176,178,10,4,0],aL:[2,8,14,6,0],g:1},{t:1,L:[22,-10,5,0],R:[-8,-14,5,-10],aR:[176,178,10,4,0],aL:[14,18,14,6,0],g:1},{t:1,R:[4,-8,5,0],L:[0,-4,5,0],aR:[176,178,10,4,0],aL:[2,8,14,6,0],g:1}],d:[.4,.4,.4,.4],h:[0,0,0,0],ct:['foot','toe'],an:'foot',cam:50},
- renegade:{k:[{t:73,hd:-12,l:[-73,-73,14,null],a:[2,2,16,6,0],g:1},{t:73,hd:-12,l:[-73,-73,14,null],aR:[-70,-6,12,0,0],aL:[2,2,16,6,0],g:1}],d:[.9,1.3],h:[.3,.2],pin:'toe',ct:['toe','toe2','dbh'],lockH:'L',cam:60},
+ gorilla:{k:[{t:58,hd:-30,l:[58,-28,26,0],a:[4,2,8,0,0],g:1},{t:58,hd:-30,l:[58,-28,26,0],aR:[-76,-14,22,0,0],aL:[4,2,8,0,0],g:1},{t:58,hd:-30,l:[58,-28,26,0],a:[4,2,8,0,0],g:1},{t:58,hd:-30,l:[58,-28,26,0],aL:[-76,-14,22,0,0],aR:[4,2,8,0,0],g:1}],d:[.6,1.1,.6,1.1],h:[.15,.3,.15,.3],pin:'foot',ct:['foot','toe'],kb2:1,cam:55},
+renegade:{k:[{t:73,hd:-12,l:[-73,-73,14,null],a:[2,2,16,6,0],g:1},{t:73,hd:-12,l:[-73,-73,14,null],aR:[-70,-6,12,0,0],aL:[2,2,16,6,0],g:1}],d:[.9,1.3],h:[.3,.2],pin:'toe',ct:['toe','toe2','dbh'],lockH:'L',cam:60},
  seatcalf:{k:[{t:16,hd:-10,l:[90,2,10,0],a:[10,44,14,-4,0],g:1},{t:16,hd:-10,l:[90,2,10,-36],a:[10,44,14,-4,0],g:1}],d:[.9,1.3],h:[.3,.2],pin:'toe',ct:['toe','toe2'],bench:'seat',cam:72},
  snatch:{k:[{t:58,hd:-28,l:[38,-16,12,0],aR:[-14,-14,4,-4,90],aL:[40,40,30,10,0],g:1},{t:-2,hd:0,l:[2,-4,8,-20],aR:[96,150,30,-10,90],aL:[-10,-10,16,6,0],g:1},{t:2,l:[10,-6,9,0],aR:[178,180,8,4,90],aL:[0,4,12,6,0],g:1}],d:[.45,.35,1.2],h:[0,0,.6],pin:'foot',ct:['foot','toe'],one:1,cam:55},
  shrugup:{k:[{a:[2,3,14,4,0],l:[0,0,6,0],g:1},{t:1,sh:30,a:[2,3,14,4,0],l:[0,0,6,0],g:1}],d:[.8,1.3],h:[.2,.5],pin:'foot',ct:['foot','toe'],cam:30},
@@ -3027,7 +3044,7 @@ const H3MO={
  kcossack:{k:[{t:8,l:[0,-2,30,0],a:[28,168,6,-38],g:1},{t:28,hd:-20,R:[80,-30,40,0],L:[20,10,40,-50],a:[40,172,8,-36],g:1,sz:.3},{t:8,l:[0,-2,30,0],a:[28,168,6,-38],g:1},{t:28,hd:-20,L:[80,-30,40,0],R:[20,10,40,-50],a:[40,172,8,-36],g:1,sz:-.3}],d:[1.2,1.1,1.2,1.1],h:[.2,.4,.2,.4],pin:'foot',ct:['foot','toe'],lockF:1,both:1,cam:10},
  kohpress1:{k:[{t:0,R:[88,2,8,0],L:[0,-90,8,-118],aR:[18,180,72,0,0],aL:[0,0,12,4,0],g:1},{t:0,R:[88,2,8,0],L:[0,-90,8,-118],aR:[178,180,16,4,0],aL:[0,0,12,4,0],g:1}],d:[1.1,1.4],h:[.3,.2],pin:'Lknee',ct:['Lknee','Rfoot'],one:1,cam:40},
 };/* תרגילים שקיבלו תנועה של תרגיל אחר (בדיקת כל 313 התרגילים, דצמבר 2026): לכל אחד תנועה משלו */
-const H3OV={'כפיפת פטישים':'hammer','כפיפת זוטמן':'zottman','כפיפת ריכוז':'conccurl','כפיפת מרפקים בשיפוע':'inclcurl','עליות על בהונות עם משקולות':'dbcalf','עליות על בהונות על רגל אחת':'dbcalf1','עליות על בהונות עם מוט':'bbcalf','דדליפט מזוודה':'suitcase','דדליפט סומו':'sumodl','היפ תראסט עם מוט':'hipthrust','היפ תראסט על ספסל':'hipthrust','היפ תראסט על רגל אחת על ספסל':'hipthrust1','גשר המסטרינג עם רגליים על ספסל':'benchbridge','סקוואט חזיתי עם מוט':'fsquat','לאנג׳ אחורי עם מוט':'bblunge','החזקת צלחות בצביטה':'pinch','לחיצת חזה על כדור':'ballpress','פלאנק אמות על כדור':'ballplank','גלגול כדור קדימה':'ballroll','לאנג׳ אחורי ב-TRX':'trxlunge','חתירה בתמיכת חזה על ספסל משופע':'csrow','הרמות Y בשכיבה על ספסל משופע':'yraise','סקוואט קוזאקי עם קטלבל':'kcossack','לחיצת כתף ביד אחת בכריעה':'kohpress1',
+const H3OV={'חתירת גורילה':'gorilla','מתח באחיזה ניטרלית':'npull','כיווץ ברכיים בישיבה על ספסל':'benchtuck','דד באג עם כדור':'deadbugb','כפיפת פטישים':'hammer','כפיפת זוטמן':'zottman','כפיפת ריכוז':'conccurl','כפיפת מרפקים בשיפוע':'inclcurl','עליות על בהונות עם משקולות':'dbcalf','עליות על בהונות על רגל אחת':'dbcalf1','עליות על בהונות עם מוט':'bbcalf','דדליפט מזוודה':'suitcase','דדליפט סומו':'sumodl','היפ תראסט עם מוט':'hipthrust','היפ תראסט על ספסל':'hipthrust','היפ תראסט על רגל אחת על ספסל':'hipthrust1','גשר המסטרינג עם רגליים על ספסל':'benchbridge','סקוואט חזיתי עם מוט':'fsquat','לאנג׳ אחורי עם מוט':'bblunge','החזקת צלחות בצביטה':'pinch','לחיצת חזה על כדור':'ballpress','פלאנק אמות על כדור':'ballplank','גלגול כדור קדימה':'ballroll','לאנג׳ אחורי ב-TRX':'trxlunge','חתירה בתמיכת חזה על ספסל משופע':'csrow','הרמות Y בשכיבה על ספסל משופע':'yraise','סקוואט קוזאקי עם קטלבל':'kcossack','לחיצת כתף ביד אחת בכריעה':'kohpress1',
  'שכיבות סמיכה על הברכיים':'kpush','שכיבות סמיכה רחבות':'wpush','שכיבות שכמות':'scappush','פלאנק ג׳קס':'pjack','החזקת דוב':'bearhold','ריצה עם עקבים לישבן':'bkick','צעידה במקום':'march','קפיצות פיסוק ללא קפיצה':'stepjack','מרפק לברך בעמידה':'elbknee',
  'הרמות Y-T-W בשכיבה על הבטן':'ytw','מלאך שלג הפוך':'snowangel','פרפר הפוך בשכיבה על הבטן':'pronet','קוברה בשכיבה על הבטן':'cobra','שחיין':'swimmer','קימה מכיסא':'chairsq','סקוואט בעזרת אחיזה':'postsq','סקוואט עם עלייה לבהונות':'sqcalf','סקוואט עם כדור על הקיר':'ballwsq',
  'תרסטר במשקולות':'thruster','גוד מורנינג משקל גוף':'gmorn','גוד מורנינג עם מוט':'gmorn','גוד מורנינג בגומייה':'gmorn','הליכת חקלאי':'farmer','כפיפת מרפקים איזומטרית עם מגבת':'isocurl','פרפר לחזה במשקולות':'dbfly','פרפר בכבלים':'flyst',
@@ -3090,9 +3107,9 @@ function h3mach(k,add,bench){const M=h3mats(),V=(x,y,z)=>new THREE.Vector3(x,y,z
     add(h3cyl(.014,.36,M.rubber),()=>{const a=h3gc('Right').p,b=h3gc('Left').p;return{p:a.clone().add(b).multiplyScalar(.5),ax:a.clone().sub(b).normalize()}});
     add(h3cyl(.004,1,M.steel,6),()=>{const a=h3gc('Right').p,b=h3gc('Left').p;return{line:[fw.clone().add(V(-.05,.05,0)),a.add(b).multiplyScalar(.5)]}})}}
 function h3setup(n,g){const sc=H3.scene,M=h3mats();H3.eq.forEach(o=>sc.remove(o.m));H3.eq=[];
-  const mk=h3pick(n,g),mo=H3MO[mk],x=exInfo(n,g),eq=x[1]||'bw';H3.mo=mo;H3.mk=mk;H3.keys=mo.k.map(h3norm);
+  let mk=h3pick(n,g),mo=H3MO[mk],x=exInfo(n,g),eq=x[1]||'bw';H3.mo=mo;H3.mk=mk;H3.keys=mo.k.map(h3norm);
   // יד שמחזיקה משקולת/קטלבל/מוט תמיד סגורה סביב הידית (לא כף יד פתוחה)
-  const held=/dumbbell|kettle|barbell/.test(eq)&&!mo.nogrip;if(held)H3.keys.forEach(P=>{if(P.g<.9)P.g=.95});
+  const held=/dumbbell|kettle|barbell/.test(eq)&&!mo.nogrip;H3.wrap=!mo.nogrip&&/dumbbell|kettle|barbell|pullup|band|trx|cable|lowbar|park|machine|cmach|rope/.test(eq);if(held)H3.keys.forEach(P=>{if(P.g<.9)P.g=.95});
   H3.bar=/barbell/.test(eq)?(mo.bback?'back':mo.bfront?'front':mo.bhip?'hip':''):'';
   h3colour(mus(n,pat(n,g)));
   // key 0: place on floor, remember pins and locks
@@ -3112,8 +3129,8 @@ function h3setup(n,g){const sc=H3.scene,M=h3mats();H3.eq.forEach(o=>sc.remove(o.
   else if(/barbell/.test(eq)&&!mo.land)add(h3bb(),()=>{if(H3.bar)return{p:h3barP(H3.bar),ax:new THREE.Vector3(0,0,1)};const a=h3gc('Right'),b=h3gc('Left');return{p:a.p.clone().add(b.p).multiplyScalar(.5),ax:a.p.clone().sub(b.p).normalize()}});
   else if(/dumbbell/.test(eq)){if(both)add(h3db(),()=>{const a=h3gc('Right'),b=h3gc('Left'),p=a.p.clone().add(b.p).multiplyScalar(.5);return{p:mk==='ohext'?p.addScaledVector(a.dir,-.02).add(new THREE.Vector3(0,-.11,0)):p.add(new THREE.Vector3(0,-.1,0)),ax:mk==='ohext'?a.dir.clone().negate():new THREE.Vector3(0,1,0)}});
     else(mo.one?['Right']:['Right','Left']).forEach(S=>add(h3db(),()=>{const c=h3gc(S);return{p:c.p,ax:c.ax}}))}
-  else if(/kettle/.test(eq)){if(both)add(h3kb(),()=>{const a=h3gc('Right'),b=h3gc('Left'),p=a.p.clone().add(b.p).multiplyScalar(.5);const dn=mk==='swing'?p.clone().sub(h3p('Spine2')).normalize():mk==='halo'?p.clone().sub(h3p('Head')).setY(0).normalize().add(new THREE.Vector3(0,-.5,0)).normalize():new THREE.Vector3(0,-1,0);return{p,kb:dn,ax:a.p.clone().sub(b.p).normalize()}});
-    else['Right'].forEach(S=>add(h3kb(),()=>{const c=h3gc(S),hi=c.p.y>h3p(S+'Arm').y-.25;return{p:c.p,kb:hi?(c.p.y>h3p(S+'Arm').y+.25?new THREE.Vector3(-1.4,-1,Math.sign(c.p.z)*.3):new THREE.Vector3(.1,-.8,Math.sign(c.p.z)*1.3)).normalize():new THREE.Vector3(0,-1,0),ax:c.ax}}))}
+  else if(/kettle/.test(eq)){if(both&&!mo.kb2)add(h3kb(),()=>{const a=h3gc('Right'),b=h3gc('Left'),p=a.p.clone().add(b.p).multiplyScalar(.5);const dn=mk==='swing'?p.clone().sub(h3p('Spine2')).normalize():mk==='halo'?p.clone().sub(h3p('Head')).setY(0).normalize().add(new THREE.Vector3(0,-.5,0)).normalize():new THREE.Vector3(0,-1,0);return{p,kb:dn,ax:a.p.clone().sub(b.p).normalize()}});
+    else(mo.kb2?['Right','Left']:['Right']).forEach(S=>add(h3kb(),()=>{const c=h3gc(S),hi=!mo.kb2&&c.p.y>h3p(S+'Arm').y-.25;return{p:c.p,kb:hi?(c.p.y>h3p(S+'Arm').y+.25?new THREE.Vector3(-1.4,-1,Math.sign(c.p.z)*.3):new THREE.Vector3(.1,-.8,Math.sign(c.p.z)*1.3)).normalize():new THREE.Vector3(0,-1,0),ax:c.ax}}))}
   const bench=(cx,top,len,wid,rot)=>{const g2=new THREE.Group(),t=new THREE.Mesh(new THREE.BoxGeometry(len,.08,wid),M.pad);t.position.y=top-.04;t.castShadow=t.receiveShadow=true;g2.add(t);[-1,1].forEach(s=>{const l=new THREE.Mesh(new THREE.BoxGeometry(.05,top-.08,wid*.85),M.steel);l.position.set(s*(len/2-.08),(top-.08)/2,0);l.castShadow=true;g2.add(l)});g2.position.x=cx;if(rot)g2.rotation.y=rot;add(g2,null,1)};
   if(mo.bench){const b=mo.bench;if(b==='back'){const p=h3p('Spine1');bench(p.x+.25,p.y-.13,1.2,.32)}
     else if(b==='hand'){const p=g0.R.p.clone().add(g0.L.p).multiplyScalar(.5);bench(mk==='dip'?p.x-.12:p.x,p.y-.04,.4,1.1)}
@@ -3121,17 +3138,40 @@ function h3setup(n,g){const sc=H3.scene,M=h3mats();H3.eq.forEach(o=>sc.remove(o.
     else if(b==='toe'){const p=h3jp('toe');bench(p.x+.04,p.y-.01,.4,1.1)}
     else if(b==='Lfoot'){const p=h3p('LeftToeBase');bench(p.x-.05,p.y+.02,.4,.9)}
     else if(b==='Rstep'){const p=h3p('RightFoot');bench(p.x+.04,p.y-.08,.45,.9)}
-    else if(b==='seat'){const p=h3p('Hips');bench(p.x-.06,p.y-.13,.42,.42)}
+    else if(b==='seat'){const p=h3p('Hips');bench(p.x-.06,p.y-.13,.42,.42)}else if(b==='tuck'){const p=h3p('Hips');bench(p.x-.42,p.y-.13,1.15,.34)}
     else if(b==='feet'){const p=h3jp('foot');bench(p.x+.02,Math.min(h3p('RightFoot').y,h3p('LeftFoot').y)-.07,.45,.9)}
     else if(b==='upback'){const p=h3p('Spine2');bench(p.x-.1,p.y-.12,.42,1.1)}
     else if(b==='Ltop'){const p=h3p('LeftFoot');bench(p.x,p.y-.06,.45,.42);H3.eq[H3.eq.length-1].m.position.z=p.z}}
-  if(mo.bar){const p=g0.R.p.clone().add(g0.L.p).multiplyScalar(.5),gg=new THREE.Group(),bar=h3cyl(.017,1.3,M.chrome);bar.rotation.x=Math.PI/2;gg.add(bar);[-1,1].forEach(s=>{const u=h3cyl(.03,p.y+.1,M.steel);u.position.set(0,-(p.y+.1)/2+.05,s*.65);gg.add(u)});gg.position.set(p.x,p.y,0);add(gg,null,1)}
+  // אחיזה ניטרלית: מוט עם שתי ידיות מקבילות (כפות הידיים פונות זו לזו)
+  if(mo.bar===2){const p=g0.R.p.clone().add(g0.L.p).multiplyScalar(.5),gg=new THREE.Group(),y=.1;[g0.R.p,g0.L.p].forEach(q=>{const z=q.z-p.z,hd=h3cyl(.016,.2,M.chrome);hd.rotation.z=Math.PI/2;hd.position.set(q.x-p.x,0,z);gg.add(hd);[-1,1].forEach(s=>{const c=h3cyl(.012,y,M.steel);c.position.set(q.x-p.x+s*.1,y/2,z);gg.add(c)})});const bar=h3cyl(.02,1.3,M.steel);bar.rotation.x=Math.PI/2;bar.position.y=y;gg.add(bar);[-1,1].forEach(s=>{const u=h3cyl(.03,p.y+.2,M.steel);u.position.set(0,-(p.y+.2)/2+y+.05,s*.65);gg.add(u)});gg.position.set(p.x,p.y,0);add(gg,null,1)}
+  else if(mo.bar){const p=g0.R.p.clone().add(g0.L.p).multiplyScalar(.5),gg=new THREE.Group(),bar=h3cyl(.017,1.3,M.chrome);bar.rotation.x=Math.PI/2;gg.add(bar);[-1,1].forEach(s=>{const u=h3cyl(.03,p.y+.1,M.steel);u.position.set(0,-(p.y+.1)/2+.05,s*.65);gg.add(u)});gg.position.set(p.x,p.y,0);add(gg,null,1)}
   if(mo.pbars){['Right','Left'].forEach(S=>{const p=h3gc(S).p,gg=new THREE.Group(),b=h3cyl(.022,1.2,M.chrome);b.rotation.z=Math.PI/2;gg.add(b);[-1,1].forEach(s2=>{const u=h3cyl(.03,p.y,M.steel);u.position.set(s2*.5,-p.y/2,0);gg.add(u)});gg.position.set(p.x,p.y-.02,p.z*1.05);add(gg,null,1)})}
   if(mo.table){const p=g0.R.p.clone().add(g0.L.p).multiplyScalar(.5),gg=new THREE.Group(),top=new THREE.Mesh(new THREE.BoxGeometry(1.1,.05,1.2),M.wood);top.position.set(-.5,.04,0);top.castShadow=true;gg.add(top);[[-1,-1],[-1,1]].forEach(([a,b])=>{const l=new THREE.Mesh(new THREE.BoxGeometry(.06,p.y+.04,.06),M.wood);l.position.set(-1,-(p.y)/2+.04,b*.55);gg.add(l)});gg.position.set(p.x+.03,p.y,0);add(gg,null,1)}
   if(mo.ball){const r=.32,bl=new THREE.Mesh(new THREE.SphereGeometry(r,32,24),M.ball);bl.castShadow=true;if(mo.ball==='upback'){const p=h3p('Spine2'),r2=Math.max(.24,Math.min(.34,(p.y-.1)/2));bl.scale.setScalar(r2/r);bl.position.set(p.x-.04,r2,0);add(bl,null,1)}else if(mo.ball==='back'){const p=h3p('Spine');bl.position.set(p.x+.02,r,0);add(bl,null,1)}else if(mo.ball==='feet'){const p=h3jp('foot'),r2=Math.max(.24,Math.min(.33,(p.y-.08)/2));bl.scale.setScalar(r2/r);bl.position.set(p.x+.01,r2,0);add(bl,null,1)}else add(bl,()=>{const p=h3p('RightLeg').lerp(h3p('RightFoot'),.55);return{pos:new THREE.Vector3(p.x,r,0)}})}
   if(mo.trx==='Lfoot'){const an=new THREE.Vector3(h3p('LeftFoot').x+.3,2.4,-.08);add(h3cyl(.012,1,M.strap,8),()=>({line:[an,h3p('LeftFoot')]}))}
   else if(mo.trx){const an=new THREE.Vector3(mo.trx==='feet'?h3jp('foot').x:g0.R.p.x+(mk==='trxrow'?.15:-.25),2.5,0);['Right','Left'].forEach(S=>{const m=h3cyl(.012,1,M.strap,8);add(m,()=>({line:[an,mo.trx==='feet'?h3p(S+'Foot'):h3gc(S).p]}))})}
-  if(mo.band){['Right','Left'].forEach((S,i)=>{const m=h3cyl(.009,1,M.band,8);add(m,()=>{const h=h3gc(S).p,sd=i?-1:1;let a;if(mo.band==='front')a=new THREE.Vector3(1.25,1.05,sd*.1);else if(mo.band==='high')a=new THREE.Vector3(1.25,1.75,0);else if(mo.band==='back')a=new THREE.Vector3(-1.1,1.25,sd*.2);else if(mo.band==='side')a=new THREE.Vector3(.7,1.15,-1.1);else if(mo.band==='knees')return{line:[h3p('RightLeg').add(new THREE.Vector3(0,.07,0)),h3p('LeftLeg').add(new THREE.Vector3(0,.07,0))]};return{line:[a,h]}})});
+  // כבלים: עמוד כבל עם גלגלת, כבל פלדה דק וידית בכל יד (במקום גומייה). כפיפת מרפקים בכבל: גלגלת נמוכה מלפנים ומוט קצר
+  const cab=/cable/.test(eq);if(cab&&mk==='curl')mo=Object.assign({},mo,{band:'low'});
+  // מכונת לחיצה בישיבה: מסגרת מאחורי הספסל, ערימת משקולות וזרועות מנוף שמגיעות לידיות (אחיזה ניטרלית)
+  if(/machine/.test(eq)&&(mk==='machpress'||mk==='seatohp')){const hp=h3p('Hips'),xb=hp.x-.34,V3=(x,y,z)=>new THREE.Vector3(x,y,z),ps=(a,b,r,mt)=>{const m=h3cyl(r,1,mt||M.steel,12);h3axis(m,a,b);add(m,null,1)},top=mk==='seatohp'?2.15:1.9;
+    [-.46,.46].forEach(z=>ps(V3(xb,0,z),V3(xb,top,z),.035));ps(V3(xb,top,-.46),V3(xb,top,.46),.03);const st=new THREE.Mesh(new THREE.BoxGeometry(.24,.9,.36),M.iron);st.position.set(xb-.2,.47,0);add(st,null,1);
+    const bs=new THREE.Mesh(new THREE.BoxGeometry(.9,.04,1),M.steel);bs.position.set(xb+.2,.02,0);add(bs,null,1);const s2=h3p('Spine2'),bp=new THREE.Mesh(new THREE.BoxGeometry(.08,.78,.42),M.pad);bp.position.set(s2.x-.15,(hp.y+s2.y)/2+.14,0);add(bp,null,1);ps(V3(s2.x-.2,(hp.y+s2.y)/2+.14,0),V3(xb,(hp.y+s2.y)/2+.14,0),.03);
+    ['Right','Left'].forEach((S,i)=>{const z=i?-.46:.46,P=mk==='seatohp'?V3(xb+.02,1.05,z):V3(xb+.02,.62,z);const pv=h3cyl(.05,.06,M.chrome,16);pv.rotation.x=Math.PI/2;pv.position.copy(P);add(pv,null,1);
+      add(h3cyl(.024,1,M.steel,10),()=>{const c=h3gc(S),e=c.p.clone().setZ(z*.95);return{line:[P,e]}});
+      add(h3cyl(.018,1,M.steel,8),()=>{const c=h3gc(S);return{line:[c.p.clone().setZ(z*.95),c.p.clone().addScaledVector(c.ax,i?.07:-.07)]}});
+      add(h3cyl(.017,.13,M.rubber),()=>{const c=h3gc(S);return{p:c.p,ax:c.ax}})})}
+  if(cab&&mo.band){const seen={},A=sd=>{const b=mo.band;return b==='front'?new THREE.Vector3(1.25,1.05,sd*.1):b==='high'?(mk==='pushdown'?new THREE.Vector3(.62,2.05,0):new THREE.Vector3(1.25,1.75,0)):b==='back'?new THREE.Vector3(-1.1,1.25,sd*1.0):b==='side'?new THREE.Vector3(.7,1.15,-1.1):new THREE.Vector3(.62,.14,0)};
+    [1,-1].forEach(sd=>{const a=A(sd),key=a.x.toFixed(2)+a.z.toFixed(2);if(seen[key])return;seen[key]=1;const bx=a.x+(a.x>0?.12:-.12),pz=a.z;
+      const pst=h3cyl(.045,1,M.steel,12);h3axis(pst,new THREE.Vector3(bx,0,pz),new THREE.Vector3(bx,2.15,pz));add(pst,null,1);
+      const st=new THREE.Mesh(new THREE.BoxGeometry(.18,.6,.24),M.iron);st.position.set(bx+(a.x>0?.13:-.13),.3,pz);add(st,null,1);
+      const ft=new THREE.Mesh(new THREE.BoxGeometry(.6,.04,.45),M.steel);ft.position.set(bx+(a.x>0?.08:-.08),.02,pz);add(ft,null,1);
+      const pu=h3cyl(.045,.03,M.chrome,16);pu.rotation.x=Math.PI/2;pu.position.copy(a);add(pu,null,1);
+      const ar=h3cyl(.02,1,M.steel,8);h3axis(ar,a,new THREE.Vector3(bx,a.y,pz));add(ar,null,1)});
+    const one=mo.band==='low'||mo.band==='high'||mo.band==='side';
+    if(one){add(h3cyl(.004,1,M.steel,6),()=>{const h=h3gc('Right').p.add(h3gc('Left').p).multiplyScalar(.5);return{line:[A(1),h]}});
+      add(h3cyl(.014,mo.band==='side'?.14:.34,M.chrome),()=>{const a=h3gc('Right').p,b=h3gc('Left').p;return{p:a.clone().add(b).multiplyScalar(.5),ax:a.clone().sub(b).normalize()}})}
+    else['Right','Left'].forEach((S,i)=>{add(h3cyl(.004,1,M.steel,6),()=>({line:[A(i?-1:1),h3gc(S).p]}));add(h3cyl(.016,.13,M.rubber),()=>{const c=h3gc(S);return{p:c.p,ax:c.ax}})})}
+  else if(mo.band){['Right','Left'].forEach((S,i)=>{const m=h3cyl(.009,1,M.band,8);add(m,()=>{const h=h3gc(S).p,sd=i?-1:1;let a;if(mo.band==='front')a=new THREE.Vector3(1.25,1.05,sd*.1);else if(mo.band==='high')a=new THREE.Vector3(1.25,1.75,0);else if(mo.band==='back')a=new THREE.Vector3(-1.1,1.25,sd*1.0);else if(mo.band==='side')a=new THREE.Vector3(.7,1.15,-1.1);else if(mo.band==='knees')return{line:[h3p('RightLeg').add(new THREE.Vector3(0,.07,0)),h3p('LeftLeg').add(new THREE.Vector3(0,.07,0))]};return{line:[a,h]}})});
     if(/סקוואט בגומייה/.test(n))['Right','Left'].forEach(S=>{const m=h3cyl(.009,1,M.band,8);add(m,()=>({line:[h3p(S+'Foot').add(new THREE.Vector3(.02,-.07,0)),h3gc(S).p]}))})}
   if(mo.mach)h3mach(mo.mach,add,bench);
   // אביזרים לתנועות החדשות (דצמבר 2026): קיר, עמוד לאחיזה, מוט לנדמיין, גומייה לקרסול, כדור מתחת לאמות/לבטן/בידיים
@@ -3140,7 +3180,9 @@ function h3setup(n,g){const sc=H3.scene,M=h3mats();H3.eq.forEach(o=>sc.remove(o.
   if(mo.land){const H=g0.R.p.clone().add(g0.L.p).multiplyScalar(.5),A=new THREE.Vector3(H.x+(mo.land<0?-1:1)*Math.sqrt(Math.max(.2,1.75*1.75-H.y*H.y)),.03,0);add(h3cyl(.016,1,M.chrome,12),()=>{const a=h3gc('Right').p,b=h3gc('Left').p,h=mo.one?a:a.clone().add(b).multiplyScalar(.5);return{line:[A,h]}});const pl=h3cyl(.2,.05,M.plate,28);pl.rotation.z=Math.PI/2;add(pl,()=>{const a=h3gc('Right').p,b=h3gc('Left').p,h=mo.one?a:a.clone().add(b).multiplyScalar(.5),d=h.clone().sub(A).normalize();return{p:h.clone().addScaledVector(d,.25),ax:d}})}
   if(mo.band2){['Right','Left'].forEach(S=>{const m=h3cyl(.009,1,M.band,8);add(m,()=>mo.band2==='ankle'?{line:[new THREE.Vector3(h3p('Hips').x,.1,-1.1),h3p('RightFoot')]}:{line:[h3p(S+'Foot').add(new THREE.Vector3(.08,0,0)),h3gc(S).p]})})}
   if(mo.ball2){const r=mo.ball2==='grip'?.2:.32,bl=new THREE.Mesh(new THREE.SphereGeometry(r,32,24),M.ball);bl.castShadow=true;
-    if(mo.ball2==='belly'){const p=h3p('Spine');bl.position.set(p.x,r,0);add(bl,null,1)}
+    // כדור שנלחץ בין הידיים לברכיים (דד באג עם כדור): גודל ומיקום לפי המרחק ביניהם
+    if(mo.ball2==='hk'){const H=h3gc('Right').p.add(h3gc('Left').p).multiplyScalar(.5),K=h3p('RightLeg').add(h3p('LeftLeg')).multiplyScalar(.5),r2=Math.max(.2,Math.min(.33,H.distanceTo(K)/2-.015));bl.scale.setScalar(r2/r);bl.position.copy(H.lerp(K,.5)).setZ(0);add(bl,null,1)}
+    else if(mo.ball2==='belly'){const p=h3p('Spine');bl.position.set(p.x,r,0);add(bl,null,1)}
     else if(mo.ball2==='feet')add(bl,()=>{const p=h3p('RightFoot').add(h3p('LeftFoot')).multiplyScalar(.5);return{pos:new THREE.Vector3(p.x+.06,Math.max(.24,p.y-.3),0)}});
     else if(mo.ball2==='arms'){const p0=h3p('RightForeArm').add(h3p('LeftForeArm')).add(h3p('RightHand')).add(h3p('LeftHand')).multiplyScalar(.25),r2=mo.br?Math.max(.2,Math.min(.33,(p0.y-.05)/2)):r;bl.scale.setScalar(r2/r);add(bl,()=>{const p=h3p('RightForeArm').add(h3p('LeftForeArm')).add(h3p('RightHand')).add(h3p('LeftHand')).multiplyScalar(.25);return{pos:new THREE.Vector3(p.x,Math.max(r2,p.y-r2-.05),0)}})}
     else add(bl,()=>{const p=h3gc('Right').p.add(h3gc('Left').p).multiplyScalar(.5);return{pos:p}})}
