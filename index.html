@@ -1669,6 +1669,7 @@ function settings(){const P=S.P,
   </div></section>
   <section class="sgp" aria-labelledby="g6"><h2 id="g6">עזרה ומשוב</h2><div class="sl">
    ${LK('דיווח על בעיה','',"S.bgs='';sh('bug')")}
+   ${LK('הצהרת נגישות','','a11yGo()')}
    ${SW('an','שליחת נתוני שימוש אנונימיים',P.an!==0,1,0,'רק ספירות: כמה פתחו את האפליקציה היום, כמה אימונים התחילו והסתיימו, סוג המכשיר. בלי שם, בלי מזהה ובלי נתוני אימון. עוזר לנו להבין מה לשפר.')}
    ${ADM()?LK('לוח נתונים (בעלים)','',"go('adm')"):''}
   </div></section>
@@ -3296,7 +3297,8 @@ function admUI(){const A=S.ad||(S.ad={st:0});if(!A.st){A.st='load';admLoad()}
 // כתובת ליצירת קשר שתוצג בדף הפרטיות (למשל מייל). ריק = לא מוצג
 // TODO(maor): כתובת זמנית! להחליף במייל אמיתי לפני השקה לקהל
 const CONTACT='example@example.co.il';
-let LGB='home';function legalGo(){LGB=S.v==='legal'?LGB:S.v;go('legal')}
+let LGB='home';function legalGo(){LGB=['legal','a11y'].includes(S.v)?LGB:S.v;go('legal')}
+function a11yGo(){LGB=['legal','a11y'].includes(S.v)?LGB:S.v;go('a11y')}
 // מחיקה מלאה: המסמך בענן, משתמש ה-Google ב-Firebase, וכל מה שנשמר במכשיר
 function wipeLocal(){try{['fit1','fit1auth','fit1w','fit1wo','fit1c','odok','fit1q','fit1d','fit1an'].forEach(k=>localStorage.removeItem(k));sessionStorage.removeItem('fit1auth')}catch(e){}}
 async function fbDelete(){S.delErr='';
@@ -3335,6 +3337,25 @@ function legal(){const li=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`,wh
   <section class="card lg"><h2>שינויים ויצירת קשר</h2>
   ${li(['כשהמדיניות משתנה, התאריך למעלה מתעדכן. על שינוי מהותי תופיע הודעה באפליקציה.',`האחראי על המידע: ${who}.`])}
   ${CONTACT?`<p>לשאלות ובקשות: <span dir="ltr">${esc(CONTACT)}</span></p>`:''}</section>
+  <p class="note"><button class="ghost lk" onclick="a11yGo()">הצהרת נגישות</button></p>
+  <button class="btn2" onclick="go(LGB)">חזרה</button>`}
+
+/* ---------- הצהרת נגישות ----------
+   נדרשת בישראל לאתר ולאפליקציה שנותנים שירות לציבור (תקנות שוויון זכויות לאנשים עם מוגבלות, ת"י 5568).
+   כשמשנים משהו שקשור לנגישות, לעדכן כאן את הרשימות ואת התאריך. */
+function a11yUI(){const li=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+  return `<header class="top"><button class="ic" onclick="go(LGB)" aria-label="חזרה">${IC.cr}</button><div class="grow"><div class="eye">עודכן לאחרונה: 11 בדצמבר 2026</div><h1>הצהרת נגישות</h1></div></header>
+  <section class="card lg"><h2>המחויבות שלנו</h2>
+  <p>חשוב לנו שכל אחד ואחת יוכלו להתאמן עם MY HOME GYM COACH, כולל אנשים עם מוגבלות. האפליקציה נבנתה לפי התקן הישראלי ת״י 5568, שמבוסס על הנחיות WCAG 2.0 ברמה AA, ככל שהדבר אפשרי, ואנחנו ממשיכים לבדוק ולשפר.</p></section>
+  <section class="card lg"><h2>מה הותאם</h2>
+  ${li(['עבודה עם קורא מסך (VoiceOver באייפון, TalkBack באנדרואיד): לכל כפתור יש שם ברור, בחירות מוכרזות, ובמעבר מסך הפוקוס עובר לכותרת שלו.','הודעות חשובות (למשל סיום סט או שגיאה) מוכרזות גם לקורא מסך.','כפתורים ושטחי לחיצה גדולים, בגודל 44 פיקסלים לפחות.','מצב יום ומצב לילה, לפי הגדרת הטלפון או לפי בחירה, עם ניגודיות צבעים גבוהה.','טבלת משקולות נגישה, עם כותרות לטבלה ושדות עם תוויות.','מי שהגדיר בטלפון ״הפחתת תנועה״ מקבל פחות אנימציות.','אפשר להגדיל את הטקסט בהגדרות הטלפון או בדפדפן, והמסך מתאים את עצמו.','כתיבה מימין לשמאל, וניסוח שמתאים לכל המגדרים.'])}</section>
+  <section class="card lg"><h2>מה עוד לא נגיש במלואו</h2>
+  ${li(['<b>הדמיות התלת-ממד של התרגילים</b> הן ויזואליות. החלופה: שם התרגיל, הדגשים לביצוע והשרירים שעובדים מופיעים גם כטקסט במסך התרגיל.','<b>מפת מסלול הריצה</b> היא ויזואלית. החלופה: המרחק, הזמן והקצב לכל קטע מופיעים גם כטקסט בסיכום הריצה.','<b>צפצופים והקראות בזמן אימון</b> הם קוליים. החלופה: הספירה והשלב הבא מוצגים גם על המסך, והטלפון רוטט כשאפשר.'])}
+  <p>אם נתקלת בחלק שלא מופיע כאן ולא נוח לשימוש, נשמח לדעת ולתקן.</p></section>
+  <section class="card lg"><h2>פנייה בנושא נגישות</h2>
+  ${li(['באפליקציה: הגדרות ← ״דיווח על בעיה״. כדאי לציין שזו פנייה בנושא נגישות, באיזה מסך, באיזה טלפון ועם איזה קורא מסך.',`האחראי על הנגישות: ${OWNER?esc(OWNER):'מפעיל האפליקציה'}.`])}
+  ${CONTACT?`<p>במייל: <span dir="ltr">${esc(CONTACT)}</span></p>`:''}
+  <p>נשתדל לענות תוך 14 יום.</p></section>
   <button class="btn2" onclick="go(LGB)">חזרה</button>`}
 
 /* ---------- חלוניות נפתחות (אקורדיון) ----------
@@ -3388,7 +3409,7 @@ const thQ=matchMedia('(prefers-color-scheme: light)');
 function thL(){const t=S.P&&S.P.th;return t==='l'||(t!=='d'&&thQ.matches)}
 function thA(){const l=thL(),h=document.documentElement;h.classList.toggle('lt',l);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=l?'#0b3b3c':'#071a1b'}
 try{thQ.addEventListener('change',()=>{thA()})}catch(e){}
-function R(){thA();const fa=document.activeElement,fk=S.fx||(fa&&fa.dataset&&fa.dataset.f);S.fx=null;const y=window.scrollY,k=S.v+(S.v==='wiz'?':'+S.q:'')+(S.v==='work'&&w?':'+w.q+w.ph:'');let h;try{h=(!consOk()&&!['auth','legal','work'].includes(S.v)?consUI:({wiz,home,equip,set:settings,work,assess,auth,legal,pq:()=>pqUI(0),adm:admUI})[S.v]||home)()}catch(e){try{TEL.err('render '+S.v+': '+(e&&e.message),e&&e.stack)}catch(x){}h=crashUI()}$('app').innerHTML=nr(h);nav();try{f3mount()}catch(e){};try{whInit()}catch(e){};try{if(S.v==='home')pf3d()}catch(e){};wsave();window.scrollTo(0,k===lk?y:0);if(!fk&&lk!==null&&k!==lk){const h=document.querySelector('#app h1,#app [role=heading]');if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}}if(fk&&k===lk){const fe=document.querySelector(`[data-f="${fk}"]`);if(fe)fe.focus({preventScroll:true})}lk=k}
+function R(){thA();const fa=document.activeElement,fk=S.fx||(fa&&fa.dataset&&fa.dataset.f);S.fx=null;const y=window.scrollY,k=S.v+(S.v==='wiz'?':'+S.q:'')+(S.v==='work'&&w?':'+w.q+w.ph:'');let h;try{h=(!consOk()&&!['auth','legal','a11y','work'].includes(S.v)?consUI:({wiz,home,equip,set:settings,work,assess,auth,legal,a11y:a11yUI,pq:()=>pqUI(0),adm:admUI})[S.v]||home)()}catch(e){try{TEL.err('render '+S.v+': '+(e&&e.message),e&&e.stack)}catch(x){}h=crashUI()}$('app').innerHTML=nr(h);nav();try{f3mount()}catch(e){};try{whInit()}catch(e){};try{if(S.v==='home')pf3d()}catch(e){};wsave();window.scrollTo(0,k===lk?y:0);if(!fk&&lk!==null&&k!==lk){const h=document.querySelector('#app h1,#app [role=heading]');if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}}if(fk&&k===lk){const fe=document.querySelector(`[data-f="${fk}"]`);if(fe)fe.focus({preventScroll:true})}lk=k}
 wrestore();R();resume();try{TEL.setOn(S.P.an!==0);if(consOk())TEL.open(!!AU.u)}catch(e){}
 /* PWA: התקנה למסך הבית ועבודה בלי אינטרנט. בודקים עדכון בכל פעם שחוזרים לאפליקציה */
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(r=>{document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{})})}
