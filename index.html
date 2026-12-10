@@ -437,8 +437,13 @@ nav button{font-weight:700}nav button.on{color:var(--act)}
 .wd{border-style:solid}
 /* פס אטום מאחורי שורת הסטטוס: התוכן לא נגלל מתחתיה ולא נראה מטושטש */
 html::before{content:'';position:fixed;top:0;left:0;right:0;height:calc(env(safe-area-inset-top,0px) + min(env(safe-area-inset-top,0px),8px));background:var(--bg);z-index:60;pointer-events:none}
+/* נגישות (הגדרות › תצוגה ונגישות): ניגודיות גבוהה ועצירת אנימציות */
+html.hc{--mut:var(--ink);--dim:var(--ink);--ln:var(--ink)}
+html.hc a,html.hc .lk{text-decoration:underline}
+html.hc :focus-visible{outline-width:3px!important;outline-offset:2px}
+html.rm *,html.rm *::before,html.rm *::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
 /* גרסת יום: html.lt (אוטומטי לפי הטלפון, או לפי הבחירה בהגדרות › תצוגה) */
-html.lt{color-scheme:light;--bg:#f3f5f1;--sf:#ffffff;--sf2:#e6ebe6;--ln:#d5ddd8;--ink:#0b2526;--mut:#4f6461;--dim:#6f817e;
+html.lt{color-scheme:light;--bg:#f3f5f1;--sf:#ffffff;--sf2:#e6ebe6;--ln:#d5ddd8;--ink:#0b2526;--mut:#4f6461;--dim:#5a6b68;
 --ac:#d4f24a;--acx:#0b3b3c;--act:#4a6b00;--run:#0b3b3c;--rux:#ffffff;--rut:#0f857a;--bad:#c4372a;--nav:rgba(243,245,241,.95)}
 html.lt body{background:var(--bg)}
 html.lt::before{background:#0b3b3c}
@@ -1637,9 +1642,9 @@ function settings(){const P=S.P,
   <section class="sgp" aria-labelledby="plh"><h2 id="plh">התכנית שלך</h2>
    <div class="wkc"><div class="row"><b class="grow">השבוע</b><span class="note n">${nf} כוח · ${nr} ריצה</span>${schedNote().length?INF('sch','השיבוץ השבועי'):''}</div>
    ${SX('sch',schedNote().join(' '))}
-   <div class="wkd">${DN.map((m,j)=>{const t=dty(j);return `<button class="wd ${t}" aria-label="${HD[j]}: ${DTL[t]}" data-f="wd_${j}" onclick="cyd(${j})"><b>${m}</b><span>${DTL[t]}</span></button>`}).join('')}</div>
+   <div class="wkd">${DN.map((m,j)=>{const t=dty(j);return `<button class="wd ${t}" data-f="wd_${j}" onclick="cyd(${j})"><b aria-hidden="true">${m}</b><span class="sr">${HD[j]}: </span><span>${DTL[t]}</span></button>`}).join('')}</div>
    <p class="note">נגיעה ביום מחליפה: מנוחה, כוח, ריצה, שניהם.</p></div>
-   <div class="tls">${[['min','זמן אימון',mn+' דקות'],['loc','מקום',(PLOC[P.loc]||PLOC.home)[0]],['lvl','רמה',(LN[P.lvl]||'ביניים')+' · '+sub()],['goal',gn.length>1?'מטרות':'מטרה',gn.join(', ')||'לבחור'],['focus','דגש',(FO.find(x=>x[0]===(P.focus||''))||FO[0])[1]],['lim','להימנע מעומס על',lim]].map(([k,l,v])=>`<button class="tl" aria-haspopup="dialog" aria-label="${l}: ${esc(v)}" data-f="pw_${k}" onclick="sh('${k}')"><span>${l}</span><b>${esc(v)}</b></button>`).join('')}</div>
+   <div class="tls">${[['min','זמן אימון',mn+' דקות'],['loc','מקום',(PLOC[P.loc]||PLOC.home)[0]],['lvl','רמה',(LN[P.lvl]||'ביניים')+' · '+sub()],['goal',gn.length>1?'מטרות':'מטרה',gn.join(', ')||'לבחור'],['focus','דגש',(FO.find(x=>x[0]===(P.focus||''))||FO[0])[1]],['lim','להימנע מעומס על',lim]].map(([k,l,v])=>`<button class="tl" aria-haspopup="dialog" data-f="pw_${k}" onclick="sh('${k}')"><span>${l}</span><b>${esc(v)}</b></button>`).join('')}</div>
    <p class="note">נוגעים באריח כדי לשנות.</p></section>
   <section class="sgp" aria-labelledby="g1"><h2 id="g1">בזמן אימון</h2><div class="sl">
    ${SW('vo','הקראה קולית',P.vo!==0,1,0,'חצי זמן, 10 שניות אחרונות ו־3 צפצופים. בריצה: רק באינטרוולים, ובשאר הריצות כל ק״מ.')}
@@ -1663,16 +1668,20 @@ function settings(){const P=S.P,
   ${dt('lv','שלבי התקדמות במשקל גוף',`<p class="note">כשמגיעים לראש טווח החזרות בכל הסטים פעמיים, עולים לגרסה קשה יותר. אם לא מגיעים לתחתית הטווח פעמיים, יורדים שלב. אפשר גם לשנות ידנית.</p><div>${LAD.map((c,i)=>{const s=lstep(i);return `<div class="er"><b>${esc(c.n)}<div class="note">${esc(c.s[s])} · שלב ${s+1}/${c.s.length}</div></b><div class="stp"><button onclick="setLv(${i},-1)" aria-label="שלב קל יותר" ${s?'':'disabled'}>−</button><span class="n">${s+1}</span><button onclick="setLv(${i},1)" aria-label="שלב קשה יותר" ${s<c.s.length-1?'':'disabled'}>+</button></div></div>`}).join('')}</div>`)}
   ${ks.length?dt('ld','משקלי עבודה',`<p class="note">מה שיוצע בפעם הבאה. אפשר לתקן.</p><div>${ks.map((k,i)=>`<div class="er"><b>${esc(k)}</b><input aria-label="${esc(k)}: משקל עבודה בק״ג" id="ld${i}" class="n" type="number" inputmode="decimal" step="0.5" value="${S.ld[k].kg}" style="width:84px;flex:none"><button class="btn2" onclick="setLd(${i},${J(k)})">עדכן</button></div>`).join('')}</div>`):''}
   </div></section>
-  <section class="sgp" aria-labelledby="g6"><h2 id="g6">תצוגה</h2><div class="sl"><div class="srow"><span class="l" id="thl">מצב יום / לילה</span><div class="seg" role="group" aria-labelledby="thl" style="flex:none">${[['a','אוטומטי'],['l','יום'],['d','לילה']].map(x=>`<button class="${(P.th||'a')===x[0]?'on':''}" aria-pressed="${(P.th||'a')===x[0]}" data-f="th_${x[0]}" onclick="setP('th',${J(x[0])})" style="padding:0 12px">${x[1]}</button>`).join('')}</div></div><p class="sx" style="border-top:0">אוטומטי עובר בין יום ללילה לפי הגדרת התצוגה של הטלפון.</p></div></section>
+  <section class="sgp" aria-labelledby="g6"><h2 id="g6">תצוגה ונגישות</h2><div class="sl"><div class="srow"><span class="l" id="thl">מצב יום / לילה</span><div class="seg" role="group" aria-labelledby="thl" style="flex:none">${[['a','אוטומטי'],['l','יום'],['d','לילה']].map(x=>`<button class="${(P.th||'a')===x[0]?'on':''}" aria-pressed="${(P.th||'a')===x[0]}" data-f="th_${x[0]}" onclick="setP('th',${J(x[0])})" style="padding:0 12px">${x[1]}</button>`).join('')}</div></div><p class="sx" style="border-top:0">אוטומטי עובר בין יום ללילה לפי הגדרת התצוגה של הטלפון.</p>
+   <div class="srow"><span class="l" id="fsl">גודל טקסט</span><div class="seg" role="group" aria-labelledby="fsl" style="flex:none">${[[1,'רגיל'],[1.15,'גדול'],[1.3,'גדול מאוד']].map(x=>`<button class="${(P.fs||1)===x[0]?'on':''}" aria-pressed="${(P.fs||1)===x[0]}" data-f="fs_${x[0]}" onclick="setP('fs',${x[0]})" style="padding:0 10px">${x[1]}</button>`).join('')}</div></div>
+   ${SW('hc','ניגודיות גבוהה',!!P.hc,1,0,'טקסט משני בצבע מלא, קווים ברורים יותר וקישורים עם קו תחתון.')}
+   ${SW('rm','עצירת אנימציות',!!P.rm,1,0,'בלי מעברים ותנועות על המסך. הדמיות התרגילים ממשיכות לעבוד.')}
+   ${SW('vib','רטט בזמן אימון',!!P.vib,1,0,'הטלפון רוטט במקום הצפצופים, גם כשהקול כבוי. עובד באנדרואיד. באייפון הדפדפן לא מאפשר רטט.')}
+   ${LK('הצהרת נגישות','','a11yGo()')}</div></section>
   <section class="sgp" aria-labelledby="g4"><h2 id="g4">חשבון וגיבוי</h2><div class="sl">
    <div class="srow"><span class="l"><b>${AU.u?esc(AU.u):'אורח'}</b>${AU.em?`<span class="v" dir="ltr" style="display:block;font-size:15px;text-align:right">${esc(AU.em)}</span>`:''}<span class="v" style="display:block;font-size:15px">${AU.u?'מסונכרן בין מכשירים':'הנתונים שמורים רק בטלפון הזה'}</span></span>${AU.u||CLD()||FBON()?`<button class="btn2" onclick="${AU.u?'logout()':'logout(1)'}">${AU.u?'התנתקות':'התחברות'}</button>`:''}</div>
    ${dt('bk','גיבוי ושחזור',`<p class="note">להעברת הנתונים לטלפון אחר: שומרים גיבוי, ובטלפון החדש בוחרים ״שחזור מגיבוי״.</p><div class="row"><button class="btn2 grow" onclick="bkOut()">שמירת גיבוי</button><label class="btn2 grow" tabindex="0" style="text-align:center" onkeydown="if(event.key==='Enter')this.click()">שחזור מגיבוי<input type="file" accept=".json,application/json" onchange="bkIn(this.files[0]);this.value=''"></label></div><p id="bkm" class="note" role="status" hidden></p>`)}
    ${LK('לענות שוב על השאלון','',"S.q=0;S.v='wiz';R()")}
    ${LK('פרטיות ותנאי שימוש','','legalGo()')}
   </div></section>
-  <section class="sgp" aria-labelledby="g6"><h2 id="g6">עזרה ומשוב</h2><div class="sl">
+  <section class="sgp" aria-labelledby="g7"><h2 id="g7">עזרה ומשוב</h2><div class="sl">
    ${LK('דיווח על בעיה','',"S.bgs='';sh('bug')")}
-   ${LK('הצהרת נגישות','','a11yGo()')}
    ${SW('an','שליחת נתוני שימוש אנונימיים',P.an!==0,1,0,'רק ספירות: כמה פתחו את האפליקציה היום, כמה אימונים התחילו והסתיימו, סוג המכשיר. בלי שם, בלי מזהה ובלי נתוני אימון. עוזר לנו להבין מה לשפר.')}
    ${ADM()?LK('לוח נתונים (בעלים)','',"go('adm')"):''}
   </div></section>
@@ -1777,7 +1786,7 @@ const sndOff=()=>!!(w&&w.ph!=='done'&&!document.hidden&&(!ctx||ctx.state!=='runn
 function sndB(){return `<button id="snd" class="snd" onclick="wakeA(1)" ${sndOff()&&sndBad&&Date.now()-sndBad>1500?'':'hidden'}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M22 9l-6 6M16 9l6 6"/></svg> הקול הופסק · לחיצה כאן מחזירה צפצופים והקראות</button>`}
 function sndUpd(){const off=sndOff();if(!off){sndBad=0}else if(!sndBad)sndBad=Date.now();const e=$('snd');if(e)e.hidden=!(off&&Date.now()-sndBad>1500)}
 let lastBp=0;
-function beep(f,d){if(QUIET||document.hidden||!ctx||ctx.state!=='running'||intr())return;lastBp=Date.now()+d*1000;try{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;g.gain.value=.25;o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+d)}catch(e){}try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}}
+function beep(f,d){if(S.P&&S.P.vib&&!document.hidden&&(QUIET||!ctx||ctx.state!=='running'||intr()))try{navigator.vibrate&&navigator.vibrate(Math.min(400,Math.round(d*1000)))}catch(e){}if(QUIET||document.hidden||!ctx||ctx.state!=='running'||intr())return;lastBp=Date.now()+d*1000;try{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;g.gain.value=.25;o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+d)}catch(e){}try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}}
 /* הקראה קולית בעברית: רק "חצי מהזמן עבר", "עוד 10 שניות", הכרזת קילומטר בריצה, ו־3 צפצופים בסוף.
    הקלטות קול (תיקייה voice/) מתנגנות דרך מנגנון הצפצופים, ולכן מתערבבות עם המוזיקה ולא עוצרות אותה.
    כשאין הקלטה מתאימה, הטלפון מקריא בעצמו (באייפון זה עוצר את המוזיקה, מגבלה של Safari).
@@ -3395,7 +3404,7 @@ function a11yUI(){const li=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
   <section class="card lg"><h2>המחויבות שלנו</h2>
   <p>חשוב לנו שכל אחד ואחת יוכלו להתאמן עם MY HOME GYM COACH, כולל אנשים עם מוגבלות. האפליקציה נבנתה לפי התקן הישראלי ת״י 5568, שמבוסס על הנחיות WCAG 2.0 ברמה AA, ככל שהדבר אפשרי, ואנחנו ממשיכים לבדוק ולשפר.</p></section>
   <section class="card lg"><h2>מה הותאם</h2>
-  ${li(['עבודה עם קורא מסך (VoiceOver באייפון, TalkBack באנדרואיד): לכל כפתור יש שם ברור, בחירות מוכרזות, ובמעבר מסך הפוקוס עובר לכותרת שלו.','הודעות חשובות (למשל סיום סט או שגיאה) מוכרזות גם לקורא מסך.','כפתורים ושטחי לחיצה גדולים, בגודל 44 פיקסלים לפחות.','מצב יום ומצב לילה, לפי הגדרת הטלפון או לפי בחירה, עם ניגודיות צבעים גבוהה.','טבלת משקולות נגישה, עם כותרות לטבלה ושדות עם תוויות.','מי שהגדיר בטלפון ״הפחתת תנועה״ מקבל פחות אנימציות.','אפשר להגדיל את הטקסט בהגדרות הטלפון או בדפדפן, והמסך מתאים את עצמו.','כתיבה מימין לשמאל, וניסוח שמתאים לכל המגדרים.'])}</section>
+  ${li(['עבודה עם קורא מסך (VoiceOver באייפון, TalkBack באנדרואיד): לכל כפתור יש שם ברור, בחירות מוכרזות, ובמעבר מסך הפוקוס עובר לכותרת שלו.','הודעות חשובות (למשל סיום סט או שגיאה) מוכרזות גם לקורא מסך.','כפתורים ושטחי לחיצה גדולים, בגודל 44 פיקסלים לפחות.','מצב יום ומצב לילה, לפי הגדרת הטלפון או לפי בחירה, עם ניגודיות צבעים גבוהה.','טבלת משקולות נגישה, עם כותרות לטבלה ושדות עם תוויות.','בהגדרות ← ״תצוגה ונגישות״: הגדלת טקסט, ניגודיות גבוהה, עצירת אנימציות ורטט בזמן אימון.','מי שהגדיר בטלפון ״הפחתת תנועה״ מקבל פחות אנימציות גם בלי לשנות דבר באפליקציה.','כתיבה מימין לשמאל, וניסוח שמתאים לכל המגדרים.'])}</section>
   <section class="card lg"><h2>מה עוד לא נגיש במלואו</h2>
   ${li(['<b>הדמיות התלת-ממד של התרגילים</b> הן ויזואליות. החלופה: שם התרגיל, הדגשים לביצוע והשרירים שעובדים מופיעים גם כטקסט במסך התרגיל.','<b>מפת מסלול הריצה</b> היא ויזואלית. החלופה: המרחק, הזמן והקצב לכל קטע מופיעים גם כטקסט בסיכום הריצה.','<b>צפצופים והקראות בזמן אימון</b> הם קוליים. החלופה: הספירה והשלב הבא מוצגים גם על המסך, והטלפון רוטט כשאפשר.'])}
   <p>אם נתקלת בחלק שלא מופיע כאן ולא נוח לשימוש, נשמח לדעת ולתקן.</p></section>
@@ -3407,7 +3416,7 @@ function a11yUI(){const li=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
 
 /* ---------- חלוניות נפתחות (אקורדיון) ----------
    פתיחה של חלונית סוגרת את החלונית שהייתה פתוחה, והפתיחה והסגירה זזות בתנועה במקום להופיע בבת אחת */
-const RMO=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
+const RMO=()=>{if(S.P&&S.P.rm)return true;try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
 function accAnim(el,open,done){if(!el||RMO()||!el.animate){done&&done();return}const h=el.scrollHeight;el.classList.add('acc');
   const a=el.animate(open?[{height:'0px',opacity:0},{height:h+'px',opacity:1}]:[{height:h+'px',opacity:1},{height:'0px',opacity:0}],{duration:240,easing:'cubic-bezier(.2,.7,.3,1)'});
   a.onfinish=a.oncancel=()=>{el.classList.remove('acc');done&&done()}}
@@ -3454,7 +3463,7 @@ let lk=null;
 const nr=h=>h.replace(/(\d+(?:[.:]\d+)?)–(\d+(?:[.:]\d+)?)/g,'\u2066$1–$2\u2069');
 const thQ=matchMedia('(prefers-color-scheme: light)');
 function thL(){const t=S.P&&S.P.th;return t==='l'||(t!=='d'&&thQ.matches)}
-function thA(){const l=thL(),h=document.documentElement;h.classList.toggle('lt',l);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=l?'#0b3b3c':'#071a1b'}
+function thA(){const l=thL(),h=document.documentElement,P=S.P||{};h.classList.toggle('lt',l);h.classList.toggle('hc',!!P.hc);h.classList.toggle('rm',!!P.rm);const z=P.fs||1;if(document.body&&document.body.style.zoom!==String(z))document.body.style.zoom=z;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=l?'#0b3b3c':'#071a1b'}
 try{thQ.addEventListener('change',()=>{thA()})}catch(e){}
 function R(){thA();const fa=document.activeElement,fk=S.fx||(fa&&fa.dataset&&fa.dataset.f);S.fx=null;const y=window.scrollY,k=S.v+(S.v==='wiz'?':'+S.q:'')+(S.v==='work'&&w?':'+w.q+w.ph:'');let h;try{h=(!consOk()&&!['auth','legal','a11y','work'].includes(S.v)?consUI:({wiz,home,equip,set:settings,work,assess,auth,legal,a11y:a11yUI,pq:()=>pqUI(0),adm:admUI})[S.v]||home)()}catch(e){try{TEL.err('render '+S.v+': '+(e&&e.message),e&&e.stack)}catch(x){}h=crashUI()}$('app').innerHTML=nr(h);nav();try{f3mount()}catch(e){};try{whInit()}catch(e){};try{if(S.v==='home')pf3d()}catch(e){};wsave();window.scrollTo(0,k===lk?y:0);if(!fk&&lk!==null&&k!==lk){const h=document.querySelector('#app h1,#app [role=heading]');if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}}if(fk&&k===lk){const fe=document.querySelector(`[data-f="${fk}"]`);if(fe)fe.focus({preventScroll:true})}lk=k}
 wrestore();R();resume();try{TEL.setOn(S.P.an!==0);if(consOk())TEL.open(!!AU.u)}catch(e){}
