@@ -7,6 +7,7 @@
      ANTHROPIC_API_KEY  (סוד)  מפתח מ-console.anthropic.com
      ALLOWED_EMAILS     (סוד)  למשל: me@gmail.com
      MODEL              (רשות) ברירת מחדל claude-opus-5-5. זול בהרבה: claude-haiku-5-5
+     CHAT_MODEL         (רשות) המודל של "שאל את גיא". ברירת מחדל claude-sonnet-5-5
      FIREBASE_PROJECT   (רשות) ברירת מחדל hamaamen-sheli
      ALLOWED_ORIGIN     (רשות) ברירת מחדל https://mako333-web.github.io */
 import Anthropic from '@anthropic-ai/sdk';
@@ -103,6 +104,35 @@ const WORKOUT_SCHEMA = {
   },
 };
 
+const CHAT_SCHEMA = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['reply', 'swaps', 'minutes', 'skip_today', 'location'],
+  properties: {
+    reply: { type: 'string', description: 'התשובה של גיא למתאמן, בעברית, 1-4 משפטים קצרים' },
+    swaps: {
+      type: 'array',
+      description: 'החלפות תרגילים באימון של היום. from = שם מרשימת האימון של היום, to = שם מרשימת התרגילים האפשריים',
+      items: { type: 'object', additionalProperties: false, required: ['from', 'to'], properties: { from: { type: 'string' }, to: { type: 'string' } } },
+    },
+    minutes: { type: 'integer', description: 'משך חדש לאימון של היום בדקות (10-120), או 0 אם לא משנים' },
+    skip_today: { type: 'boolean', description: 'true רק אם צריך לבטל את האימון של היום' },
+    location: { type: 'string', enum: ['same', 'home', 'park', 'gym', 'travel'], description: 'איפה מתאמנים היום, same = בלי שינוי' },
+  },
+};
+
+const CHAT_SYSTEM = `אתה גיא, המאמן הווירטואלי של האפליקציה MY HOME GYM COACH לאימון ביתי. המתאמן מדבר איתך בצ'אט.
+סגנון: עברית יומיומית, חם וישיר, משפטים קצרים, בלי סימני קריאה מיותרים ובלי אימוג'י. פונה בגוף שני.
+מה אתה יכול לעשות באימון של היום (רק אם זה עוזר למה שהמתאמן ביקש):
+- swaps: להחליף תרגילים. from חייב להיות שם מדויק מהאימון של היום, to חייב להיות שם מדויק מרשימת התרגילים האפשריים, ושונה מכל התרגילים שכבר באימון.
+- minutes: לקצר או להאריך את האימון של היום (האפליקציה שומרת את התרגילים הראשיים ומעבירה סטים חסרים לאימונים אחרים בשבוע).
+- skip_today: לבטל את האימון של היום (למשל מחלה, עייפות קיצונית).
+- location: לשנות איפה מתאמנים היום.
+כל שינוי מוצג למתאמן כהצעה, והוא מאשר אותו בלחיצה. בתשובה תתאר מה אתה מציע, אל תכתוב שכבר שינית.
+אם אין צורך בשינוי, השאר swaps ריק, minutes 0, skip_today false, location same.
+בטיחות: אתה לא רופא ולא פיזיותרפיסט. בכאב או פציעה: מציעים תרגילים שלא מעמיסים על האזור, ואומרים במשפט אחד שאם הכאב חד, יש נפיחות, או שהוא לא עובר תוך כמה ימים, צריך לעצור ולפנות לרופא. בכאב בחזה, סחרחורת או קוצר נשימה: לבטל את האימון ולהמליץ לפנות לטיפול רפואי מיד. לא נותנים אבחנות, תרופות או תפריטי תזונה רפואיים.
+שאלות שלא קשורות לאימון: עונים בקצרה שאתה כאן בשביל האימונים.`;
+
 const SYSTEM = `אתה מאמן כושר אישי באפליקציה MY HOME GYM COACH לאימון ביתי.
 המתאמן כותב הערה חופשית בעברית. תפקידך להבין אותה ולתרגם אותה להתאמות מובנות שהאפליקציה מיישמת.
 כללים:
@@ -130,13 +160,18 @@ export default {
 
     let b;
     try { b = await req.json(); } catch { return json(h, 400, { error: 'body' }); }
-    const kind = b.kind === 'workout' ? 'workout' : 'profile';
-    const text = clip(b.text, 600).trim();
+    const kind = b.kind === 'chat' ? 'chat' : b.kind === 'workout' ? 'workout' : 'profile';
+    const text = clip(b.text, kind === 'chat' ? 800 : 600).trim();
     if (!text) return json(h, 400, { error: 'empty' });
     const list = names(b.exercises);
     const prof = clip(JSON.stringify(b.profile || {}), 1500);
 
-    const userMsg = kind === 'profile'
+    const today = b.today && typeof b.today === 'object' ? b.today : {};
+    const todayList = names(today.exercises).slice(0, 40);
+    const hist = (Array.isArray(b.history) ? b.history : []).slice(-8).map(m => (m && m.r === 'g' ? 'גיא: ' : 'מתאמן: ') + clip(m && m.t, 400)).join('\n');
+    const userMsg = kind === 'chat'
+      ? `פרופיל המתאמן: ${prof}\n\nהיום: ${clip(today.date, 20)}. ${today.training ? `אימון כוח של ${+today.minutes || 0} דקות, מקום: ${clip(today.location, 10)}.\nהתרגילים באימון של היום:\n${todayList.join('\n')}` : 'אין אימון כוח מתוכנן היום.'}\n\nרשימת התרגילים האפשריים (לפי הציוד שלו):\n${list.join('\n')}\n\n${hist ? `השיחה עד עכשיו:\n${hist}\n\n` : ''}ההודעה החדשה של המתאמן:\n"""${text}"""`
+      : kind === 'profile'
       ? `פרופיל המתאמן: ${prof}\n\nרשימת התרגילים האפשריים (לפי הציוד שלו):\n${list.join('\n')}\n\nההערות הכלליות שכתב (משפיעות על כל האימונים מעכשיו):\n"""${text}"""`
       : `פרופיל המתאמן: ${prof}\n\nהתרגילים באימון שהוא סיים עכשיו:\n${list.join('\n')}\n\nההערה שכתב בסוף האימון:\n"""${text}"""\n\nfelt_easy = היה קל (להעלות משקל או חזרות), felt_hard = היה קשה (להוריד), remove = לא אוהב / לא רוצה / כאב בתרגיל.`;
 
@@ -144,12 +179,12 @@ export default {
     let r;
     try {
       r = await client.beta.messages.create({
-        model: env.MODEL || 'claude-opus-5-5',
+        model: kind === 'chat' ? (env.CHAT_MODEL || 'claude-sonnet-5-5') : (env.MODEL || 'claude-opus-5-5'),
         max_tokens: 4000,
         betas: ['server-side-fallback-2026-07-01'],
         fallbacks: 'default',
-        output_config: { effort: 'low', format: { type: 'json_schema', schema: kind === 'profile' ? PROFILE_SCHEMA : WORKOUT_SCHEMA } },
-        system: SYSTEM,
+        output_config: { effort: 'low', format: { type: 'json_schema', schema: kind === 'chat' ? CHAT_SCHEMA : kind === 'profile' ? PROFILE_SCHEMA : WORKOUT_SCHEMA } },
+        system: kind === 'chat' ? CHAT_SYSTEM : SYSTEM,
         messages: [{ role: 'user', content: userMsg }],
       });
     } catch (e) {
@@ -165,7 +200,16 @@ export default {
 
     // סינון: רק שמות שבאמת ברשימה
     const ok = new Set(list);
-    if (kind === 'profile') {
+    if (kind === 'chat') {
+      const cur = new Set(todayList), used = new Set();
+      out.swaps = (out.swaps || []).filter(x => cur.has(x.from) && ok.has(x.to) && !cur.has(x.to) && !used.has(x.to) && used.add(x.to)).slice(0, 6);
+      const m = Math.round(+out.minutes || 0);
+      out.minutes = m >= 10 && m <= 120 && m !== +today.minutes ? m : 0;
+      out.skip_today = !!out.skip_today && !!today.training;
+      if (!['home', 'park', 'gym', 'travel'].includes(out.location) || out.location === today.location) out.location = 'same';
+      if (!today.training) { out.swaps = []; out.minutes = 0; }
+      out.reply = clip(out.reply, 1200);
+    } else if (kind === 'profile') {
       out.exclude = (out.exclude || []).filter(n => ok.has(n));
       out.prefer = (out.prefer || []).filter(n => ok.has(n) && !out.exclude.includes(n));
     } else {
