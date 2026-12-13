@@ -125,7 +125,7 @@ svg{flex:none}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .gyc h2{margin:0}.gyc .note{margin:2px 0 0}.gyc .chips{margin:0}
 .gav{width:44px;height:44px;border-radius:50%;border:2px solid var(--ac);object-fit:cover;flex:none}.gav.s{width:30px;height:30px;border-width:1.5px}
-.gch{display:flex;flex-direction:column;gap:12px;padding:8px 0 170px}
+.gwt{text-align:center;margin:0}.gch{display:flex;flex-direction:column;gap:12px;padding:8px 0 170px}
 .gm{display:flex;gap:8px;align-items:flex-end;max-width:92%}.gm.u{align-self:flex-start}.gm.g{align-self:flex-end;flex-direction:row-reverse}
 .gm .gb{border-radius:14px;padding:10px 14px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}.gm.u .gb{background:var(--sf2);border-bottom-right-radius:4px}.gm.g .gb{background:var(--sf);border:1px solid var(--ln);border-bottom-left-radius:4px}
 .gact{margin-top:10px;border:1px solid var(--ln);border-radius:var(--r);background:var(--bg);overflow:hidden;white-space:normal}.gah{font-size:13px;font-weight:700;color:var(--mut);padding:8px 12px;border-bottom:1px solid var(--ln)}
@@ -1353,24 +1353,28 @@ async function aiCall(kind,text,exs){if(!aiOk())return null;try{const t=await FB
   if(r.status===403){S.aiNo=AU.id;return null}if(!r.ok)return null;const d=await r.json();return d&&d.r||null}catch(e){return null}}
 async function aiNotes(t){S.aiBusy=1;R();const r=await aiCall('profile',t,aiExs());S.aiBusy=0;if(r&&S.P.notes===t){S.P.nai={t,r,at:Date.now()};parseNotes(t);save()}R()}
 /* ---------- שאל את גיא: צ'אט עם Claude שמציע שינויים באימון של היום ----------
-   בינתיים רק לבעל האפליקציה (S.me), דרך אותו שרת (AIU) ובחשבון Claude שלו. השיחה נשמרת רק בטלפון.
+   בינתיים רק לבעל האפליקציה (S.me). השיחה נשמרת במסמך המשתמש (S.P.gch) ומסתנכרנת.
+   שני מצבים: אם יש שרת (AIU) התשובה מיידית. בלי שרת, השאלה מסומנת כממתינה (q), ומשימה מתוזמנת
+   על המנוי ל-Claude עונה עליה בשעות GSCH (tools/guy-chat.mjs). S.P.gcx = תמונת מצב של היום, הציוד והפרופיל בשבילה.
    כל שינוי מוצג כהצעה, ונכנס לאימון רק אחרי לחיצה על "לעדכן את האימון" */
-const GAV='icons/guy.jpg',GQ=['יש לי רק 20 דקות','כואב לי משהו','אין לי את הציוד היום'];
-let GC=null;
-function gcL(){if(!GC){try{GC=JSON.parse(localStorage.getItem('gchat')||'[]')}catch(e){GC=[]}if(!Array.isArray(GC))GC=[]}return GC}
-function gcS(){const m=gcL();if(m.length>40)m.splice(0,m.length-40);try{localStorage.setItem('gchat',JSON.stringify(m))}catch(e){}}
+const GAV='icons/guy.jpg',GQ=['יש לי רק 20 דקות','כואב לי משהו','אין לי את הציוד היום'],GSCH=[7,12,18];
+function gcL(){if(!Array.isArray(S.P.gch))S.P.gch=[];return S.P.gch}
+function gcS(){const m=gcL();if(m.length>40)m.splice(0,m.length-40);save()}
+function gNext(){const h=new Date().getHours(),n=GSCH.find(x=>x>h);return n!=null?`היום ב-${n}:00`:`מחר ב-${GSCH[0]}:00`}
 function gOn(){return !!S.me}
 function gToday(){const t0=new Date(),k=dk(t0),j=t0.getDay(),fit=S.cal.fit||[];
   if(!fit.includes(j)||(S.off||{})[k]||S.log.some(l=>l.k==='fit'&&l.dk===k))return{k,training:false};
   const P=plan(),fi=Math.max(0,fit.indexOf(j))%Math.max(1,P.length),mm=S.dm[k]||S.P.min||45,lc=S.lc[k]||S.P.loc||'home',L=plan(mm,lc,wkMA(k),{d:fi,m:(S.sw||{})[k]})[fi]||[];
   return{k,training:L.length>0,minutes:mm,location:lc,exercises:L.map(x=>x.name)}}
-function gGo(q){S.gq=q||'';go('guy');gScr()}
+function gGo(q){S.gq=q||'';S.P.gsn=Date.now();save();go('guy');gScr()}
 function gScr(){requestAnimationFrame(()=>window.scrollTo(0,document.body.scrollHeight))}
 function gSendT(){const e=$('gt'),t=e?e.value:'';S.gq='';gSend(t)}
 async function gSend(t){t=String(t||'').trim().slice(0,800);if(!t||S.gBusy)return;const m=gcL();
-  const hist=m.filter(x=>!x.e).slice(-8).map(x=>({r:x.r,t:x.t}));m.push({r:'u',t,at:Date.now()});S.gBusy=1;gcS();R();gScr();
-  const td=gToday();let r=null,err='';
-  if(!aiUrl())err='nosrv';else if(!aiOk())err='auth';else{try{const tk=await FB.auth.currentUser.getIdToken(),ac=new AbortController(),tm=setTimeout(()=>ac.abort(),45000);
+  const hist=m.filter(x=>!x.e).slice(-8).map(x=>({r:x.r,t:x.t})),td=gToday();
+  if(!aiUrl()){S.P.gcx={today:{date:td.k,training:td.training,minutes:td.minutes||0,location:td.location||'',exercises:td.exercises||[]},exs:aiExs(),prof:aiProf(),at:Date.now()};m.push({r:'u',t,at:Date.now(),q:1});gcS();R();gScr();return}
+  m.push({r:'u',t,at:Date.now()});S.gBusy=1;gcS();R();gScr();
+  let r=null,err='';
+  if(!aiOk())err='auth';else if(!aiOk())err='auth';else{try{const tk=await FB.auth.currentUser.getIdToken(),ac=new AbortController(),tm=setTimeout(()=>ac.abort(),45000);
     const q=await fetch(aiUrl(),{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tk},signal:ac.signal,
       body:JSON.stringify({kind:'chat',text:t,history:hist,today:{date:td.k,training:td.training,minutes:td.minutes||0,location:td.location||'',exercises:td.exercises||[]},exercises:aiExs(),profile:aiProf()})});clearTimeout(tm);
     if(q.ok){const d=await q.json();r=d&&d.r}else err=q.status===403||q.status===401?'auth':q.status===429?'rate':'srv'}catch(e){err='net'}}
@@ -1388,8 +1392,8 @@ function gApply(i,yes){const m=gcL()[i];if(!m||!m.a||m.st!=='p')return;
   if(a.sw){S.sw=S.sw||{};const mp=S.sw[k]=S.sw[k]||{};a.sw.forEach(({from,to})=>{const o=Object.keys(mp).find(x=>mp[x]===from)||from;if(o===to)delete mp[o];else mp[o]=to});if(!Object.keys(mp).length)delete S.sw[k]}
   if(a.off){S.off=S.off||{};S.off[k]={r:'לפי השיחה עם גיא.'}}
   m.st='y';gcS();save();R()}
-function gClr(){GC=[];gcS();R()}
-function guyCard(){if(!gOn())return'';return `<section class="card cc gyc"><div class="row" style="gap:12px;align-items:center"><img class="gav" src="${GAV}" alt=""><div class="grow"><h2>שאל את גיא</h2><p class="note">משהו לא מסתדר היום? כאב, זמן, ציוד. גיא יתאים לך את האימון.</p></div></div>
+function gClr(){S.P.gch=[];gcS();R()}
+function guyCard(){if(!gOn())return'';return `<section class="card cc gyc"><div class="row" style="gap:12px;align-items:center"><img class="gav" src="${GAV}" alt=""><div class="grow"><h2>שאל את גיא${gcL().some(x=>x.r==='g'&&x.at>(S.P.gsn||0))?' <span class="tag ac">תשובה חדשה</span>':gcL().some(x=>x.q)?' <span class="tag">ממתין לתשובה</span>':''}</h2><p class="note">משהו לא מסתדר היום? כאב, זמן, ציוד. גיא יתאים לך את האימון.</p></div></div>
   <div class="chips">${GQ.map(q=>`<button class="chip" onclick="gGo(${J(q)})">${esc(q)}</button>`).join('')}</div><button class="btn2" onclick="gGo()">לפתוח שיחה</button></section>`}
 function guyUI(){if(!gOn()){S.v='home';return home()}const m=gcL(),LN=v=>(LOC.find(o=>o[0]===v)||[0,v])[1];
   const act=(x,i)=>{if(!x.a)return'';const a=x.a;let rows='';
@@ -1402,11 +1406,12 @@ function guyUI(){if(!gOn()){S.v='home';return home()}const m=gcL(),LN=v=>(LOC.fi
       :`<div class="gbt"><span class="note">${x.st==='x'?'ההצעה הייתה ליום אחר, לא שיניתי כלום.':'לא שיניתי כלום.'}</span></div>`;
     return `<div class="gact"><div class="gah">שינויים באימון של היום</div>${rows}${ft}</div>`};
   const G=t=>`<div class="gm g"><img class="gav s" src="${GAV}" alt=""><div class="gb">${t}</div></div>`;
-  return `<header class="top"><button class="ic" onclick="go('home')" aria-label="חזרה">${IC.cr}</button><img class="gav" src="${GAV}" alt=""><div class="grow"><h1 style="font-size:22px">גיא</h1><div class="eye">המאמן שלך · עונה עם Claude</div></div>${m.length?`<button class="btn2" style="width:auto;min-height:40px" onclick="gClr()">שיחה חדשה</button>`:''}</header>
+  return `<header class="top"><button class="ic" onclick="go('home')" aria-label="חזרה">${IC.cr}</button><img class="gav" src="${GAV}" alt=""><div class="grow"><h1 style="font-size:22px">גיא</h1><div class="eye">המאמן שלך · ${aiUrl()?'עונה עם Claude':'עונה '+GSCH.length+' פעמים ביום'}</div></div>${m.length?`<button class="btn2" style="width:auto;min-height:40px" onclick="gClr()">שיחה חדשה</button>`:''}</header>
   <div class="gch" role="log" aria-live="polite" aria-label="השיחה עם גיא">${m.length?'':G('היי, אני גיא. ספר לי מה קורה היום, ואני אתאים לך את האימון.')}
   ${m.map((x,i)=>x.r==='u'?`<div class="gm u"><div class="gb">${esc(x.t)}</div></div>`:G(esc(x.t)+act(x,i))).join('')}
+  ${m.some(x=>x.q)?`<p class="note gwt" role="status">גיא יענה בבדיקה הבאה, ${gNext()}. אפשר לסגור את האפליקציה, התשובה תחכה כאן.</p>`:''}
   ${S.gBusy?`<div class="gm g"><img class="gav s" src="${GAV}" alt=""><div class="gb gty" role="status" aria-label="גיא כותב"><i></i><i></i><i></i></div></div>`:''}</div>
-  <div class="gin">${!S.gBusy&&m.length<2?`<div class="chips">${GQ.map(q=>`<button class="chip" onclick="gSend(${J(q)})">${esc(q)}</button>`).join('')}</div>`:''}
+  <div class="gin">${!S.gBusy&&m.length<2&&!m.some(x=>x.q)?`<div class="chips">${GQ.map(q=>`<button class="chip" onclick="gSend(${J(q)})">${esc(q)}</button>`).join('')}</div>`:''}
   <div class="gbox"><textarea id="gt" data-f="gt" rows="2" maxlength="800" placeholder="לכתוב לגיא…" aria-label="הודעה לגיא" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();gSendT()}">${esc(S.gq||'')}</textarea><button class="gsd" onclick="gSendT()" aria-label="שליחה" ${S.gBusy?'disabled':''}>${IC.cl}</button></div>
   <p class="note" style="text-align:center">גיא הוא בינה מלאכותית ויכול לטעות. הוא לא רופא.</p></div>`}
 // מיישם את התשובה של Claude על אותם שדות שזיהוי מילות המפתח ממלא
