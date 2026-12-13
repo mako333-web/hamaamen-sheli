@@ -1499,12 +1499,21 @@ function fitCard(L,mm,sdk,fi,ok,lc){
   ${L.sh?`<p class="note">האימון קוצר ל־${mm} דק׳: התרגילים הראשיים נשמרו, המנוחה בתרגילי העזר קצרה יותר, וחלק מהסטים החסרים עברו לאימוני הכוח האחרים השבוע.</p>`:''}${L.uRun?'<p class="note">היום פלג גוף עליון, כדי שהרגליים יהיו רעננות לריצה הקשה.</p>':''}${L.preRun?'<p class="note">מחר ריצה קשה, אז היום יש פחות סטים לרגליים.</p>':''}${L.sameRun?'<p class="note">היום יש גם ריצה: קודם כוח ואז ריצה, עדיף בהפרש של 6 שעות ומעלה. ריצה קלה של 10–20 דק׳ מיד אחרי הכוח תמיד בסדר.</p>':''}${brk()?'<p class="note">חזרה אחרי הפסקה: השבוע סט אחד פחות ומשקלים קלים ב־10%, כדי לחזור בלי פציעה.</p>':''}
   ${feelUI('feelF',feelFit(L))}<div class="exl">${rows}</div>${L.some(x=>x.w&&isEst(x)&&sugW(x)!=null)?'<p class="note">⁦~⁩ משקל משוער, אפשר לתקן באימון.</p>':''}${prepList(L).length?`<p class="note"><b style="color:var(--ink)">להכין לפני האימון:</b> ${prepList(L).map(esc).join(' · ')}</p>`:''}</section>`}
 // אימון כוח שכבר בוצע בתאריך הזה: מוצג מה שנעשה בפועל, לא התכנית שנבנית מחדש
-function doneFit(L){const ex=L.ex||[],gs=[...new Set(ex.filter(x=>['push','pull','legs'].includes(x.g)).map(x=>GN[x.g]))],tot=ex.reduce((a,x)=>a+x.d,0);
+function pwGet(){try{const o=JSON.parse(localStorage.getItem('fit1pw')||'null');return o&&o.w&&o.dk===dk(new Date())?o:null}catch(e){return null}}
+// המשך אימון שנשמר באמצע: מחזירים את מצב ההתקדמות שלפני השמירה, מוחקים את הרישום החלקי, וממשיכים מאותה נקודה. בסיום נשמר אימון אחד שלם
+function wresume(){const o=pwGet();if(!o||w)return;try{localStorage.removeItem('fit1pw')}catch(e){}
+  const t=o.st||{};['ac','bp','ld','lv'].forEach(k=>S[k]=t[k]||{});S.ldw=t.ldw??null;S.dlw=t.dlw??null;S.cyw=t.cyw??null;if(t.sub!=null)S.P.sub=t.sub;else delete S.P.sub;if(t.subT!=null)S.P.subT=t.subT;else delete S.P.subT;
+  S.log=S.log.filter(l=>l.d!==o.d);save();
+  w=o.w;w.ask=0;w.pa=0;w.t0=Date.now()-(w.el||0)*1000;w.end=Date.now()+(o.rem||0);w.fd=w.fd||{};['lm','lr','prs','dlm','dlm2'].forEach(k=>delete w[k]);
+  S.v='work';wown=1;wat=Date.now();audioMode();try{if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();ctx.resume&&ctx.resume()}catch(e){}watchCtx(ctx);vLoad();
+  if(!mixA()){try{au=new Audio(silence());au.loop=true;au.play().catch(()=>{})}catch(e){}}
+  wlock();clearInterval(tm);tm=setInterval(tick,250);ms();R()}
+function doneFit(L){const pw=!w&&pwGet(),pa=pw&&pw.d===L.d,ex=L.ex||[],gs=[...new Set(ex.filter(x=>['push','pull','legs'].includes(x.g)).map(x=>GN[x.g]))],tot=ex.reduce((a,x)=>a+x.d,0);
   const rows=ex.map((x,i)=>{const rr=(x.r||[]).filter(Boolean),info=(x.d<x.s?x.d+' מתוך '+x.s+' סטים':x.s+' סטים')+(rr.length?' · '+rr.join(', ')+' חזרות':' · '+x.rp)+(x.kg?' · '+x.kg+' ק״ג':'');
     return `<div class="exr${x.d?'':' mute'}"><span class="ix">${x.d?IC.ck.replace('<svg','<svg width="14" height="14"'):'·'}</span><span class="nm">${esc(x.n)}${x.u?'<small>כל צד בנפרד</small>':''}</span><span class="sp"><bdi>${info}</bdi></span></div>`}).join('');
-  return `<section class="card"><div class="row"><div class="grow"><div class="eye">אימון כוח${L.fi!=null?' '+('אבגדה'[L.fi]||'')+'׳':''}</div><h2>${gs.length?gs.join(' · '):'ליבה וקרדיו'}</h2></div><span class="tag ac">${IC.ck} בוצע</span></div>
+  return `<section class="card"><div class="row"><div class="grow"><div class="eye">אימון כוח${L.fi!=null?' '+('אבגדה'[L.fi]||'')+'׳':''}</div><h2>${gs.length?gs.join(' · '):'ליבה וקרדיו'}</h2></div><span class="tag ac">${IC.ck} ${pa?'בוצע חלקית':'בוצע'}</span></div>
   <div class="meta"><span class="tag">${L.min} דק׳</span><span class="tag">${tot} סטים</span>${L.pr?`<span class="tag ac">${L.pr} שיאים</span>`:''}${L.fb?`<span class="tag">${({easy:'היה קל מדי',ok:'היה מתאים',hard:'היה קשה מדי'})[L.fb]||''}</span>`:''}</div>
-  <div class="exl">${rows}</div>${L.nt?`<p class="note"><b style="color:var(--ink)">ההערה שלך:</b> ${esc(L.nt)}</p>`:''}</section>`}
+  <div class="exl">${rows}</div>${L.nt?`<p class="note"><b style="color:var(--ink)">ההערה שלך:</b> ${esc(L.nt)}</p>`:''}${pa?`<button class="btn" onclick="wresume()">${IC.play} להמשיך את האימון</button>`:''}</section>`}
 function runCard(sd,ok){const ro=rOff(sd),wd=sd.getDay(),Rp=runPlan(ro,wd),ri=runInfo(ro,wd),mins=Math.round(Rp.reduce((a,x)=>a+x.set*(x.dur+x.rest)-x.rest,0)/60);
   return `<section class="card hero"><div class="row"><div class="grow"><div class="eye">ריצה · שבוע ${ri.wk+1}</div><h2>${ri.label}</h2></div>${ok?`<span class="tag run">${IC.ck} בוצע</span>`:''}</div>
   <div class="meta"><span class="tag run">${IC.clock} ${mins} דק׳</span><span class="tag">${ri.pos+1} מתוך ${ri.pw} השבוע</span>${ri.cut?'<span class="tag run">שבוע הקלה</span>':''}</div>
@@ -2071,7 +2080,9 @@ function wrestore(){const cmd=wcmd();let o=null;try{o=JSON.parse(localStorage.ge
   wlock();if(w.k==='run')gStart();clearInterval(tm);tm=setInterval(tick,250);ms();if(cmd&&!w.ask)act()}
 addEventListener('hashchange',()=>{if(wcmd()&&w&&w.ph!=='done'&&!w.ask)act()});
 addEventListener('storage',e=>{if(e.key==='fit1wo'&&w&&w.ph!=='done')wlost()});
-function end(ok){clearInterval(tm);gStop();vStop();if(w)w.el=Math.floor((Date.now()-w.t0)/1000);
+// pt: נשמר באמצע ("לשמור ולסיים"). באימון כוח שומרים במכשיר עותק של האימון ושל מצב ההתקדמות לפניו, כדי שאפשר יהיה להמשיך אותו היום
+function end(ok,pt){clearInterval(tm);gStop();vStop();if(w)w.el=Math.floor((Date.now()-w.t0)/1000);
+  const pw=ok&&pt&&w&&w.k==='fit'&&!w.as?JSON.stringify({w,rem:Math.max(0,(w.end||0)-(w.pa||Date.now())),st:{ac:S.ac,bp:S.bp,ld:S.ld,lv:S.lv,ldw:S.ldw,dlw:S.dlw,cyw:S.cyw,sub:S.P.sub,subT:S.P.subT}}):null;if(ok&&w&&w.k==='fit')try{localStorage.removeItem('fit1pw')}catch(e){}
   if(ok){w.ask=0;try{TEL.ev('done',(w.as?'assess':w.k)+':'+Math.max(1,Math.round(w.el/60)))}catch(e){}S.log.push({d:Date.now(),min:Math.max(1,Math.round(w.el/60)),n:w.D.length,k:w.k,dk:dk(new Date())});
     // ריצה עם GPS: מרחק, קצב ממוצע, זמן לכל ק״מ ומסלול מקוצר. מסלול נשמר רק ל־20 הריצות האחרונות כדי שהגיבוי לא יתנפח
     if(w.k==='run'&&w.g&&w.g.d>=50){const LE=S.log[S.log.length-1],g=w.g;LE.km=Math.round(g.d/10)/100;if(w.rty)LE.rty=w.rty;LE.pace=Math.round(gAvg());gSegEnd();LE.spl=g.spl.slice();if(g.sg&&g.sg.length)LE.sg=g.sg.slice();LE.rt=rtCut(g.r,150);S.log.filter(l=>l.rt).slice(0,-20).forEach(l=>delete l.rt)}if(w.as)applyAssess(w.res);applyLoads();
@@ -2080,6 +2091,7 @@ function end(ok){clearInterval(tm);gStop();vStop();if(w)w.el=Math.floor((Date.no
       // האימון שבוצע בפועל נשמר ביומן, כדי שבתאריך הזה יוצג בדיוק מה שעשית (התכנית עצמה נבנית מחדש אחרי כל אימון)
       if(!w.as){LE.fi=w.fi;LE.ex=w.D.filter(c=>c.gr!=='warm').map(c=>{const r=Array.from(w.sets[c.name]||[]).map(x=>x?x.reps:0);return{n:c.name,g:c.gr,s:c.set,d:(w.sd||{})[c.name]||0,rp:c.reps,kg:c.w?kgOf(c):null,r:r.some(Boolean)?r:null,u:c.uni?1:0}})}
       if(deload())S.ldw=fitWeek();else{const why=needDl(),fw=fitWeek();if(why){S.dlw=fw+1;w.dlm=why}else if(sinceDl()>=cyc()-1&&S.cyw!==fw+1){S.cyw=fw+1;if(sub()<3&&!(S.fb||[]).filter(x=>x.k==='fit').slice(-3).some(x=>x.r==='hard')&&!Object.keys(S.ld).some(k=>(S.ld[k].st||0)>=2)){S.P.sub=sub()+1;S.P.subT=Date.now();w.dlm2='סיימת מחזור שלם בלי תקיעות: עלית לדרגה '+LNS()}}}}
+    if(pw){const LE=S.log[S.log.length-1];try{const o=JSON.parse(pw);o.d=LE.d;o.dk=LE.dk;localStorage.setItem('fit1pw',JSON.stringify(o))}catch(e){}}
     save();w.ph='done';beep(900,.5)}else{w=null;S.v='home'}
   try{au&&au.pause()}catch(e){}try{wl&&wl.release()}catch(e){}
   try{if('mediaSession'in navigator)navigator.mediaSession.playbackState='none'}catch(e){}
@@ -2107,7 +2119,7 @@ function work(){
   if(w.ph==='done')return doneUI();
   const c=cur(),s=st(),rest=w.ph==='rest',ex=w.D.filter(x=>x.gr!=='warm'),xi=ex.indexOf(c);
   const bar=`<div class="wbar"><button class="ic" onclick="askEnd(1)" aria-label="סיום אימון">${IC.x}</button>${wBars(rest)}<span class="el" id="el">${fmt(w.el)}</span></div>`;
-  if(w.ask)return `<div class="wo">${bar}<section class="card"><h2>לסיים את האימון?</h2><p class="note">אפשר לשמור את מה שעשית עד עכשיו.</p><button class="btn" onclick="end(true)">לשמור ולסיים</button><button class="btn2" onclick="end(false)">צא בלי לשמור</button><button class="ghost" style="align-self:center" onclick="askEnd(0)">המשך להתאמן</button></section></div>`;
+  if(w.ask)return `<div class="wo">${bar}<section class="card"><h2>לסיים את האימון?</h2><p class="note">אפשר לשמור את מה שעשית עד עכשיו.</p><button class="btn" onclick="end(true,1)">לשמור ולסיים</button><button class="btn2" onclick="end(false)">צא בלי לשמור</button><button class="ghost" style="align-self:center" onclick="askEnd(0)">המשך להתאמן</button></section></div>`;
   const wq=w.D.filter(x=>x.wq),wi=wq.indexOf(c),eye=c.gr==='warm'?(c.wq?`חימום ממוקד · ${wi+1} מתוך ${wq.length}`:'שחרור'):c.test?'מבחן':c.gr==='run'?'ריצה':`תרגיל ${xi+1} מתוך ${ex.length}${c.ss?' · סופרסט':''}`;
   if(rest){const nq=w.Q[w.q+1],nc=nq?w.D[nq.i]:null,same=nc===c,rv=wrv(),lo=c.lo!=null?Math.max(1,c.lo-2):0,hi=c.hi!=null?c.hi+2:0,hold=c.test&&w.hold,wu=c.gr==='warm';
     const nn=nc?esc(nc.test?nc.name.replace('מבחן: ',''):nc.name):'',ninfo=nc?(nq.wu?'סט חימום':(nc.gr==='run'?'חזרה':'סט')+' '+nq.s+'/'+nc.set)+(nq.sd?' · '+(nq.sd==='R'?'צד ימין':'צד שמאל'):'')+' · '+nc.reps:'';
@@ -3431,7 +3443,7 @@ const CONTACT='example@example.co.il';
 let LGB='home';function legalGo(){LGB=['legal','a11y'].includes(S.v)?LGB:S.v;go('legal')}
 function a11yGo(){LGB=['legal','a11y'].includes(S.v)?LGB:S.v;go('a11y')}
 // מחיקה מלאה: המסמך בענן, משתמש ה-Google ב-Firebase, וכל מה שנשמר במכשיר
-function wipeLocal(){try{['fit1','fit1auth','fit1w','fit1wo','fit1c','odok','fit1q','fit1d','fit1an'].forEach(k=>localStorage.removeItem(k));sessionStorage.removeItem('fit1auth')}catch(e){}}
+function wipeLocal(){try{['fit1','fit1auth','fit1w','fit1wo','fit1c','fit1pw','odok','fit1q','fit1d','fit1an'].forEach(k=>localStorage.removeItem(k));sessionStorage.removeItem('fit1auth')}catch(e){}}
 async function fbDelete(){S.delErr='';
   // Google מבקשת כניסה טרייה (עד 5 דקות) לפני מחיקת משתמש. חלון האימות נפתח מיד בלחיצה, אחרת ספארי באייפון חוסם אותו
   let ra=null;try{const u0=FB&&FB.auth.currentUser;if(AU.fb&&u0&&!(Date.now()-Date.parse(u0.metadata.lastSignInTime)<4*60e3))ra=u0.reauthenticateWithPopup(new firebase.auth.GoogleAuthProvider())}catch(e){}
