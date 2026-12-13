@@ -124,6 +124,9 @@ svg{flex:none}
 .stp.lg input{width:100px;text-align:center;background:none;border:0;font:700 26px var(--fn);padding:0;color:var(--ink)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .gyc h2{margin:0}.gyc .note{margin:2px 0 0}.gyc .chips{margin:0}
+.gnv{position:relative}.gnv img{width:44px;height:44px;margin-top:-20px;border-radius:50%;border:2px solid var(--ac);object-fit:cover;box-shadow:0 0 0 4px var(--bg)}nav button.gnv span{color:var(--ac)}html.lt nav button.gnv span{color:var(--act)}.gdot{position:absolute;top:-20px;left:calc(50% + 10px);width:12px;height:12px;border-radius:50%;background:#ff5a3c;border:2px solid var(--bg)}
+.gwb{position:relative;flex:none;width:40px;height:40px;padding:0;border-radius:50%}.gwb img{width:36px;height:36px;border-radius:50%;border:2px solid var(--ac);object-fit:cover}.gwb .gdot{top:-2px;left:-2px}
+.gbk{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:10px 12px;border:1px solid var(--ac);border-radius:10px;font-size:14px}.gbk .btn2{width:auto;min-height:36px;margin:0 0 0 auto}
 .gav{width:44px;height:44px;border-radius:50%;border:2px solid var(--ac);object-fit:cover;flex:none}.gav.s{width:30px;height:30px;border-width:1.5px}
 .gwt{text-align:center;margin:0}.gch{display:flex;flex-direction:column;gap:12px;padding:8px 0 170px}
 .gm{display:flex;gap:8px;align-items:flex-end;max-width:92%}.gm.u{align-self:flex-start}.gm.g{align-self:flex-end;flex-direction:row-reverse}
@@ -1362,11 +1365,17 @@ function gcL(){if(!Array.isArray(S.P.gch))S.P.gch=[];return S.P.gch}
 function gcS(){const m=gcL();if(m.length>40)m.splice(0,m.length-40);save()}
 function gNext(){const h=new Date().getHours(),n=GSCH.find(x=>x>h);return n!=null?`היום ב-${n}:00`:`מחר ב-${GSCH[0]}:00`}
 function gOn(){return !!S.me}
+function gNew(){return gcL().some(x=>x.r==='g'&&x.at>(S.P.gsn||0))}
+// כפתור גיא בכותרת של מסך האימון (בזמן אימון אין סרגל תחתון)
+function gWB(){return gOn()?`<button class="gwb" onclick="gGo()" aria-label="שאל את גיא${gNew()?', יש תשובה חדשה':''}"><img src="${GAV}" alt="">${gNew()?'<i class="gdot"></i>':''}</button>`:''}
+// באמצע אימון: האימון ממשיך ברקע, ושמירת האימון נשארת פעילה
+function inW(){return S.v==='work'||(S.v==='guy'&&S.gFrom==='work'&&w&&w.ph!=='done')}
+function gBack(){go(S.gFrom==='work'&&w&&w.ph!=='done'?'work':(S.gFrom&&S.gFrom!=='guy'?S.gFrom:'home'))}
 function gToday(){const t0=new Date(),k=dk(t0),j=t0.getDay(),fit=S.cal.fit||[];
   if(!fit.includes(j)||(S.off||{})[k]||S.log.some(l=>l.k==='fit'&&l.dk===k))return{k,training:false};
   const P=plan(),fi=Math.max(0,fit.indexOf(j))%Math.max(1,P.length),mm=S.dm[k]||S.P.min||45,lc=S.lc[k]||S.P.loc||'home',L=plan(mm,lc,wkMA(k),{d:fi,m:(S.sw||{})[k]})[fi]||[];
   return{k,training:L.length>0,minutes:mm,location:lc,exercises:L.map(x=>x.name)}}
-function gGo(q){S.gq=q||'';S.P.gsn=Date.now();save();go('guy');gScr()}
+function gGo(q){if(S.v!=='guy')S.gFrom=S.v;S.gq=q||'';S.P.gsn=Date.now();save();go('guy');gScr()}
 function gScr(){requestAnimationFrame(()=>window.scrollTo(0,document.body.scrollHeight))}
 function gSendT(){const e=$('gt'),t=e?e.value:'';S.gq='';gSend(t)}
 async function gSend(t){t=String(t||'').trim().slice(0,800);if(!t||S.gBusy)return;const m=gcL();
@@ -1402,17 +1411,17 @@ function guyUI(){if(!gOn()){S.v='home';return home()}const m=gcL(),LN=v=>(LOC.fi
     if(a.lc)rows+=`<div class="gr"><span>איפה מתאמנים</span><b>${esc(LN(a.lc))}</b></div>`;
     if(a.off)rows+=`<div class="gr"><span>האימון של היום</span><b>מבוטל</b></div>`;
     const ft=x.st==='p'?`<div class="gbt"><button class="btn" onclick="gApply(${i},1)">לעדכן את האימון</button><button class="btn2" onclick="gApply(${i},0)">לא עכשיו</button></div>`
-      :x.st==='y'?`<div class="gbt"><span class="tag ac">${IC.ck} עודכן</span><button class="btn2" onclick="go('home')">לאימון של היום</button></div>`
+      :x.st==='y'?`<div class="gbt"><span class="tag ac">${IC.ck} עודכן</span><button class="btn2" onclick="gBack()">${inW()?'חזרה לאימון':'לאימון של היום'}</button></div>`
       :`<div class="gbt"><span class="note">${x.st==='x'?'ההצעה הייתה ליום אחר, לא שיניתי כלום.':'לא שיניתי כלום.'}</span></div>`;
     return `<div class="gact"><div class="gah">שינויים באימון של היום</div>${rows}${ft}</div>`};
   const G=t=>`<div class="gm g"><img class="gav s" src="${GAV}" alt=""><div class="gb">${t}</div></div>`;
-  return `<header class="top"><button class="ic" onclick="go('home')" aria-label="חזרה">${IC.cr}</button><img class="gav" src="${GAV}" alt=""><div class="grow"><h1 style="font-size:22px">גיא</h1><div class="eye">המאמן שלך · ${aiUrl()?'עונה עם Claude':'עונה '+GSCH.length+' פעמים ביום'}</div></div>${m.length?`<button class="btn2" style="width:auto;min-height:40px" onclick="gClr()">שיחה חדשה</button>`:''}</header>
-  <div class="gch" role="log" aria-live="polite" aria-label="השיחה עם גיא">${m.length?'':G('היי, אני גיא. ספר לי מה קורה היום, ואני אתאים לך את האימון.')}
+  return `<header class="top"><button class="ic" onclick="gBack()" aria-label="חזרה">${IC.cr}</button><img class="gav" src="${GAV}" alt=""><div class="grow"><h1 style="font-size:22px">גיא</h1><div class="eye">המאמן שלך · ${aiUrl()?'עונה עם Claude':'עונה '+GSCH.length+' פעמים ביום'}</div></div>${m.length?`<button class="btn2" style="width:auto;min-height:40px" onclick="gClr()">שיחה חדשה</button>`:''}</header>
+  ${inW()?`<div class="gbk" role="status"><span>האימון ממשיך ברקע. שינויים שתאשר כאן ייכנסו לאימון הבא.</span><button class="btn2" onclick="gBack()">לאימון</button></div>`:''}<div class="gch" role="log" aria-live="polite" aria-label="השיחה עם גיא">${m.length?'':G('היי, אני גיא. ספר לי מה קורה היום, ואני אתאים לך את האימון.')}
   ${m.map((x,i)=>x.r==='u'?`<div class="gm u"><div class="gb">${esc(x.t)}</div></div>`:G(esc(x.t)+act(x,i))).join('')}
   ${m.some(x=>x.q)?`<p class="note gwt" role="status">גיא יענה בבדיקה הבאה, ${gNext()}. אפשר לסגור את האפליקציה, התשובה תחכה כאן.</p>`:''}
   ${S.gBusy?`<div class="gm g"><img class="gav s" src="${GAV}" alt=""><div class="gb gty" role="status" aria-label="גיא כותב"><i></i><i></i><i></i></div></div>`:''}</div>
   <div class="gin">${!S.gBusy&&m.length<2&&!m.some(x=>x.q)?`<div class="chips">${GQ.map(q=>`<button class="chip" onclick="gSend(${J(q)})">${esc(q)}</button>`).join('')}</div>`:''}
-  <div class="gbox"><textarea id="gt" data-f="gt" rows="2" maxlength="800" placeholder="לכתוב לגיא…" aria-label="הודעה לגיא" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();gSendT()}">${esc(S.gq||'')}</textarea><button class="gsd" onclick="gSendT()" aria-label="שליחה" ${S.gBusy?'disabled':''}>${IC.cl}</button></div>
+  <div class="gbox"><textarea id="gt" data-f="gt" rows="2" maxlength="800" placeholder="לכתוב לגיא…" aria-label="הודעה לגיא" oninput="S.gq=this.value" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();gSendT()}">${esc(S.gq||'')}</textarea><button class="gsd" onclick="gSendT()" aria-label="שליחה" ${S.gBusy?'disabled':''}>${IC.cl}</button></div>
   <p class="note" style="text-align:center">גיא הוא בינה מלאכותית ויכול לטעות. הוא לא רופא.</p></div>`}
 // מיישם את התשובה של Claude על אותם שדות שזיהוי מילות המפתח ממלא
 /* העתק-הדבק לשיחה עם Claude (במנוי, בלי תשלום). מוצג רק בחשבון של בעל האפליקציה (השוואת גיבוב של המייל, בלי המייל עצמו בקוד) */
@@ -2061,7 +2070,7 @@ const SCUT=null;
 const TAB=Math.random().toString(36).slice(2);let wown=0,wat=0;
 // אם לשונית אחרת שמרה את האימון אחרי הפעם האחרונה שאנחנו שמרנו, האימון עבר אליה
 function wlost(){if(!wown)return 0;let o='';try{o=localStorage.getItem('fit1wo')||''}catch(e){return 0}const[t,a]=o.split(':');if(!t||t===TAB||+a<wat)return 0;clearInterval(tm);gStop();try{au&&au.pause()}catch(x){}w=null;wown=0;S.v='home';R();return 1}
-function wsave(){try{if(w&&w.ph!=='done'&&S.v==='work'){if(wlost())return;wat=Date.now();localStorage.setItem('fit1w',JSON.stringify({w,tab:TAB,at:wat}));localStorage.setItem('fit1wo',TAB+':'+wat);wown=1}else if(wown){localStorage.removeItem('fit1w');localStorage.setItem('fit1wo',TAB+':'+Date.now());wown=0}}catch(e){}}
+function wsave(){try{if(w&&w.ph!=='done'&&inW()){if(wlost())return;wat=Date.now();localStorage.setItem('fit1w',JSON.stringify({w,tab:TAB,at:wat}));localStorage.setItem('fit1wo',TAB+':'+wat);wown=1}else if(wown){localStorage.removeItem('fit1w');localStorage.setItem('fit1wo',TAB+':'+Date.now());wown=0}}catch(e){}}
 function wcmd(){if(!/^#(next|done)$/.test(location.hash))return 0;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){location.hash=''}return 1}
 function wrestore(){const cmd=wcmd();let o=null;try{o=JSON.parse(localStorage.getItem('fit1w')||'null')}catch(e){}
   if(!o||!o.w||!o.w.Q||Date.now()-(o.at||0)>3*3600e3)return;
@@ -2106,7 +2115,7 @@ function ring(t,T,lab,sm){const f=T>0?Math.max(0,t/T):0;return `<div class="ring
 function work(){
   if(w.ph==='done')return doneUI();
   const c=cur(),s=st(),rest=w.ph==='rest',ex=w.D.filter(x=>x.gr!=='warm'),xi=ex.indexOf(c);
-  const bar=`<div class="wbar"><button class="ic" onclick="askEnd(1)" aria-label="סיום אימון">${IC.x}</button>${wBars(rest)}<span class="el" id="el">${fmt(w.el)}</span></div>`;
+  const bar=`<div class="wbar"><button class="ic" onclick="askEnd(1)" aria-label="סיום אימון">${IC.x}</button>${wBars(rest)}${gWB()}<span class="el" id="el">${fmt(w.el)}</span></div>`;
   if(w.ask)return `<div class="wo">${bar}<section class="card"><h2>לסיים את האימון?</h2><p class="note">אפשר לשמור את מה שעשית עד עכשיו.</p><button class="btn" onclick="end(true)">לשמור ולסיים</button><button class="btn2" onclick="end(false)">צא בלי לשמור</button><button class="ghost" style="align-self:center" onclick="askEnd(0)">המשך להתאמן</button></section></div>`;
   const wq=w.D.filter(x=>x.wq),wi=wq.indexOf(c),eye=c.gr==='warm'?(c.wq?`חימום ממוקד · ${wi+1} מתוך ${wq.length}`:'שחרור'):c.test?'מבחן':c.gr==='run'?'ריצה':`תרגיל ${xi+1} מתוך ${ex.length}${c.ss?' · סופרסט':''}`;
   if(rest){const nq=w.Q[w.q+1],nc=nq?w.D[nq.i]:null,same=nc===c,rv=wrv(),lo=c.lo!=null?Math.max(1,c.lo-2):0,hi=c.hi!=null?c.hi+2:0,hold=c.test&&w.hold,wu=c.gr==='warm';
@@ -3350,8 +3359,8 @@ async function authGo(){
   }catch(x){fail('משהו השתבש. כדאי לבדוק את החיבור ולנסות שוב.')}
 }
 async function resume(){if(FBON())return fbStart();if(!AU.u)return;try{const db=await getDb();if(!db)return;const d=(await db.collection('accounts').doc(AU.id).get()).data();
-  if(!d||!(d.sess||[]).includes(await sha(AU.tok))){try{localStorage.removeItem('fit1auth');sessionStorage.removeItem('fit1auth')}catch(e){}AU={u:null,id:null,tok:null,db:AU.db};if(S.v!=='work'){S.v='auth';R()}return}
-  if(d.upd>(S.u||0)&&d.s&&S.v!=='work'){ldS(JSON.parse(d.s));try{localStorage.setItem('fit1',JSON.stringify(blob()))}catch(e){}if(!S.setup)S.v='wiz';R()}else if((S.u||0)>(d.upd||0))push()}catch(e){}}
+  if(!d||!(d.sess||[]).includes(await sha(AU.tok))){try{localStorage.removeItem('fit1auth');sessionStorage.removeItem('fit1auth')}catch(e){}AU={u:null,id:null,tok:null,db:AU.db};if(!inW()){S.v='auth';R()}return}
+  if(d.upd>(S.u||0)&&d.s&&!inW()){ldS(JSON.parse(d.s));try{localStorage.setItem('fit1',JSON.stringify(blob()))}catch(e){}if(!S.setup)S.v='wiz';R()}else if((S.u||0)>(d.upd||0))push()}catch(e){}}
 function logout(k){if(AU.fb&&FB){FB.auth.signOut().catch(()=>{}).then(()=>{AU.fb=0;logout(k)});return}try{localStorage.removeItem('fit1auth');sessionStorage.removeItem('fit1auth');if(!k)localStorage.removeItem('fit1')}catch(e){}if(k){AU={u:null,id:null,tok:null,db:AU.db};S.au.m='up';S.v='auth';R()}else location.reload()}
 
 /* ---------- Firebase: כניסה עם Google וסנכרון בענן (רק באתר, לא בתוך Claude) ---------- */
@@ -3377,13 +3386,13 @@ async function fbGo(){const A=S.au;A.busy=1;A.err='';R();
     try{await f.auth.signInWithPopup(pv)}catch(e){if(e&&/popup-blocked|operation-not-supported/.test(e.code||''))return f.auth.signInWithRedirect(pv);throw e}
   }catch(e){A.busy=0;const c=e&&e.code||'';A.err=/popup-closed|cancelled-popup/.test(c)?'':(/network/.test(c)||!c?'אין חיבור לשירות הכניסה. כדאי לבדוק את האינטרנט ולנסות שוב.':'הכניסה לא הצליחה. אפשר לנסות שוב.')+(c?' ('+c+')':'');R()}}
 async function fbUser(u){
-  if(!u){if(AU.fb){AU={u:null,id:null,tok:null,db:null,fb:0};try{localStorage.removeItem('fit1auth');sessionStorage.removeItem('fit1auth')}catch(e){}if(S.v!=='work'){S.v='auth';R()}}return}
+  if(!u){if(AU.fb){AU={u:null,id:null,tok:null,db:null,fb:0};try{localStorage.removeItem('fit1auth');sessionStorage.removeItem('fit1auth')}catch(e){}if(!inW()){S.v='auth';R()}}return}
   const first=!(A0&&A0.fb&&A0.id===u.uid)&&!(AU.fb&&AU.id===u.uid);
   AU={u:u.displayName||(u.email||'').split('@')[0]||'משתמש',id:u.uid,tok:null,db:null,fb:1,em:u.email||''};
   try{const v=JSON.stringify({fb:1,u:AU.u,id:AU.id});if(fbKeep()){localStorage.setItem('fit1auth',v);sessionStorage.removeItem('fit1auth')}else{sessionStorage.setItem('fit1auth',v);localStorage.removeItem('fit1auth')}}catch(e){}
   S.au.busy=0;S.au.err='';meChk();
   try{const sn=await fbDoc().get(),d=sn.exists?sn.data():null;
-    if(d&&d.s&&S.v!=='work'&&(first||(d.upd||0)>(S.u||0))){ldS(JSON.parse(d.s));try{localStorage.setItem('fit1',JSON.stringify(blob()))}catch(e){}}
+    if(d&&d.s&&!inW()&&(first||(d.upd||0)>(S.u||0))){ldS(JSON.parse(d.s));try{localStorage.setItem('fit1',JSON.stringify(blob()))}catch(e){}}
     else if(!d||(S.u||0)>(d.upd||0))fbPush()}catch(e){}
   if(S.v==='auth'||(S.v==='wiz'&&S.setup))S.v=S.setup?'home':'wiz';R()}
 let FBL=0;function fbListen(f){if(FBL)return;FBL=1;f.auth.getRedirectResult().catch(()=>{S.au.err='הכניסה לא הצליחה. אפשר לנסות שוב.';R()});f.auth.onAuthStateChanged(fbUser)}
@@ -3531,7 +3540,8 @@ ${AU.em?`<label class="cns"><input type="checkbox" id="bge"><span>אפשר לח�
 function nav(){const o=document.querySelector('nav');if(o)o.remove();
   if(['wiz','work','auth','assess','legal','guy'].includes(S.v)||(S.v==='equip'&&S.first))return;
   const h=document.createElement('nav');h.setAttribute('aria-label','ניווט');
-  h.innerHTML=`<div>${[['home','היום',IC.cal],['equip','ציוד',IC.db],['set','הגדרות',IC.set]].map(t=>`<button class="${S.v===t[0]?'on':''}" aria-pressed="${!!(S.v===t[0])}" onclick="go('${t[0]}')" ${S.v===t[0]?'aria-current="page"':''}>${t[2]}<span>${t[1]}</span></button>`).join('')}</div>`;
+  const tb=t=>`<button class="${S.v===t[0]?'on':''}" aria-pressed="${!!(S.v===t[0])}" onclick="go('${t[0]}')" ${S.v===t[0]?'aria-current="page"':''}>${t[2]}<span>${t[1]}</span></button>`,gb=gOn()?`<button class="gnv" onclick="gGo()" aria-label="שאל את גיא${gNew()?', יש תשובה חדשה':''}"><img src="${GAV}" alt="">${gNew()?'<i class="gdot"></i>':''}<span>גיא</span></button>`:'';
+  h.innerHTML=`<div>${tb(['home','היום',IC.cal])}${tb(['equip','ציוד',IC.db])}${gb}${tb(['set','הגדרות',IC.set])}</div>`;
   document.body.appendChild(h)}
 let lk=null;
 // טווחי מספרים (6–10) מתהפכים בטקסט מימין לשמאל; עוטפים אותם כבידוד LTR
