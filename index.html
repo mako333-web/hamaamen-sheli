@@ -873,7 +873,7 @@ const CD={name:'שחרור ומתיחות',set:1,reps:'3 דק׳',t:true,dur:180,
 
 /* ---------- state ---------- */
 let S={P:{},eq:[],log:[],setup:0,v:'wiz',q:0,msg:'',wk:0,mv:0,mo:0,sel:new Date().getDay(),cal:{fit:[],run:[],touched:0},cg:[],dm:{},wt:[],cx:[],fv:{eq:[],ex:[]},ld:{},bp:{},lv:{},lc:{},op:{},eg:'push',gb:'muscle',gnv:''};
-function ldS(o){S.P=o.P||{};S.eq=o.eq||[];S.log=o.log||[];S.setup=o.setup||0;S.cal=o.cal||{fit:[],run:[],touched:0};S.cg=o.cg||[];S.dm=o.dm||{};S.wt=o.wt||[];S.cx=o.cx||[];S.fv=o.fv||{eq:[],ex:[]};S.ld=o.ld||{};S.aw=o.aw||{};S.fb=o.fb||[];S.bp=o.bp||{};S.lv=o.lv||{};S.lc=o.lc||{};S.off=o.off||{};S.awt=o.awt||null;S.ldw=o.ldw??null;S.dlw=o.dlw??null;S.cyw=o.cyw??null;S.sore=o.sore||{};S.ac=o.ac||{};S.cn=o.cn||S.cn||null;S.u=o.u||0;S.sw={};const t7=Date.now()-7*864e5;Object.entries(o.sw||{}).forEach(([k,v])=>{const[y,m,d]=k.split('-').map(Number);if(new Date(y,m-1,d)>=t7)S.sw[k]=v})}
+function ldS(o){S.P=o.P||{};S.eq=o.eq||[];S.log=o.log||[];S.setup=o.setup||0;S.first=o.first||0;S.cal=o.cal||{fit:[],run:[],touched:0};S.cg=o.cg||[];S.dm=o.dm||{};S.wt=o.wt||[];S.cx=o.cx||[];S.fv=o.fv||{eq:[],ex:[]};S.ld=o.ld||{};S.aw=o.aw||{};S.fb=o.fb||[];S.bp=o.bp||{};S.lv=o.lv||{};S.lc=o.lc||{};S.off=o.off||{};S.awt=o.awt||null;S.ldw=o.ldw??null;S.dlw=o.dlw??null;S.cyw=o.cyw??null;S.sore=o.sore||{};S.ac=o.ac||{};S.cn=o.cn||S.cn||null;S.u=o.u||0;S.sw={};const t7=Date.now()-7*864e5;Object.entries(o.sw||{}).forEach(([k,v])=>{const[y,m,d]=k.split('-').map(Number);if(new Date(y,m-1,d)>=t7)S.sw[k]=v})}
 try{ldS(JSON.parse(localStorage.getItem('fit1')||'{}'))}catch(e){}
 S.au={m:'in',u:'',st:1,err:'',busy:0};
 const A0=(()=>{try{return JSON.parse(localStorage.getItem('fit1auth')||sessionStorage.getItem('fit1auth')||'null')}catch(e){return null}})();
@@ -882,8 +882,8 @@ const CLD=()=>!!(window.claude&&claude.use);
 /* חשבונות באתר: הגדרות פרויקט Firebase. אלה לא סודות; ההגנה על הנתונים היא בכללי האבטחה (firestore.rules) */
 const FBC={apiKey:"AIzaSyDAUFpSsM9S3VBdncf4rqj1frT7F5UGRQU",authDomain:"hamaamen-sheli.firebaseapp.com",projectId:"hamaamen-sheli",storageBucket:"hamaamen-sheli.firebasestorage.app",messagingSenderId:"786855519280",appId:"1:786855519280:web:18f5045ecdc67034d339f5"};
 const FBON=()=>!!FBC&&!CLD();
-S.v=(AU.u||(A0&&A0.g)||(!CLD()&&!FBC))?(S.setup?'home':'wiz'):'auth';
-const blob=()=>({P:S.P,eq:S.eq,log:S.log,setup:S.setup,cal:S.cal,cg:S.cg,dm:S.dm,wt:S.wt,cx:S.cx,fv:S.fv,ld:S.ld,aw:S.aw,fb:S.fb,bp:S.bp,lv:S.lv,lc:S.lc,off:S.off,awt:S.awt,ldw:S.ldw,dlw:S.dlw,cyw:S.cyw,sore:S.sore,ac:S.ac,cn:S.cn,u:S.u,sw:S.sw});
+S.v=(AU.u||(A0&&A0.g)||(!CLD()&&!FBC))?(S.setup?(S.first?'equip':'home'):'wiz'):'auth';
+const blob=()=>({P:S.P,eq:S.eq,log:S.log,setup:S.setup,first:S.first||0,cal:S.cal,cg:S.cg,dm:S.dm,wt:S.wt,cx:S.cx,fv:S.fv,ld:S.ld,aw:S.aw,fb:S.fb,bp:S.bp,lv:S.lv,lc:S.lc,off:S.off,awt:S.awt,ldw:S.ldw,dlw:S.dlw,cyw:S.cyw,sore:S.sore,ac:S.ac,cn:S.cn,u:S.u,sw:S.sw});
 const save=()=>{S.u=Date.now();try{localStorage.setItem('fit1',JSON.stringify(blob()))}catch(e){}push()};
 const $=id=>document.getElementById(id);
 const fmt=s=>{s=Math.max(0,s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
@@ -1258,12 +1258,12 @@ function runPlan(o,wd){const r=runInfo(o,wd),p=r.pace,ez=p+RZ.E,lv=r.lv,jg=lv!==
 /* ---------- wizard ---------- */
 function wtop(i){const tot=Q.length+3;return `<div class="row">${i?`<button class="ic" onclick="S.q--;R()" aria-label="חזרה">${IC.cr}</button>`:''}<div class="prog grow"><i style="width:${(i+1)/tot*100}%"></i></div><span class="eye n">${i+1}/${tot}</span></div>`}
 function wiz(){if(S.q>Q.length+1)return notesUI();if(S.q===Q.length+1)return pqUI(1);if(S.q===Q.length)return bodyUI();const q=Q[S.q];
-  if(q.k==='goal'){const a=gls();return `${wtop(S.q)}<h1>${q.t}</h1><p class="note">אפשר לבחור עד 3. הראשונה שבוחרים היא המטרה הראשית, והשאר משתלבות באימון.</p><div class="opts">${q.o.map(o=>{const j=a.indexOf(o[0]);return `<button class="opt ${j>=0?'on':''}" aria-pressed="${j>=0}" onclick="tgGoal(${J(o[0])})"><span>${esc(o[1])}${j===0?' <span class="tag ac">ראשית</span>':j>0?' <span class="tag">משנית</span>':''}</span>${IC.ck}</button>`}).join('')}</div><p id="gm" class="note" role="status" hidden></p>${dt('g','מטרה אחרת',goalUI())}<button class="btn" onclick="gnext()" ${a.length?'':'disabled'}>המשך</button>`}
+  if(q.k==='goal'){const a=gls();return `${wtop(S.q)}<h1>${q.t}</h1><p class="note">אפשר לבחור עד 3. הראשונה שבוחרים היא המטרה הראשית, והשאר משתלבות באימון.</p><div class="opts">${q.o.map(o=>{const j=a.indexOf(o[0]);return `<button class="opt ${j>=0?'on':''}" aria-pressed="${j>=0}" onclick="tgGoal(${J(o[0])})"><span>${esc(o[1])}${j===0?' <span class="tag ac">ראשית</span>':j>0?' <span class="tag">משנית</span>':''}</span>${IC.ck}</button>`}).join('')}</div><p id="gm" class="note" role="status" hidden></p>${dt('g','מטרה אחרת',goalUI())}<button class="btn" onclick="gnext()" ${a.length?'':'disabled'}>המשך</button>${S.q===0&&!S.setup?rstUI():''}`}
   return `${wtop(S.q)}<h1>${q.t}</h1><div class="opts">${q.o.map((o,i)=>`<button class="opt ${S.P[q.k]===o[0]?'on':''}" aria-pressed="${!!(S.P[q.k]===o[0])}" onclick="pick(${i})"><span>${esc(o[1])}</span>${IC.ck}</button>`).join('')}</div>`}
 function pick(i){const q=Q[S.q];S.P[q.k]=q.o[i][0];S.q++;save();R()}
 function bodyUI(){return `${wtop(Q.length)}<h1>גיל ומשקל</h1><p class="note">הגיל קובע כמה זהירה התכנית (למשל מגיל 50 רחוק יותר מכשל ותרגיל שיווי משקל בכל אימון, ומגיל 65 בלי קפיצות). המשקל משמש לחישוב משקלי ההתחלה. אפשר לדלג, אבל אז התכנית פחות מותאמת.</p><div class="g3" style="grid-template-columns:1fr 1fr"><label class="fld"><span>גיל</span><input id="ba" class="n" type="number" inputmode="numeric" pattern="[0-9]*" value="${S.P.age||''}"></label><label class="fld"><span>משקל בק״ג</span><input id="bk" class="n" type="number" inputmode="decimal" step="0.1" value="${S.P.kg||''}"></label></div><p id="bm" class="note" role="alert" hidden></p><button class="btn" onclick="bsave()">המשך</button>`}
 function bsave(){const a=$('ba'),av=a&&a.value!==''?+a.value:null,m=$('bm');if(av!=null&&(av<16||av>100)){if(m){m.hidden=false;m.textContent=av<16?'האפליקציה מיועדת לגילאי 16 ומעלה.':'צריך להזין גיל בין 16 ל־100.'}return}if(av!=null)S.P.age=Math.round(av);
-  const e=$('bk'),v=e?+e.value:0;if(v>20&&v<300){S.P.kg=v;if(!S.wt.length||S.wt[S.wt.length-1].kg!==v)S.wt.push({d:Date.now(),kg:v})}S.q++;save();R()}
+  const e=$('bk'),v=e&&e.value!==''?+e.value:null;if(v!=null&&!(v>=20&&v<=300)){if(m){m.hidden=false;m.textContent='צריך להזין משקל בין 20 ל־300 ק״ג, או להשאיר ריק.'}return}if(v!=null){S.P.kg=v;if(!S.wt.length||S.wt[S.wt.length-1].kg!==v)S.wt.push({d:Date.now(),kg:v})}S.q++;save();R()}
 /* ---------- שאלון בריאות לפני תחילת אימונים (על בסיס PAR-Q+ 2023, בניסוח שלנו, ועוד שאלה על הריון לפי ACSM) ----------
    "לא" לכל השאלות: מתחילים כרגיל, בהדרגה. "כן" לשאלה כלשהי: ממליצים להתייעץ עם רופא, ועד שמסמנים אישור רופא התכנית במצב זהיר
    (pqCau: עד 3 סטים, 2–3 חזרות לפני כשל, בלי קפיצות ובלי תרגילים הפוכים). בעיה במפרק: בוחרים אזור והוא נכנס למגבלות.
@@ -1293,7 +1293,7 @@ function pqSave(wz){const a=S.pqa||((S.P.pq||{}).a)||[];if(!PQ.every((_,i)=>a[i]
   const y=PQ.map((_,i)=>i).filter(i=>a[i]===1),ok=S.pqok!=null?S.pqok:(S.P.pq||{}).ok?1:0;S.P.pq={v:1,at:Date.now(),a:a.slice(0,PQ.length),y,ok:y.length&&ok?1:0};S.pqa=null;S.pqok=null;save();
   if(wz){S.q++;R();return}const g=S.pqGo;S.pqGo=null;if(g)return start(...g);go('set')}
 function pqSum(){const q=S.P.pq;if(!q)return 'לא מולא';return !(q.y||[]).length?'הכול תקין':q.ok?'אישור רופא':'זהיר · כדאי להתייעץ עם רופא'}
-function notesUI(){return `${wtop(Q.length+1)}<h1>משהו שחשוב שאדע?</h1><p class="note">תרגילים אהובים או פחות, כאבים, מה לחזק. אפשר לדלג.</p><textarea id="nt" rows="4" placeholder="למשל: בלי ברפי. כואבות לי הברכיים. רוצה לחזק גב.">${esc(S.P.notes)}</textarea><button class="btn" onclick="nsave(1)">המשך לציוד</button>`}
+function notesUI(){return `${wtop(Q.length+2)}<h1>משהו שחשוב שאדע?</h1><p class="note">תרגילים אהובים או פחות, כאבים, מה לחזק. אפשר לדלג.</p><textarea id="nt" rows="4" placeholder="למשל: בלי ברפי. כואבות לי הברכיים. רוצה לחזק גב.">${esc(S.P.notes)}</textarea><button class="btn" onclick="nsave(1)">המשך לציוד</button>`}
 function pg(k){S.gnv=$('gn').value;S.gb=k;R()}
 function goalUI(){return `<input aria-label="שם המטרה" id="gn" placeholder="למשל: להתכונן למרתון" value="${esc(S.gnv)}"><div class="fld"><span>לבסס את האימונים על</span><div class="chips">${Object.keys(GBN).map(k=>`<button class="chip ${S.gb===k?'on':''}" aria-pressed="${!!(S.gb===k)}" onclick="pg(${J(k)})">${GBN[k]}</button>`).join('')}</div></div><button class="btn2" onclick="addGoal()">הוספת מטרה</button>${S.cg.length?`<div class="chips">${S.cg.map(g=>`<button class="chip" onclick="delGoal(${J(g.id)})" aria-label="מחק ${esc(g.name)}">${esc(g.name)} ${IC.x}</button>`).join('')}</div>`:''}`}
 function addGoal(){const n=cl($('gn').value);if(!n)return;const id='c'+Date.now();S.cg.push({id,name:n,base:S.gb});const a=gls();if(a.length<3){a.push(id);S.P.goals=a;S.P.goal=a[0]}S.gnv='';save();R();if(a.length>=3&&!a.includes(id))gmsg('המטרה נשמרה. כדי לבחור אותה, קודם מבטלים מטרה אחרת.')}
@@ -1508,12 +1508,21 @@ function fitCard(L,mm,sdk,fi,ok,lc){
   ${L.sh?`<p class="note">האימון קוצר ל־${mm} דק׳: התרגילים הראשיים נשמרו, המנוחה בתרגילי העזר קצרה יותר, וחלק מהסטים החסרים עברו לאימוני הכוח האחרים השבוע.</p>`:''}${L.uRun?'<p class="note">היום פלג גוף עליון, כדי שהרגליים יהיו רעננות לריצה הקשה.</p>':''}${L.preRun?'<p class="note">מחר ריצה קשה, אז היום יש פחות סטים לרגליים.</p>':''}${L.sameRun?'<p class="note">היום יש גם ריצה: קודם כוח ואז ריצה, עדיף בהפרש של 6 שעות ומעלה. ריצה קלה של 10–20 דק׳ מיד אחרי הכוח תמיד בסדר.</p>':''}${brk()?'<p class="note">חזרה אחרי הפסקה: השבוע סט אחד פחות ומשקלים קלים ב־10%, כדי לחזור בלי פציעה.</p>':''}
   ${feelUI('feelF',feelFit(L))}<div class="exl">${rows}</div>${L.some(x=>x.w&&isEst(x)&&sugW(x)!=null)?'<p class="note">⁦~⁩ משקל משוער, אפשר לתקן באימון.</p>':''}${prepList(L).length?`<p class="note"><b style="color:var(--ink)">להכין לפני האימון:</b> ${prepList(L).map(esc).join(' · ')}</p>`:''}</section>`}
 // אימון כוח שכבר בוצע בתאריך הזה: מוצג מה שנעשה בפועל, לא התכנית שנבנית מחדש
-function doneFit(L){const ex=L.ex||[],gs=[...new Set(ex.filter(x=>['push','pull','legs'].includes(x.g)).map(x=>GN[x.g]))],tot=ex.reduce((a,x)=>a+x.d,0);
+function pwGet(){try{const o=JSON.parse(localStorage.getItem('fit1pw')||'null');return o&&o.w&&o.dk===dk(new Date())?o:null}catch(e){return null}}
+// המשך אימון שנשמר באמצע: מחזירים את מצב ההתקדמות שלפני השמירה, מוחקים את הרישום החלקי, וממשיכים מאותה נקודה. בסיום נשמר אימון אחד שלם
+function wresume(){const o=pwGet();if(!o||w)return;try{localStorage.removeItem('fit1pw')}catch(e){}
+  const t=o.st||{};['ac','bp','ld','lv'].forEach(k=>S[k]=t[k]||{});S.ldw=t.ldw??null;S.dlw=t.dlw??null;S.cyw=t.cyw??null;if(t.sub!=null)S.P.sub=t.sub;else delete S.P.sub;if(t.subT!=null)S.P.subT=t.subT;else delete S.P.subT;
+  S.log=S.log.filter(l=>l.d!==o.d);save();
+  w=o.w;w.ask=0;w.pa=0;w.t0=Date.now()-(w.el||0)*1000;w.end=Date.now()+(o.rem||0);w.fd=w.fd||{};['lm','lr','prs','dlm','dlm2'].forEach(k=>delete w[k]);
+  S.v='work';wown=1;wat=Date.now();audioMode();try{if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();ctx.resume&&ctx.resume()}catch(e){}watchCtx(ctx);vLoad();
+  if(!mixA()){try{au=new Audio(silence());au.loop=true;au.play().catch(()=>{})}catch(e){}}
+  wlock();clearInterval(tm);tm=setInterval(tick,250);ms();R()}
+function doneFit(L){const pw=!w&&pwGet(),pa=pw&&pw.d===L.d,ex=L.ex||[],gs=[...new Set(ex.filter(x=>['push','pull','legs'].includes(x.g)).map(x=>GN[x.g]))],tot=ex.reduce((a,x)=>a+x.d,0);
   const rows=ex.map((x,i)=>{const rr=(x.r||[]).filter(Boolean),info=(x.d<x.s?x.d+' מתוך '+x.s+' סטים':x.s+' סטים')+(rr.length?' · '+rr.join(', ')+' חזרות':' · '+x.rp)+(x.kg?' · '+x.kg+' ק״ג':'');
     return `<div class="exr${x.d?'':' mute'}"><span class="ix">${x.d?IC.ck.replace('<svg','<svg width="14" height="14"'):'·'}</span><span class="nm">${esc(x.n)}${x.u?'<small>כל צד בנפרד</small>':''}</span><span class="sp"><bdi>${info}</bdi></span></div>`}).join('');
-  return `<section class="card"><div class="row"><div class="grow"><div class="eye">אימון כוח${L.fi!=null?' '+('אבגדה'[L.fi]||'')+'׳':''}</div><h2>${gs.length?gs.join(' · '):'ליבה וקרדיו'}</h2></div><span class="tag ac">${IC.ck} בוצע</span></div>
+  return `<section class="card"><div class="row"><div class="grow"><div class="eye">אימון כוח${L.fi!=null?' '+('אבגדה'[L.fi]||'')+'׳':''}</div><h2>${gs.length?gs.join(' · '):'ליבה וקרדיו'}</h2></div><span class="tag ac">${IC.ck} ${pa?'בוצע חלקית':'בוצע'}</span></div>
   <div class="meta"><span class="tag">${L.min} דק׳</span><span class="tag">${tot} סטים</span>${L.pr?`<span class="tag ac">${L.pr} שיאים</span>`:''}${L.fb?`<span class="tag">${({easy:'היה קל מדי',ok:'היה מתאים',hard:'היה קשה מדי'})[L.fb]||''}</span>`:''}</div>
-  <div class="exl">${rows}</div>${L.nt?`<p class="note"><b style="color:var(--ink)">ההערה שלך:</b> ${esc(L.nt)}</p>`:''}</section>`}
+  <div class="exl">${rows}</div>${L.nt?`<p class="note"><b style="color:var(--ink)">ההערה שלך:</b> ${esc(L.nt)}</p>`:''}${pa?`<button class="btn" onclick="wresume()">${IC.play} להמשיך את האימון</button>`:''}</section>`}
 function runCard(sd,ok){const ro=rOff(sd),wd=sd.getDay(),Rp=runPlan(ro,wd),ri=runInfo(ro,wd),mins=Math.round(Rp.reduce((a,x)=>a+x.set*(x.dur+x.rest)-x.rest,0)/60);
   return `<section class="card hero"><div class="row"><div class="grow"><div class="eye">ריצה · שבוע ${ri.wk+1}</div><h2>${ri.label}</h2></div>${ok?`<span class="tag run">${IC.ck} בוצע</span>`:''}</div>
   <div class="meta"><span class="tag run">${IC.clock} ${mins} דק׳</span><span class="tag">${ri.pos+1} מתוך ${ri.pw} השבוע</span>${ri.cut?'<span class="tag run">שבוע הקלה</span>':''}</div>
@@ -1565,7 +1574,7 @@ function equip(){const all=E.concat(CE()),hasW=['dumbbell','kettle','barbell'].s
   <p id="st" class="note" ${S.msg?'':'hidden'}>${esc(S.msg)}</p>${(S.sug||[]).length?`<div class="chips">${S.sug.map((x,i)=>`<button class="chip on" onclick="addSug(${i})">+ ${esc(x.n)}</button>`).join('')}</div>`:''}
   <div class="tiles">${all.map(e=>`<button class="tile ${S.eq.includes(e[0])?'on':''}" aria-pressed="${S.eq.includes(e[0])}" onclick="tog(${J(e[0])})"><span class="ck">${IC.ck}</span><span class="tic">${SV(EIC[e[0]]||EIC.dumbbell,1.8)}</span>${esc(e[1])}</button>`).join('')}</div>
   ${hasW?dt('aw','המשקלים שיש לי',awUI()):''}${dt('fx','מועדפים ותרגילים',myEq())}${dt('cx','הוספת ציוד משלי',eqUI())}
-  ${S.first?`<button class="btn" onclick="S.first=0;S.v='home';S.msg='';R()">בנה לי תכנית</button>`:''}`}
+  ${S.first?`<button class="btn" onclick="S.first=0;S.v='home';S.msg='';save();R()">בנה לי תכנית</button>`:''}`}
 function shrink(f){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const k=Math.min(1,1024/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);c.toBlob(b=>b?ok(b):no(),'image/jpeg',.8)};i.onerror=no;i.src=r.result};r.onerror=no;r.readAsDataURL(f)})}
 function addSug(i){const x=(S.sug||[])[i];if(!x)return;S.cx.push({n:'תרגיל '+GN[x.g]+' עם '+x.n,e:x.n,g:x.g});if(!S.eq.includes('cx:'+x.n))S.eq.push('cx:'+x.n);S.sug.splice(i,1);S.msg='הוספתי: '+x.n+'. אפשר להוסיף לו תרגילים ב״מועדפים ותרגילים״.';save();R()}
 const SCE={not_granted:'צריך לאשר לאפליקציה להשתמש ב-Claude. אפשר לנסות שוב ולאשר בחלון שנפתח.',rate_limited:'יותר מדי ניסיונות ברצף. כדאי לחכות דקה ולנסות שוב.',image_rejected:'התמונה לא נקלטה. אפשר לנסות תמונה אחרת (צילום רגיל, לא צילום מסך גדול).',images_unavailable:'שליחת תמונות לא זמינה בתצוגה הזו. אפשר לפתוח את האפליקציה באתר claude.ai או באפליקציית Claude.',session_expired:'החיבור ל-Claude פג. צריך לרענן את הדף ולנסות שוב.',sampling_disabled:'השימוש ב-Claude כבוי בחשבון הזה.',refused:'Claude לא הצליח לנתח את התמונה הזו. אפשר לנסות תמונה אחרת.'};
@@ -1692,7 +1701,7 @@ function setLd(i,k){const v=+$('ld'+i).value;if(v>0){S.ld[k].kg=v;save();R()}}
 function acctUI(){return `<section class="card"><div class="row"><span class="ic" style="font-weight:800">${AU.u?esc(AU.u[0].toUpperCase()):IC.set}</span><div class="grow"><b>${AU.u?esc(AU.u):'אורח'}</b><div class="note">${AU.u?'מסונכרן בין מכשירים':'נשמר רק במכשיר הזה'}</div>${AU.fb&&AU.em?`<div class="note" dir="ltr" style="text-align:right">${esc(AU.em)}</div>`:''}</div>${AU.u||CLD()||FBON()?`<button class="btn2" onclick="${AU.u?'logout()':'logout(1)'}">${AU.u?'התנתקות':'כניסה'}</button>`:''}</div>
 <p class="note">${AU.u?'':'כדי לא לאבד נתונים או להעביר אותם לטלפון אחר: שומרים גיבוי, ובמכשיר החדש בוחרים ״שחזור מגיבוי״.'}</p><div class="row"><button class="btn2 grow" onclick="bkOut()">שמירת גיבוי</button><label class="btn2 grow" tabindex="0" style="text-align:center" onkeydown="if(event.key==='Enter')this.click()">שחזור מגיבוי<input type="file" accept=".json,application/json" onchange="bkIn(this.files[0]);this.value=''"></label></div><p id="bkm" class="note" hidden></p></section>`}
 function bkOut(){try{const b=new Blob([JSON.stringify({app:'hamaamen',v:1,at:Date.now(),s:blob()})],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='myhomegymcoach-backup-'+dk(new Date())+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}catch(e){const m=$('bkm');if(m){m.hidden=false;m.textContent='שמירת הגיבוי נכשלה בדפדפן הזה.'}}}
-function bkIn(f){if(!f)return;const r=new FileReader(),m=t=>{const e=$('bkm');if(e){e.hidden=false;e.textContent=t}};r.onload=()=>{try{const o=JSON.parse(r.result),d=o&&o.app==='hamaamen'?o.s:null;if(!d||typeof d!=='object'||!d.P)return m('הקובץ הזה לא גיבוי של MY HOME GYM COACH.');ldS(d);save();S.v=S.setup?'set':'wiz';R();const e=$('bkm');if(e){e.hidden=false;e.textContent='הגיבוי שוחזר.'}}catch(e){m('לא הצלחתי לקרוא את הקובץ.')}};r.onerror=()=>m('לא הצלחתי לקרוא את הקובץ.');r.readAsText(f)}
+function bkIn(f){if(!f)return;const r=new FileReader(),m=t=>{const e=$('bkm');if(e){e.hidden=false;e.textContent=t}};r.onload=()=>{try{const o=JSON.parse(r.result),d=o&&o.app==='hamaamen'?o.s:null;if(!d||typeof d!=='object'||!d.P)return m('הקובץ הזה לא גיבוי של MY HOME GYM COACH.');ldS(d);save();S.v=S.setup?(S.v==='set'?'set':'home'):'wiz';R();const e=$('bkm');if(e){e.hidden=false;e.textContent='הגיבוי שוחזר.'}}catch(e){m('לא הצלחתי לקרוא את הקובץ.')}};r.onerror=()=>m('לא הצלחתי לקרוא את הקובץ.');r.readAsText(f)}
 const DTL={r0:'מנוחה',f:'כוח',r:'ריצה',fr:'שניהם'};
 function dty(j){const f=S.cal.fit.includes(j),r=S.cal.run.includes(j);return f&&r?'fr':f?'f':r?'r':'r0'}
 function cyd(j){const n={r0:'f',f:'r',r:'fr',fr:'r0'}[dty(j)],st=(k,on)=>{const a=S.cal[k].filter(x=>x!==j);S.cal[k]=on?[...a,j].sort():a};st('fit',n.includes('f'));st('run',n==='r'||n==='fr');S.cal.touched=1;S.fx='wd_'+j;save();R()}
@@ -2080,7 +2089,9 @@ function wrestore(){const cmd=wcmd();let o=null;try{o=JSON.parse(localStorage.ge
   wlock();if(w.k==='run')gStart();clearInterval(tm);tm=setInterval(tick,250);ms();if(cmd&&!w.ask)act()}
 addEventListener('hashchange',()=>{if(wcmd()&&w&&w.ph!=='done'&&!w.ask)act()});
 addEventListener('storage',e=>{if(e.key==='fit1wo'&&w&&w.ph!=='done')wlost()});
-function end(ok){clearInterval(tm);gStop();vStop();if(w)w.el=Math.floor((Date.now()-w.t0)/1000);
+// pt: נשמר באמצע ("לשמור ולסיים"). באימון כוח שומרים במכשיר עותק של האימון ושל מצב ההתקדמות לפניו, כדי שאפשר יהיה להמשיך אותו היום
+function end(ok,pt){clearInterval(tm);gStop();vStop();if(w)w.el=Math.floor((Date.now()-w.t0)/1000);
+  const pw=ok&&pt&&w&&w.k==='fit'&&!w.as?JSON.stringify({w,rem:Math.max(0,(w.end||0)-(w.pa||Date.now())),st:{ac:S.ac,bp:S.bp,ld:S.ld,lv:S.lv,ldw:S.ldw,dlw:S.dlw,cyw:S.cyw,sub:S.P.sub,subT:S.P.subT}}):null;if(ok&&w&&w.k==='fit')try{localStorage.removeItem('fit1pw')}catch(e){}
   if(ok){w.ask=0;try{TEL.ev('done',(w.as?'assess':w.k)+':'+Math.max(1,Math.round(w.el/60)))}catch(e){}S.log.push({d:Date.now(),min:Math.max(1,Math.round(w.el/60)),n:w.D.length,k:w.k,dk:dk(new Date())});
     // ריצה עם GPS: מרחק, קצב ממוצע, זמן לכל ק״מ ומסלול מקוצר. מסלול נשמר רק ל־20 הריצות האחרונות כדי שהגיבוי לא יתנפח
     if(w.k==='run'&&w.g&&w.g.d>=50){const LE=S.log[S.log.length-1],g=w.g;LE.km=Math.round(g.d/10)/100;if(w.rty)LE.rty=w.rty;LE.pace=Math.round(gAvg());gSegEnd();LE.spl=g.spl.slice();if(g.sg&&g.sg.length)LE.sg=g.sg.slice();LE.rt=rtCut(g.r,150);S.log.filter(l=>l.rt).slice(0,-20).forEach(l=>delete l.rt)}if(w.as)applyAssess(w.res);applyLoads();
@@ -2089,6 +2100,7 @@ function end(ok){clearInterval(tm);gStop();vStop();if(w)w.el=Math.floor((Date.no
       // האימון שבוצע בפועל נשמר ביומן, כדי שבתאריך הזה יוצג בדיוק מה שעשית (התכנית עצמה נבנית מחדש אחרי כל אימון)
       if(!w.as){LE.fi=w.fi;LE.ex=w.D.filter(c=>c.gr!=='warm').map(c=>{const r=Array.from(w.sets[c.name]||[]).map(x=>x?x.reps:0);return{n:c.name,g:c.gr,s:c.set,d:(w.sd||{})[c.name]||0,rp:c.reps,kg:c.w?kgOf(c):null,r:r.some(Boolean)?r:null,u:c.uni?1:0}})}
       if(deload())S.ldw=fitWeek();else{const why=needDl(),fw=fitWeek();if(why){S.dlw=fw+1;w.dlm=why}else if(sinceDl()>=cyc()-1&&S.cyw!==fw+1){S.cyw=fw+1;if(sub()<3&&!(S.fb||[]).filter(x=>x.k==='fit').slice(-3).some(x=>x.r==='hard')&&!Object.keys(S.ld).some(k=>(S.ld[k].st||0)>=2)){S.P.sub=sub()+1;S.P.subT=Date.now();w.dlm2='סיימת מחזור שלם בלי תקיעות: עלית לדרגה '+LNS()}}}}
+    if(pw){const LE=S.log[S.log.length-1];try{const o=JSON.parse(pw);o.d=LE.d;o.dk=LE.dk;localStorage.setItem('fit1pw',JSON.stringify(o))}catch(e){}}
     save();w.ph='done';beep(900,.5)}else{w=null;S.v='home'}
   try{au&&au.pause()}catch(e){}try{wl&&wl.release()}catch(e){}
   try{if('mediaSession'in navigator)navigator.mediaSession.playbackState='none'}catch(e){}
@@ -2116,7 +2128,7 @@ function work(){
   if(w.ph==='done')return doneUI();
   const c=cur(),s=st(),rest=w.ph==='rest',ex=w.D.filter(x=>x.gr!=='warm'),xi=ex.indexOf(c);
   const bar=`<div class="wbar"><button class="ic" onclick="askEnd(1)" aria-label="סיום אימון">${IC.x}</button>${wBars(rest)}${gWB()}<span class="el" id="el">${fmt(w.el)}</span></div>`;
-  if(w.ask)return `<div class="wo">${bar}<section class="card"><h2>לסיים את האימון?</h2><p class="note">אפשר לשמור את מה שעשית עד עכשיו.</p><button class="btn" onclick="end(true)">לשמור ולסיים</button><button class="btn2" onclick="end(false)">צא בלי לשמור</button><button class="ghost" style="align-self:center" onclick="askEnd(0)">המשך להתאמן</button></section></div>`;
+  if(w.ask)return `<div class="wo">${bar}<section class="card"><h2>לסיים את האימון?</h2><p class="note">אפשר לשמור את מה שעשית עד עכשיו.</p><button class="btn" onclick="end(true,1)">לשמור ולסיים</button><button class="btn2" onclick="end(false)">צא בלי לשמור</button><button class="ghost" style="align-self:center" onclick="askEnd(0)">המשך להתאמן</button></section></div>`;
   const wq=w.D.filter(x=>x.wq),wi=wq.indexOf(c),eye=c.gr==='warm'?(c.wq?`חימום ממוקד · ${wi+1} מתוך ${wq.length}`:'שחרור'):c.test?'מבחן':c.gr==='run'?'ריצה':`תרגיל ${xi+1} מתוך ${ex.length}${c.ss?' · סופרסט':''}`;
   if(rest){const nq=w.Q[w.q+1],nc=nq?w.D[nq.i]:null,same=nc===c,rv=wrv(),lo=c.lo!=null?Math.max(1,c.lo-2):0,hi=c.hi!=null?c.hi+2:0,hold=c.test&&w.hold,wu=c.gr==='warm';
     const nn=nc?esc(nc.test?nc.name.replace('מבחן: ',''):nc.name):'',ninfo=nc?(nq.wu?'סט חימום':(nc.gr==='run'?'חזרה':'סט')+' '+nq.s+'/'+nc.set)+(nq.sd?' · '+(nq.sd==='R'?'צד ימין':'צד שמאל'):'')+' · '+nc.reps:'';
@@ -2212,7 +2224,7 @@ function r3Tog(){const e=$('rmap'),o=$('r3'),lm=e&&e._m;if(!e||!o||!lm||o._busy)
     o._m=m;m.on('error',()=>{});m.on('load',()=>{try{m.addSource('ofm',{type:'vector',url:'https://tiles.openfreemap.org/planet',attribution:'OpenFreeMap'});m.addLayer({id:'bld',type:'fill-extrusion',source:'ofm','source-layer':'building',minzoom:14,paint:{'fill-extrusion-color':'#d9d3c7','fill-extrusion-height':['coalesce',['get','render_height'],8],'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':.85}},'rtc')}catch(e){}go()});
   }).catch(()=>{o._busy=0;const b=$('r3b');if(b){b.hidden=true}})}
 function doneUI(){const run=w.k==='run',mins=Math.max(1,Math.round(w.el/60)),vol=Math.round(Object.values(w.sets).reduce((a,l)=>a+Array.from(l).filter(Boolean).reduce((b,x)=>b+(x.kg||0)*(x.reps||0),0),0));
-  return `<div class="wh" style="padding-top:28px"><div class="okc">${IC.ck}</div><h1>${w.as?'בדיקת הרמה הושלמה':'כל הכבוד'}</h1><p class="note">${run?'ריצה':'אימון'} של ${mins} דקות נשמר</p></div>
+  return `<div class="wh" style="padding-top:28px"><div class="okc">${IC.ck}</div><h1>${w.as?'בדיקת הרמה הושלמה':'כל הכבוד'}</h1><p class="note">${run?'הריצה נשמרה':'האימון נשמר'} · ${mins===1?'דקה אחת':mins+' דקות'}</p></div>
   ${run&&w.g&&w.g.d>=50?gDone():`<div class="stats"><div class="stat"><span>דקות</span><b>${mins}</b></div><div class="stat"><span>${run?'קטעים':'סטים'}</span><b>${w.dn}</b></div><div class="stat"><span>${run?'תרגילים':'נפח (ק״ג)'}</span><b>${run?w.D.length:vol.toLocaleString('he-IL')}</b></div></div>`}
   ${w.prs&&w.prs.length?`<section class="card"><div class="eye">שיא אישי חדש</div><div class="meta">${w.prs.map(p=>`<span class="tag ac">${IC.bolt} ${esc(p)}</span>`).join('')}</div></section>`:''}
   ${w.as?asCard():''}
@@ -3339,7 +3351,7 @@ ${A.err?`<p class="err">${esc(A.err)}</p>`:''}<button class="btn" ${A.busy?'disa
 <p class="note" style="text-align:center">${up&&S.setup?'הנתונים במכשיר יעברו לחשבון. ':''}הגנה בסיסית בלבד, לא למידע רגיש.</p><p class="note lgl"><button class="ghost" onclick="legalGo()">פרטיות ותנאי שימוש · האפליקציה אינה מאמן מוסמך</button></p></div>`}
 function am(m){const e=$('au1');if(e)S.au.u=e.value;S.au.m=m;S.au.err='';R()}
 function astay(){S.au.st=S.au.st?0:1;if(FBON()){R();return}const b=$('au4');if(b){b.classList.toggle('on',!!S.au.st);b.setAttribute('aria-pressed',!!S.au.st);b.innerHTML=(S.au.st?IC.ck:'')+' להישאר במערכת'}}
-function guest(){try{localStorage.setItem('fit1auth',JSON.stringify({g:1}))}catch(e){}S.v=S.setup?'home':'wiz';R()}
+function guest(){try{localStorage.setItem('fit1auth',JSON.stringify({g:1}))}catch(e){}S.v=S.setup?(S.first?'equip':'home'):'wiz';R()}
 async function authGo(){
   const A=S.au,up=A.m==='up',e3=$('au3');A.u=$('au1').value;const pw=$('au2').value,un=A.u.trim().toLowerCase().replace(/[^a-z0-9_.\-֐-׿]/g,'').slice(0,24);
   const fail=m=>{A.err=m;A.busy=0;R()};
@@ -3394,7 +3406,7 @@ async function fbUser(u){
   try{const sn=await fbDoc().get(),d=sn.exists?sn.data():null;
     if(d&&d.s&&!inW()&&(first||(d.upd||0)>(S.u||0))){ldS(JSON.parse(d.s));try{localStorage.setItem('fit1',JSON.stringify(blob()))}catch(e){}}
     else if(!d||(S.u||0)>(d.upd||0))fbPush()}catch(e){}
-  if(S.v==='auth'||(S.v==='wiz'&&S.setup))S.v=S.setup?'home':'wiz';R()}
+  if(S.v==='auth'||(S.v==='wiz'&&S.setup))S.v=S.setup?(S.first?'equip':'home'):'wiz';R()}
 let FBL=0;function fbListen(f){if(FBL)return;FBL=1;f.auth.getRedirectResult().catch(()=>{S.au.err='הכניסה לא הצליחה. אפשר לנסות שוב.';R()});f.auth.onAuthStateChanged(fbUser)}
 function fbStart(){if(!AU.fb&&S.v!=='auth')return;fbInit().then(fbListen).catch(()=>{})}
 
@@ -3440,7 +3452,7 @@ const CONTACT='example@example.co.il';
 let LGB='home';function legalGo(){LGB=['legal','a11y'].includes(S.v)?LGB:S.v;go('legal')}
 function a11yGo(){LGB=['legal','a11y'].includes(S.v)?LGB:S.v;go('a11y')}
 // מחיקה מלאה: המסמך בענן, משתמש ה-Google ב-Firebase, וכל מה שנשמר במכשיר
-function wipeLocal(){try{['fit1','fit1auth','fit1w','fit1wo','fit1c','odok','fit1q','fit1d','fit1an'].forEach(k=>localStorage.removeItem(k));sessionStorage.removeItem('fit1auth')}catch(e){}}
+function wipeLocal(){try{['fit1','fit1auth','fit1w','fit1wo','fit1c','fit1pw','odok','fit1q','fit1d','fit1an'].forEach(k=>localStorage.removeItem(k));sessionStorage.removeItem('fit1auth')}catch(e){}}
 async function fbDelete(){S.delErr='';
   // Google מבקשת כניסה טרייה (עד 5 דקות) לפני מחיקת משתמש. חלון האימות נפתח מיד בלחיצה, אחרת ספארי באייפון חוסם אותו
   let ra=null;try{const u0=FB&&FB.auth.currentUser;if(AU.fb&&u0&&!(Date.now()-Date.parse(u0.metadata.lastSignInTime)<4*60e3))ra=u0.reauthenticateWithPopup(new firebase.auth.GoogleAuthProvider())}catch(e){}
@@ -3522,7 +3534,9 @@ function consUI(){return `<div class="auth"><div class="brand">${LG(84)}<div cla
   <section class="card lg"><h2>לפני שמתחילים</h2><p>כדי להתאים לך אימון, האפליקציה שומרת פרטים כמו גיל, גובה, משקל ומגבלות גופניות. זה מידע על הבריאות, ולכן צריך את ההסכמה שלך.</p>
   <label class="cns"><input type="checkbox" id="cnb" onchange="$('cng').disabled=!this.checked"><span>קראתי ואני מסכים/ה ל<button class="ghost lk" onclick="event.preventDefault();legalGo()">תנאי השימוש ולמדיניות הפרטיות</button>, ולשמירת מידע על הגוף והבריאות שלי לצורך התאמת האימון.</span></label></section>
   <button class="btn" id="cng" disabled onclick="if($('cnb').checked)consGo()">המשך</button>
-  <p class="note" style="text-align:center">אפשר לבטל את ההסכמה בכל רגע, במחיקת החשבון והנתונים בהגדרות.</p></div>`}
+  <p class="note" style="text-align:center">אפשר לבטל את ההסכמה בכל רגע, במחיקת החשבון והנתונים בהגדרות.</p>${rstUI()}</div>`}
+// שחזור מגיבוי כבר במסכי הפתיחה: מי שעובר לטלפון חדש לא צריך למלא שוב את כל השאלון
+function rstUI(){return `<p class="note" style="text-align:center;margin-top:18px">כבר השתמשת באפליקציה בטלפון אחר?</p><label class="btn2" tabindex="0" style="text-align:center;display:block" onkeydown="if(event.key==='Enter')this.click()">שחזור מגיבוי<input type="file" accept=".json,application/json" onchange="bkIn(this.files[0]);this.value=''"></label><p id="bkm" class="note" role="status" hidden></p>`}
 
 /* ---------- render ---------- */
 function go(v){S.v=v;S.sh=0;S.inf='';R()}
