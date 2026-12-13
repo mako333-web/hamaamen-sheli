@@ -1424,7 +1424,7 @@ function unOff(k){if(S.off)delete S.off[k];save();R()}
 function wkReq(){const e=$('nt'),c=$('wkc');if(e)S.P.notes=e.value.slice(0,500);if(c)S.P.wkc=c.value.slice(0,500);const t=String(S.P.notes||'').trim(),wc=String(S.P.wkc||'').trim();if(!t&&!wc)return;
   const since=Date.now()-8*864e5,wk=(S.log||[]).filter(L=>L.nt&&(L.d||0)>=since).slice(-10).map(L=>({dk:L.dk,k:L.k,nt:L.nt,ex:(L.ex||[]).map(x=>x&&(x.n||x.name)||x).filter(x=>typeof x==='string').slice(0,20)}));
   parseNotes(S.P.notes||'');S.P.npq={t:S.P.notes||'',wc,exs:aiExs(),prof:aiProf(),wk,at:Date.now()};save();R()}
-function wkUI(){if(!S.me)return'';const q=S.P.npq,n=S.P.nai,cur=S.P.notes||'',wr=S.P.wkr;
+function wkUI(){return'';/* כובה 13.12 לבקשת maor: "שאל את גיא" מחליף את האילוצים השבועיים */if(!S.me)return'';const q=S.P.npq,n=S.P.nai,cur=S.P.notes||'',wr=S.P.wkr;
   const st=q?'ממתין לבדיקה של Claude במוצאי שבת.':n&&n.src==='weekly'&&n.t===cur?'Claude בדק במוצאי שבת והאימון כבר מותאם.':'';
   return `<div class="set"><label class="fld" for="wkc"><span>אילוצים לשבוע הבא</span></label><textarea id="wkc" rows="3" maxlength="500" placeholder="למשל: בשלישי אין לי זמן. ברביעי רק 20 דקות. בחמישי אני במלון בלי ציוד.">${esc(S.P.wkc||'')}</textarea>
   <button class="btn2" onclick="wkReq()">${q?'עדכן את הבקשה לבדיקה השבועית':'שלח לבדיקה השבועית של Claude'}</button>${st?`<p class="note" role="status">${st}</p>`:''}${wr&&(wr.items||[]).length?`<p class="note">השבוע לפי האילוצים: ${esc(wr.items.join(' · '))}</p>`:''}</div>`}
