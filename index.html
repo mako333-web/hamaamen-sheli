@@ -1357,7 +1357,7 @@ async function aiNotes(t){S.aiBusy=1;R();const r=await aiCall('profile',t,aiExs(
    שני מצבים: אם יש שרת (AIU) התשובה מיידית. בלי שרת, השאלה מסומנת כממתינה (q), ומשימה מתוזמנת
    על המנוי ל-Claude עונה עליה בשעות GSCH (tools/guy-chat.mjs). S.P.gcx = תמונת מצב של היום, הציוד והפרופיל בשבילה.
    כל שינוי מוצג כהצעה, ונכנס לאימון רק אחרי לחיצה על "לעדכן את האימון" */
-const GAV='icons/guy.jpg',GQ=['יש לי רק 20 דקות','כואב לי משהו','אין לי את הציוד היום'],GSCH=[7,12,18];
+const GAV='icons/guy.jpg',GQ=['יש לי רק 20 דקות','כואב לי משהו','אין לי את הציוד היום'],GSCH=[12,19];
 function gcL(){if(!Array.isArray(S.P.gch))S.P.gch=[];return S.P.gch}
 function gcS(){const m=gcL();if(m.length>40)m.splice(0,m.length-40);save()}
 function gNext(){const h=new Date().getHours(),n=GSCH.find(x=>x>h);return n!=null?`היום ב-${n}:00`:`מחר ב-${GSCH[0]}:00`}
