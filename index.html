@@ -123,6 +123,18 @@ svg{flex:none}
 .stp.lg button{width:60px;height:60px;font-size:26px}
 .stp.lg input{width:100px;text-align:center;background:none;border:0;font:700 26px var(--fn);padding:0;color:var(--ink)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
+.gyc h2{margin:0}.gyc .note{margin:2px 0 0}.gyc .chips{margin:0}
+.gav{width:44px;height:44px;border-radius:50%;border:2px solid var(--ac);object-fit:cover;flex:none}.gav.s{width:30px;height:30px;border-width:1.5px}
+.gch{display:flex;flex-direction:column;gap:12px;padding:8px 0 170px}
+.gm{display:flex;gap:8px;align-items:flex-end;max-width:92%}.gm.u{align-self:flex-start}.gm.g{align-self:flex-end;flex-direction:row-reverse}
+.gm .gb{border-radius:14px;padding:10px 14px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}.gm.u .gb{background:var(--sf2);border-bottom-right-radius:4px}.gm.g .gb{background:var(--sf);border:1px solid var(--ln);border-bottom-left-radius:4px}
+.gact{margin-top:10px;border:1px solid var(--ln);border-radius:var(--r);background:var(--bg);overflow:hidden;white-space:normal}.gah{font-size:13px;font-weight:700;color:var(--mut);padding:8px 12px;border-bottom:1px solid var(--ln)}
+.gr{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;border-bottom:1px solid var(--ln)}.gr s{color:var(--dim)}.gr b{color:var(--act);font-weight:600}
+.gbt{display:flex;gap:8px;align-items:center;padding:10px 12px;flex-wrap:wrap}.gbt .btn{flex:1;min-height:44px;font-size:15px}.gbt .btn2{width:auto;min-height:44px}
+.gty{display:flex;gap:5px;padding:14px 16px}.gty i{width:7px;height:7px;border-radius:50%;background:var(--mut);animation:gty 1s infinite}.gty i:nth-child(2){animation-delay:.15s}.gty i:nth-child(3){animation-delay:.3s}@keyframes gty{50%{opacity:.3}}
+.gin{position:fixed;bottom:0;left:0;right:0;max-width:520px;margin:0 auto;padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--ln);z-index:20;display:flex;flex-direction:column;gap:8px}.gin .chips{flex-wrap:nowrap;overflow-x:auto}.gin .chip,.gyc .chip{white-space:nowrap;flex:none}.gin .note{margin:0;font-size:12px}
+.gbox{display:flex;gap:8px;align-items:flex-end}.gbox textarea{flex:1;resize:none;min-height:48px;max-height:120px;border:1px solid var(--ln);border-radius:12px;background:var(--sf);color:var(--ink);font:inherit;padding:11px 14px}
+.gsd{width:48px;height:48px;border-radius:12px;background:var(--ac);color:var(--acx);display:grid;place-items:center;flex:none}.gsd:disabled{opacity:.5}
 .chip{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--ln);color:var(--ink);display:inline-flex;align-items:center;gap:6px;font-weight:500;font-size:15px}
 .chip svg{width:14px;height:14px}
 .chip.on{border-color:var(--ac);color:var(--ac);background:rgba(212,242,74,.08)}
@@ -1340,6 +1352,63 @@ async function aiCall(kind,text,exs){if(!aiOk())return null;try{const t=await FB
   const r=await fetch(aiUrl(),{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({kind,text,exercises:exs,profile:aiProf()}),signal:ac.signal});clearTimeout(tm);
   if(r.status===403){S.aiNo=AU.id;return null}if(!r.ok)return null;const d=await r.json();return d&&d.r||null}catch(e){return null}}
 async function aiNotes(t){S.aiBusy=1;R();const r=await aiCall('profile',t,aiExs());S.aiBusy=0;if(r&&S.P.notes===t){S.P.nai={t,r,at:Date.now()};parseNotes(t);save()}R()}
+/* ---------- שאל את גיא: צ'אט עם Claude שמציע שינויים באימון של היום ----------
+   בינתיים רק לבעל האפליקציה (S.me), דרך אותו שרת (AIU) ובחשבון Claude שלו. השיחה נשמרת רק בטלפון.
+   כל שינוי מוצג כהצעה, ונכנס לאימון רק אחרי לחיצה על "לעדכן את האימון" */
+const GAV='icons/guy.jpg',GQ=['יש לי רק 20 דקות','כואב לי משהו','אין לי את הציוד היום'];
+let GC=null;
+function gcL(){if(!GC){try{GC=JSON.parse(localStorage.getItem('gchat')||'[]')}catch(e){GC=[]}if(!Array.isArray(GC))GC=[]}return GC}
+function gcS(){const m=gcL();if(m.length>40)m.splice(0,m.length-40);try{localStorage.setItem('gchat',JSON.stringify(m))}catch(e){}}
+function gOn(){return !!S.me}
+function gToday(){const t0=new Date(),k=dk(t0),j=t0.getDay(),fit=S.cal.fit||[];
+  if(!fit.includes(j)||(S.off||{})[k]||S.log.some(l=>l.k==='fit'&&l.dk===k))return{k,training:false};
+  const P=plan(),fi=Math.max(0,fit.indexOf(j))%Math.max(1,P.length),mm=S.dm[k]||S.P.min||45,lc=S.lc[k]||S.P.loc||'home',L=plan(mm,lc,wkMA(k),{d:fi,m:(S.sw||{})[k]})[fi]||[];
+  return{k,training:L.length>0,minutes:mm,location:lc,exercises:L.map(x=>x.name)}}
+function gGo(q){S.gq=q||'';go('guy');gScr()}
+function gScr(){requestAnimationFrame(()=>window.scrollTo(0,document.body.scrollHeight))}
+function gSendT(){const e=$('gt'),t=e?e.value:'';S.gq='';gSend(t)}
+async function gSend(t){t=String(t||'').trim().slice(0,800);if(!t||S.gBusy)return;const m=gcL();
+  const hist=m.filter(x=>!x.e).slice(-8).map(x=>({r:x.r,t:x.t}));m.push({r:'u',t,at:Date.now()});S.gBusy=1;gcS();R();gScr();
+  const td=gToday();let r=null,err='';
+  if(!aiUrl())err='nosrv';else if(!aiOk())err='auth';else{try{const tk=await FB.auth.currentUser.getIdToken(),ac=new AbortController(),tm=setTimeout(()=>ac.abort(),45000);
+    const q=await fetch(aiUrl(),{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tk},signal:ac.signal,
+      body:JSON.stringify({kind:'chat',text:t,history:hist,today:{date:td.k,training:td.training,minutes:td.minutes||0,location:td.location||'',exercises:td.exercises||[]},exercises:aiExs(),profile:aiProf()})});clearTimeout(tm);
+    if(q.ok){const d=await q.json();r=d&&d.r}else err=q.status===403||q.status===401?'auth':q.status===429?'rate':'srv'}catch(e){err='net'}}
+  S.gBusy=0;
+  if(r&&r.reply){const a={};if(r.swaps&&r.swaps.length)a.sw=r.swaps;if(r.minutes)a.mm=r.minutes;if(r.skip_today)a.off=1;if(r.location&&r.location!=='same')a.lc=r.location;const has=Object.keys(a).length>0;
+    m.push({r:'g',t:String(r.reply),a:has?a:null,k:td.k,st:has?'p':'',at:Date.now()})}
+  else m.push({r:'g',e:1,at:Date.now(),t:{nosrv:'עוד לא חיברו אותי לשרת. אחרי שכתובת השרת תוגדר באפליקציה אוכל לענות כאן.',auth:'צריך להיות מחובר עם החשבון שמורשה בשרת.',rate:'יותר מדי הודעות ברגע אחד. נסה שוב עוד דקה.',net:'אין חיבור כרגע. נסה שוב.'}[err]||'לא הצלחתי לענות הפעם. נסה שוב.'});
+  gcS();R();gScr()}
+function gApply(i,yes){const m=gcL()[i];if(!m||!m.a||m.st!=='p')return;
+  if(!yes){m.st='n';gcS();R();return}
+  const k=m.k;if(k!==dk(new Date())){m.st='x';gcS();R();return}
+  const a=m.a;
+  if(a.lc){if(a.lc===(S.P.loc||'home'))delete S.lc[k];else S.lc[k]=a.lc}
+  if(a.mm){const v=setMin(a.mm);if(v){if(v===(S.P.min||45))delete S.dm[k];else S.dm[k]=v}}
+  if(a.sw){S.sw=S.sw||{};const mp=S.sw[k]=S.sw[k]||{};a.sw.forEach(({from,to})=>{const o=Object.keys(mp).find(x=>mp[x]===from)||from;if(o===to)delete mp[o];else mp[o]=to});if(!Object.keys(mp).length)delete S.sw[k]}
+  if(a.off){S.off=S.off||{};S.off[k]={r:'לפי השיחה עם גיא.'}}
+  m.st='y';gcS();save();R()}
+function gClr(){GC=[];gcS();R()}
+function guyCard(){if(!gOn())return'';return `<section class="card cc gyc"><div class="row" style="gap:12px;align-items:center"><img class="gav" src="${GAV}" alt=""><div class="grow"><h2>שאל את גיא</h2><p class="note">משהו לא מסתדר היום? כאב, זמן, ציוד. גיא יתאים לך את האימון.</p></div></div>
+  <div class="chips">${GQ.map(q=>`<button class="chip" onclick="gGo(${J(q)})">${esc(q)}</button>`).join('')}</div><button class="btn2" onclick="gGo()">לפתוח שיחה</button></section>`}
+function guyUI(){if(!gOn()){S.v='home';return home()}const m=gcL(),LN=v=>(LOC.find(o=>o[0]===v)||[0,v])[1];
+  const act=(x,i)=>{if(!x.a)return'';const a=x.a;let rows='';
+    (a.sw||[]).forEach(w=>rows+=`<div class="gr"><s>${esc(w.from)}</s><b>${esc(w.to)}</b></div>`);
+    if(a.mm)rows+=`<div class="gr"><span>משך האימון</span><b>${a.mm} דק׳</b></div>`;
+    if(a.lc)rows+=`<div class="gr"><span>איפה מתאמנים</span><b>${esc(LN(a.lc))}</b></div>`;
+    if(a.off)rows+=`<div class="gr"><span>האימון של היום</span><b>מבוטל</b></div>`;
+    const ft=x.st==='p'?`<div class="gbt"><button class="btn" onclick="gApply(${i},1)">לעדכן את האימון</button><button class="btn2" onclick="gApply(${i},0)">לא עכשיו</button></div>`
+      :x.st==='y'?`<div class="gbt"><span class="tag ac">${IC.ck} עודכן</span><button class="btn2" onclick="go('home')">לאימון של היום</button></div>`
+      :`<div class="gbt"><span class="note">${x.st==='x'?'ההצעה הייתה ליום אחר, לא שיניתי כלום.':'לא שיניתי כלום.'}</span></div>`;
+    return `<div class="gact"><div class="gah">שינויים באימון של היום</div>${rows}${ft}</div>`};
+  const G=t=>`<div class="gm g"><img class="gav s" src="${GAV}" alt=""><div class="gb">${t}</div></div>`;
+  return `<header class="top"><button class="ic" onclick="go('home')" aria-label="חזרה">${IC.cr}</button><img class="gav" src="${GAV}" alt=""><div class="grow"><h1 style="font-size:22px">גיא</h1><div class="eye">המאמן שלך · עונה עם Claude</div></div>${m.length?`<button class="btn2" style="width:auto;min-height:40px" onclick="gClr()">שיחה חדשה</button>`:''}</header>
+  <div class="gch" role="log" aria-live="polite" aria-label="השיחה עם גיא">${m.length?'':G('היי, אני גיא. ספר לי מה קורה היום, ואני אתאים לך את האימון.')}
+  ${m.map((x,i)=>x.r==='u'?`<div class="gm u"><div class="gb">${esc(x.t)}</div></div>`:G(esc(x.t)+act(x,i))).join('')}
+  ${S.gBusy?`<div class="gm g"><img class="gav s" src="${GAV}" alt=""><div class="gb gty" role="status" aria-label="גיא כותב"><i></i><i></i><i></i></div></div>`:''}</div>
+  <div class="gin">${!S.gBusy&&m.length<2?`<div class="chips">${GQ.map(q=>`<button class="chip" onclick="gSend(${J(q)})">${esc(q)}</button>`).join('')}</div>`:''}
+  <div class="gbox"><textarea id="gt" data-f="gt" rows="2" maxlength="800" placeholder="לכתוב לגיא…" aria-label="הודעה לגיא" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();gSendT()}">${esc(S.gq||'')}</textarea><button class="gsd" onclick="gSendT()" aria-label="שליחה" ${S.gBusy?'disabled':''}>${IC.cl}</button></div>
+  <p class="note" style="text-align:center">גיא הוא בינה מלאכותית ויכול לטעות. הוא לא רופא.</p></div>`}
 // מיישם את התשובה של Claude על אותם שדות שזיהוי מילות המפתח ממלא
 /* העתק-הדבק לשיחה עם Claude (במנוי, בלי תשלום). מוצג רק בחשבון של בעל האפליקציה (השוואת גיבוב של המייל, בלי המייל עצמו בקוד) */
 const MEH='5a5d06fe7b7abb1a625083b725ee94a93d1461ac12eee1ef38984014f935a892';
@@ -1467,6 +1536,7 @@ function home(){
   return `${hd(title,sd.toLocaleDateString('he-IL',{day:'numeric',month:'long'})+` · ${wd} מתוך ${fit.length+run.length} אימונים השבוע`)}
   <section class="cal"><div class="row"><button class="ic" onclick="wkn(-1)" aria-label="${S.mv?'חודש קודם':'שבוע קודם'}">${IC.cr}</button><b class="grow n" style="text-align:center;font-size:15px">${ct}</b><button class="ic" onclick="wkn(1)" aria-label="${S.mv?'חודש הבא':'שבוע הבא'}">${IC.cl}</button><button class="ic" onclick="tmv()" aria-label="${S.mv?'תצוגת שבוע':'תצוגת חודש'}">${S.mv?IC.cal:IC.grid}</button></div><div class="wk">${cg}</div></section>
   ${c}
+  ${dk(sd)===dk(t0)?guyCard():''}
   ${ASM()}
   ${fit.length?volCard(s0):''}
   <p class="note lgl"><button class="ghost" onclick="legalGo()">פרטיות ותנאי שימוש · האפליקציה אינה מאמן מוסמך</button></p>`}
@@ -3454,7 +3524,7 @@ function bugUI(){return `<p class="note">מה קרה, ומה ניסית לעשו
 ${AU.em?`<label class="cns"><input type="checkbox" id="bge"><span>אפשר לחזור אליי במייל <bdi dir="ltr">${esc(AU.em)}</bdi></span></label>`:''}
 <button class="btn2" data-f="bgsend" onclick="bugGo()" ${S.bgs==='busy'?'disabled':''}>שליחת הדיווח</button>${S.bgs?`<p class="note" role="status"${S.bgs==='fail'||S.bgs==='empty'?' style="color:var(--bad)"':''}>${BGM[S.bgs]}</p>`:''}`}
 function nav(){const o=document.querySelector('nav');if(o)o.remove();
-  if(['wiz','work','auth','assess','legal'].includes(S.v)||(S.v==='equip'&&S.first))return;
+  if(['wiz','work','auth','assess','legal','guy'].includes(S.v)||(S.v==='equip'&&S.first))return;
   const h=document.createElement('nav');h.setAttribute('aria-label','ניווט');
   h.innerHTML=`<div>${[['home','היום',IC.cal],['equip','ציוד',IC.db],['set','הגדרות',IC.set]].map(t=>`<button class="${S.v===t[0]?'on':''}" aria-pressed="${!!(S.v===t[0])}" onclick="go('${t[0]}')" ${S.v===t[0]?'aria-current="page"':''}>${t[2]}<span>${t[1]}</span></button>`).join('')}</div>`;
   document.body.appendChild(h)}
@@ -3465,7 +3535,7 @@ const thQ=matchMedia('(prefers-color-scheme: light)');
 function thL(){const t=S.P&&S.P.th;return t==='l'||(t!=='d'&&thQ.matches)}
 function thA(){const l=thL(),h=document.documentElement,P=S.P||{};h.classList.toggle('lt',l);h.classList.toggle('hc',!!P.hc);h.classList.toggle('rm',!!P.rm);const z=P.fs||1;if(document.body&&document.body.style.zoom!==String(z))document.body.style.zoom=z;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=l?'#0b3b3c':'#071a1b'}
 try{thQ.addEventListener('change',()=>{thA()})}catch(e){}
-function R(){thA();const fa=document.activeElement,fk=S.fx||(fa&&fa.dataset&&fa.dataset.f);S.fx=null;const y=window.scrollY,k=S.v+(S.v==='wiz'?':'+S.q:'')+(S.v==='work'&&w?':'+w.q+w.ph:'');let h;try{h=(!consOk()&&!['auth','legal','a11y','work'].includes(S.v)?consUI:({wiz,home,equip,set:settings,work,assess,auth,legal,a11y:a11yUI,pq:()=>pqUI(0),adm:admUI})[S.v]||home)()}catch(e){try{TEL.err('render '+S.v+': '+(e&&e.message),e&&e.stack)}catch(x){}h=crashUI()}$('app').innerHTML=nr(h);nav();try{f3mount()}catch(e){};try{whInit()}catch(e){};try{if(S.v==='home')pf3d()}catch(e){};wsave();window.scrollTo(0,k===lk?y:0);if(!fk&&lk!==null&&k!==lk){const h=document.querySelector('#app h1,#app [role=heading]');if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}}if(fk&&k===lk){const fe=document.querySelector(`[data-f="${fk}"]`);if(fe)fe.focus({preventScroll:true})}lk=k}
+function R(){thA();const fa=document.activeElement,fk=S.fx||(fa&&fa.dataset&&fa.dataset.f);S.fx=null;const y=window.scrollY,k=S.v+(S.v==='wiz'?':'+S.q:'')+(S.v==='work'&&w?':'+w.q+w.ph:'');let h;try{h=(!consOk()&&!['auth','legal','a11y','work'].includes(S.v)?consUI:({wiz,home,equip,set:settings,work,assess,auth,legal,a11y:a11yUI,guy:guyUI,pq:()=>pqUI(0),adm:admUI})[S.v]||home)()}catch(e){try{TEL.err('render '+S.v+': '+(e&&e.message),e&&e.stack)}catch(x){}h=crashUI()}$('app').innerHTML=nr(h);nav();try{f3mount()}catch(e){};try{whInit()}catch(e){};try{if(S.v==='home')pf3d()}catch(e){};wsave();window.scrollTo(0,k===lk?y:0);if(!fk&&lk!==null&&k!==lk){const h=document.querySelector('#app h1,#app [role=heading]');if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}}if(fk&&k===lk){const fe=document.querySelector(`[data-f="${fk}"]`);if(fe)fe.focus({preventScroll:true})}lk=k}
 wrestore();R();resume();try{TEL.setOn(S.P.an!==0);if(consOk())TEL.open(!!AU.u)}catch(e){}
 /* PWA: התקנה למסך הבית ועבודה בלי אינטרנט. בודקים עדכון בכל פעם שחוזרים לאפליקציה */
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(r=>{document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{})})}
