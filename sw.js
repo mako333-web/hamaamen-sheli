@@ -4,7 +4,7 @@
    בקשות של כניסה ושל מסד הנתונים (Firebase Auth / Firestore) לא עוברות דרך כאן בכלל. */
 const V = 'v1';
 const PAGES = 'pages-' + V, ASSETS = 'assets-' + V;
-const CORE = ['./', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];
+const CORE = ['./', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png', 'icons/guy.jpg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(PAGES).then(c => c.addAll(CORE)).catch(() => {}));
