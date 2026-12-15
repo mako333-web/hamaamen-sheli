@@ -2,7 +2,7 @@
    עדכונים מגיעים תמיד: הדף עצמו (index.html) נטען קודם מהרשת, והעותק השמור משמש רק כשאין אינטרנט.
    ספריות עם מספר גרסה בכתובת (three.js, Firebase) נשמרות ונטענות מהמטמון, כי הן לא משתנות.
    בקשות של כניסה ושל מסד הנתונים (Firebase Auth / Firestore) לא עוברות דרך כאן בכלל. */
-const V = 'v1';
+const V = 'v2';
 const PAGES = 'pages-' + V, ASSETS = 'assets-' + V;
 const CORE = ['./', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png', 'icons/guy.jpg'];
 
@@ -46,6 +46,11 @@ async function cacheFirst(req) {
   if (r && (r.ok || r.type === 'opaque')) c.put(req, r.clone());
   return r;
 }
+async function fetchAndStore(req) {
+  const r = await fetch(req);
+  if (r && r.ok) (await caches.open(ASSETS)).put(req, r.clone());
+  return r;
+}
 async function staleWhileRevalidate(req) {
   const c = await caches.open(ASSETS);
   const hit = await c.match(req);
@@ -62,8 +67,11 @@ self.addEventListener('fetch', e => {
   if (req.mode === 'navigate' && same) return e.respondWith(networkFirst(req));
   if (same) {
     if (url.pathname.endsWith('/sw.js')) return;
-    // המודל התלת-ממדי והאייקונים: מהיר מהמטמון, מתעדכן ברקע
-    if (/\/(models|icons)\//.test(url.pathname)) return e.respondWith(staleWhileRevalidate(req));
+    // קבצי הדמות: הכתובת כוללת גרסה (?v=), אז שומרים פעם אחת ולא מורידים שוב בכל פתיחה (חוסך כ־1.6MB ב־4G).
+    // בקשה עם cache:'reload' (ניסיון חוזר אחרי כישלון) הולכת לרשת ומחליפה את העותק השמור
+    if (/\/models\//.test(url.pathname)) return e.respondWith(req.cache === 'reload' ? fetchAndStore(req) : cacheFirst(req));
+    // האייקונים: מהיר מהמטמון, מתעדכן ברקע
+    if (/\/icons\//.test(url.pathname)) return e.respondWith(staleWhileRevalidate(req));
     return e.respondWith(networkFirst(req));
   }
   if (IMMUTABLE.some(r => r.test(req.url))) return e.respondWith(cacheFirst(req));

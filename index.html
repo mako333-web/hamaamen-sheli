@@ -2749,7 +2749,7 @@ function f3tick(now){if(!F3.live)return;const host=document.querySelector('.fg3'
   const c=F3.ctr,R=F3.dist,a=.55+F3.yaw;F3.cam.position.set(c.x+Math.sin(a)*R,c.y+R*.28,c.z+Math.cos(a)*R);F3.cam.lookAt(c);
   const w=host.clientWidth,h=host.clientHeight;if(w&&(w!==F3.w||h!==F3.h)){F3.r.setSize(w,h,false);F3.cam.aspect=w/h;F3.cam.updateProjectionMatrix();F3.w=w;F3.h=h}
   F3.r.render(F3.scene,F3.cam);requestAnimationFrame(f3tick)}
-function f3mount(){const host=document.querySelector('.fg3');if(!host)return;if(H3.st===0)h3load();if(H3.st===1){if(!host.firstChild)host.innerHTML='<div class="f3ld">טוען דמות…</div>';return}if(!f3init()){host.outerHTML=figSvg(host.dataset.n,host.dataset.g);return}if(H3.st===2){try{return h3mount(host)}catch(e){console.log('h3',e);H3.st=-1;host.innerHTML=''}}
+function f3mount(){const host=document.querySelector('.fg3');if(!host)return;if(H3.st===0||(H3.st===-1&&H3.retryAt&&Date.now()>H3.retryAt)){H3.retryAt=0;H3.try=0;H3.st=0;h3load()}if(H3.st===1){if(!host.firstChild)host.innerHTML='<div class="f3ld">טוען דמות…</div>';return}if(!f3init()){host.outerHTML=figSvg(host.dataset.n,host.dataset.g);return}if(H3.st===2){try{return h3mount(host)}catch(e){console.log('h3',e);H3.st=-1;host.innerHTML=''}}
   const key=host.dataset.n+'|'+host.dataset.g;if(F3.key!==key){f3setup(host.dataset.n,host.dataset.g);const D=F3.def,pts=D.A.concat(D.B).map(f3pt),bx=new THREE.Box3().setFromPoints(pts);bx.expandByScalar(.3);const c=bx.getCenter(new THREE.Vector3()),sz=bx.getSize(new THREE.Vector3());F3.ctr=c;F3.dist=Math.max(sz.x,sz.y*1.15,1.2)*1.7;F3.yaw=0}
   host.appendChild(F3.r.domElement);F3.w=0;if(!F3.live){F3.live=true;requestAnimationFrame(f3tick)}}
 
@@ -2759,17 +2759,27 @@ const H3MU=['chest','abs','back','glutes','quads','hamstrings','calves','delts',
 const D2R=Math.PI/180;
 // three.js (כ־600KB) נטען רק כשצריך להציג דמות, ולא מעכב את פתיחת האפליקציה
 const THREEJS=['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js','https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js'];
-function h3load(){if(H3.st)return;H3.st=1;if(window.THREE&&THREE.GLTFLoader)return h3load2();
-  ldJs(THREEJS[0]).then(()=>ldJs(THREEJS[1])).then(h3load2,()=>{H3.st=-1;try{f3mount()}catch(x){}})}
-// טעינה מוקדמת ברקע (רק הורדה, בלי עיבוד): כשנכנסים לאימון הדמות מופיעה מהר. לא במצב חיסכון בנתונים או ברשת איטית
+// שתי הספריות יורדות במקביל ורצות לפי הסדר (async=false), וקבצי הדמות יורדים באותו זמן ולא רק אחרי שהספריות נטענו
+function h3load(){if(H3.st===1||H3.st===2)return;H3.st=1;h3dl();if(window.THREE&&THREE.GLTFLoader)return h3load2();
+  const ld=src=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.async=false;e.onload=ok;e.onerror=no;document.head.appendChild(e)});
+  Promise.all(THREEJS.map(ld)).then(h3load2,e=>h3fail(e||new Error('three.js')))}
+// קבצי הדמות: גרסה בכתובת (להחליף H3V כשמחליפים קובץ במודלים). הורדה אחת משותפת לטעינה המוקדמת ולטעינה עצמה, עם ניסיון חוזר אם הרשת נפלה
+const H3V='2';let H3DL=null;
+function h3get(u,fresh){return fetch('models/'+u+'?v='+H3V,fresh?{cache:'reload'}:{}).then(r=>{if(!r.ok)throw new Error(u+' '+r.status);return r.arrayBuffer()})}
+function h3dl(fresh){if(!H3DL||fresh){const wait=ms=>new Promise(z=>setTimeout(z,ms)),one=u=>h3get(u,fresh).catch(()=>wait(1500).then(()=>h3get(u,1))).catch(()=>wait(4000).then(()=>h3get(u,1)));
+  const p=H3DL=Promise.all([one('body.wasm'),one('xbot.wasm')]);p.catch(()=>{if(H3DL===p)H3DL=null})}return H3DL}
+// טעינה מוקדמת ברקע כשנמצאים במסך הבית: מורידים ומכינים את הדמות מראש, כך שכשנכנסים להדמיה היא כבר מוכנה. לא במצב חיסכון בנתונים או ברשת איטית
 let PF3=0;function pf3d(){if(PF3||H3.st||!f3ok())return;const c=navigator.connection;if(c&&(c.saveData||/2g/.test(c.effectiveType||'')))return;PF3=1;
-  const go=()=>{if(H3.st)return;THREEJS.forEach(u=>fetch(u,{mode:'no-cors'}).catch(()=>{}));['models/body.wasm','models/xbot.wasm'].forEach(u=>fetch(u).catch(()=>{}))};
-  setTimeout(()=>window.requestIdleCallback?requestIdleCallback(go,{timeout:5000}):go(),3000)}
+  const go=()=>{if(!H3.st)h3load()};
+  setTimeout(()=>window.requestIdleCallback?requestIdleCallback(go,{timeout:5000}):go(),2500)}
+// כישלון: מנסים שוב (עד פעמיים, עם הורדה טרייה) לפני שמציגים את הדמות הפשוטה. גם אחרי זה, פתיחת הדגמה אחרי 20 שניות מנסה שוב
+function h3fail(e){console.log('h3 load failed',e&&e.message||e);try{TEL.err('3D: '+(e&&e.message||e)+' (try '+(H3.try||0)+')')}catch(x){}
+  Object.assign(H3,{B:{},bind:[],surf:null,jnt:null,mw:null,col:null,len:{},palm:{},root:null,piv:null,scene:null,key:'',eq:[],fx:[]});
+  if((H3.try||0)<2){H3.try=(H3.try||0)+1;H3DL=null;setTimeout(()=>{H3.st=0;h3load()},1500*H3.try);return}
+  H3.st=-1;H3.retryAt=Date.now()+20000;try{f3mount()}catch(x){}}
 function h3load2(){h3tmp();
-  const fail=e=>{console.log('h3 load failed',e&&e.message||e);try{TEL.err('3D: '+(e&&e.message||e))}catch(x){}H3.st=-1;try{f3mount()}catch(x){}};
   // skeleton: X Bot rig. Body: the anatomical muscle model (MuscularSystem100, reduced), skinned onto that rig at load time.
-  const body=fetch('models/body.wasm').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
-  try{new THREE.GLTFLoader().load('models/xbot.wasm',g=>{body.then(bb=>{try{h3prep(g,bb);H3.st=2}catch(e){return fail(e)}try{f3mount()}catch(e){console.log(e)}})},undefined,fail)}catch(e){fail(e)}}
+  h3dl(H3.try>0).then(([bb,xb])=>new Promise((ok,no)=>new THREE.GLTFLoader().parse(xb,'',g=>ok([g,bb]),no))).then(([g,bb])=>{h3prep(g,bb);H3.st=2;H3.try=0;try{f3mount()}catch(e){console.log(e)}}).catch(h3fail)}
 /* ---- anatomical body: decode, fit the rig to its joints, skin it ---- */
 function h3bodyDecode(buf){const hl=new DataView(buf).getUint32(0,true),meta=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,hl))),n=meta.n,t=meta.t;let o=4+hl;
   const q=new Uint16Array(buf,o,n*3);o+=n*6;const gid=new Uint8Array(buf,o,n);o+=n;const rg=new Uint8Array(buf,o,n);o+=n;const sh=new Uint8Array(buf,o,n);o+=n;o+=(4-o%4)%4;const idx=new Uint32Array(buf,o,t*3);
