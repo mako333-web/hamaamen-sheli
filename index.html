@@ -1242,9 +1242,12 @@ function longKm(r){let k=Math.min(LC[r.lv],LS[r.lv]*Math.pow(1.08,r.pi));const m
   if(mx>=1)k=Math.min(k,Math.max(2,mx*1.1));else{const pv=Math.max(0,...S.log.filter(l=>l.k==='run'&&l.km).map(l=>l.km));if(pv>=1)k=Math.min(k,Math.max(2,pv*.65))}if(r.cut)k*=.75;return Math.max(1.5,Math.round(k*2)/2)}
 // חוק ה־10% על כל ריצה (Frandsen 2025): ריצה קלה לא ארוכה ב־10% מהריצה הכי ארוכה ב־30 הימים האחרונים. אחרי 4 שבועות בלי ריצה: כ־65% מהקודמת
 function rMaxMin(){const r=S.log.filter(l=>l.k==='run'&&l.min),m30=Math.max(0,...r.filter(l=>Date.now()-l.d<30*864e5).map(l=>l.min)),all=Math.max(0,...r.map(l=>l.min));return m30?Math.floor((m30*1.1-10)/5)*5:all?Math.floor((all*.65-10)/5)*5:999}
+/* חימום לפני אינטרוולים וטמפו: 8 דקות (מתקדמים 10), קל באמת. המחקר (Bishop 2003): 5–10 דקות בעצימות נמוכה עד בינונית,
+   וחימום ארוך או מהיר מדי מעייף ופוגע באימון. עד 16.12 החימום היה 10 דקות לכולם, ובקצב שהותר עד 30 שנ׳ מעל קצב הטמפו (בינוני, לא קל) */
+const WUTIP='מתחילים בדקה–שתיים של הליכה מהירה, ואז ריצה איטית מאוד, לאט יותר מריצה קלה רגילה. החימום מכין את הגוף ולא אמור לעייף: בסופו הנשימה עדיין רגועה ואפשר לדבר. מרגישים מוכנים לפני הזמן? אפשר לעבור לחלק הבא בכפתור למטה.';
 function runPlan(o,wd){const r=runInfo(o,wd),p=r.pace,ez=p+RZ.E,lv=r.lv,jg=lv!=='b',cut=x=>r.cut?Math.max(1,Math.round(x*.75)):x,
   tm=d=>d<60?d+' שנ׳':d%60?fmt(d)+' דק׳':d/60+' דק׳',seg=(name,set,dur,rest,x)=>Object.assign({name,set,t:true,dur,rest,gr:'run',reps:tm(dur)+(set>1&&rest?' + '+tm(rest)+(x&&x.rj?' ריצה קלה':' הליכה'):'')},x||{}),
-  W=jg&&(r.ty==='I'||r.ty==='T')?seg('חימום – ריצה קלה',1,600,0,{reps:'10 דק׳',pmax:p+30,tips:[FEEL.E]}):seg('חימום – הליכה מהירה',1,300,0,{reps:'5 דק׳'}),
+  W=jg&&(r.ty==='I'||r.ty==='T')?seg('חימום – ריצה קלה',1,lv==='a'?600:480,0,{reps:(lv==='a'?'10':'8')+' דק׳ · '+fmt(ez)+' לק״מ או לאט יותר',pmax:ez,tips:[WUTIP]}):seg('חימום – הליכה מהירה',1,300,0,{reps:'5 דק׳'}),
   C=seg('הליכה לשחרור',1,300,0,{reps:'5 דק׳'}),tips=[r.feel];let M=[];
   if(r.ty==='B'){const c=RB[Math.min(r.bi,RB.length-1)];M=[seg(c[0]>1?'ריצה קלה':'ריצה רציפה',cut(c[0]),c[1],c[2],{tips})]}
   else if(r.ty==='I'){const v=r.iv,L=v[5],x=L[Math.min(L.length-1,Math.floor(Math.floor(r.pi/r.qe)/3))],pc=p+RZ[v[4]],o2={rj:v[3],pc,tips};
@@ -1516,7 +1519,7 @@ function wresume(){const o=pwGet();if(!o||w)return;try{localStorage.removeItem('
   const t=o.st||{};['ac','bp','ld','lv'].forEach(k=>S[k]=t[k]||{});S.ldw=t.ldw??null;S.dlw=t.dlw??null;S.cyw=t.cyw??null;if(t.sub!=null)S.P.sub=t.sub;else delete S.P.sub;if(t.subT!=null)S.P.subT=t.subT;else delete S.P.subT;
   S.log=S.log.filter(l=>l.d!==o.d);save();
   w=o.w;w.ask=0;w.pa=0;w.t0=Date.now()-(w.el||0)*1000;w.end=Date.now()+(o.rem||0);w.fd=w.fd||{};['lm','lr','prs','dlm','dlm2'].forEach(k=>delete w[k]);
-  S.v='work';wown=1;wat=Date.now();audioMode();try{if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();ctx.resume&&ctx.resume()}catch(e){}watchCtx(ctx);vLoad();
+  S.v='work';wown=1;wat=Date.now();audioMode();try{if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();ctx.resume&&ctx.resume()}catch(e){}watchCtx(ctx);vLoad();vUnl();
   if(!mixA()){try{au=new Audio(silence());au.loop=true;au.play().catch(()=>{})}catch(e){}}
   wlock();clearInterval(tm);tm=setInterval(tick,250);ms();R()}
 function doneFit(L){const pw=!w&&pwGet(),pa=pw&&pw.d===L.d,ex=L.ex||[],gs=[...new Set(ex.filter(x=>['push','pull','legs'].includes(x.g)).map(x=>GN[x.g]))],tot=ex.reduce((a,x)=>a+x.d,0);
@@ -1742,7 +1745,8 @@ function settings(){const P=S.P,
    <div class="tls">${[['min','זמן אימון',mn+' דקות'],['loc','מקום',(PLOC[P.loc]||PLOC.home)[0]],['lvl','רמה',(LN[P.lvl]||'ביניים')+' · '+sub()],['goal',gn.length>1?'מטרות':'מטרה',gn.join(', ')||'לבחור'],['focus','דגש',(FO.find(x=>x[0]===(P.focus||''))||FO[0])[1]],['lim','להימנע מעומס על',lim]].map(([k,l,v])=>`<button class="tl" aria-haspopup="dialog" data-f="pw_${k}" onclick="sh('${k}')"><span>${l}</span><b>${esc(v)}</b></button>`).join('')}</div>
    <p class="note">נוגעים באריח כדי לשנות.</p></section>
   <section class="sgp" aria-labelledby="g1"><h2 id="g1">בזמן אימון</h2><div class="sl">
-   ${SW('vo','הקראה קולית',P.vo!==0,1,0,'חצי זמן, 10 שניות אחרונות ו־3 צפצופים. בריצה: רק באינטרוולים, ובשאר הריצות כל ק״מ.')}
+   ${SW('vo','הקראה קולית',P.vo!==0,1,0,'חצי זמן, 10 שניות אחרונות ו־3 צפצופים. בריצה: גם מה מתחיל בכל קטע (ריצה מהירה, הליכה, חזרה 3 מתוך 6). בריצה בקצב ובריצה ארוכה: כל ק״מ.')}
+   <div class="srow"><button class="ghost" onclick="vTest()">בדיקת הקראה</button><span id="vtst" class="note" role="status"></span></div>
    ${SW('mus','מוזיקה ברקע',P.mus!==0,1,0,'ההקראה מתערבבת עם המוזיקה ולא עוצרת אותה. באייפון: מתג השקט כבוי.')}
    ${SW('hf','סט נגמר לבד',!!P.hf,1,0,'בלי לגעת בטלפון: צפצוף לפני הסוף, והסט נגמר לבד.'+(mixA()?'':' גם כפתור האוזניות מסיים סט.'),`<div class="srow"><span class="l">שניות לחזרה</span><div class="chips">${[2.5,3,3.5,4,5].map(v=>`<button class="chip ${(P.rs||3.5)===v?'on':''}" aria-pressed="${!!((P.rs||3.5)===v)}" data-f="rs_${v}" onclick="setP('rs',${v})">${v}</button>`).join('')}</div></div>`)}
    ${SW('tap','נגיעה בכל המסך',!!P.tap,1,0,'נגיעה בכל מקום מסיימת סט או מדלגת על מנוחה.')}${SCUT?`
@@ -1868,7 +1872,7 @@ try{const a=asess();a&&a.addEventListener&&a.addEventListener('statechange',()=>
 /* מעירים את השמע. באייפון השמע של האתר נקטע ('interrupted') לא רק בשיחה אלא גם כשעוברים לאפליקציית מוזיקה
    או כשהמסך כבה, ולא חוזר לבד. לכן לחיצה של המשתמש (user=1) תמיד מנסה להחזיר אותו (בזמן שיחה אמיתית הטלפון פשוט מסרב),
    ואם השמע עדיין תקוע יוצרים מנגנון שמע חדש. בלי לחיצה (חזרה לאפליקציה) לא מעירים בזמן שיחה */
-function aNew(){try{const o=ctx;ctx=new(window.AudioContext||window.webkitAudioContext)();watchCtx(ctx);try{o&&o.close&&o.close()}catch(e){}}catch(e){}}
+function aNew(){try{const o=ctx;ctx=new(window.AudioContext||window.webkitAudioContext)();watchCtx(ctx);try{o&&o.close&&o.close()}catch(e){}vRedec()}catch(e){}}
 function wakeA(user){const a=asess();
   if(!user){if((ctx&&ctx.state==='interrupted')||(a&&a.state==='interrupted')||intr())return}
   else{INT=0;INTe=0;if(!ctx){aNew();vLoad()}}
@@ -1892,14 +1896,26 @@ const voOn=()=>S.P.vo!==0&&('speechSynthesis' in window||VC.ok);
 // בריצה: הקראת זמנים רק באימון אינטרוולים. בריצה בקצב יעד ובריצה ארוכה רק הכרזת קילומטר וצפצופים
 const runQuiet=()=>!!(w&&w.k==='run'&&(w.D||[]).some(c=>c.km));
 const VC={b:{},ok:0,ld:0},VQ=[];let vBusy=0,vSrc=null,vEnd=0;
-const VKEYS=['half','ten','go','goT','km','pace','fast','slow','up','down','ok',...Array.from({length:60},(_,i)=>'n'+i)];
-function vLoad(){if(VC.ld||!ctx||!window.fetch)return;VC.ld=1;
-  fetch('voice/list.json').then(r=>r.ok?r.json():[]).then(L=>Promise.all((L||[]).filter(k=>VKEYS.includes(k)).map(k=>fetch('voice/'+k+'.mp3').then(r=>r.ok?r.arrayBuffer():null).then(a=>a&&new Promise(ok=>{try{const p=ctx.decodeAudioData(a,b=>{VC.b[k]=b;ok()},()=>ok());p&&p.catch&&p.catch(()=>ok())}catch(e){ok()}})).catch(()=>{})))).then(()=>{VC.ok=Object.keys(VC.b).length>0;VC.done=1;vPump()}).catch(()=>{VC.done=1})}
+// הכרזות מעבר בין קטעים בריצה: sWarm חימום, sFast ריצה מהירה, sTempo טמפו, sJog ריצה קלה, sWalk הליכה, sCool הליכה לשחרור, sStr האצה, sRun ריצה, sRep חזרה, sOf מתוך, sLast חזרה אחרונה, sMin1 דקה, sMins דקות, sSecs שניות
+const SKEYS=['sWarm','sFast','sTempo','sJog','sWalk','sCool','sStr','sRun','sRep','sOf','sLast','sMin1','sMins','sSecs'];
+const VKEYS=['half','ten','go','goT','km','pace','fast','slow','up','down','ok',...Array.from({length:60},(_,i)=>'n'+i),...SKEYS];
+/* טעינת ההקלטות. נשמר גם העותק הגולמי, כדי לפענח מחדש כשנוצר מנגנון שמע חדש (אחרי שיחה/נעילה),
+   ואם הטעינה נכשלה (רשת חלשה בתחילת ריצה) מנסים שוב עד 3 פעמים */
+function vDec(k,a,c){return new Promise(ok=>{try{const p=c.decodeAudioData(a.slice(0),b=>{if(c===ctx)VC.b[k]=b;ok()},()=>ok());p&&p.catch&&p.catch(()=>ok())}catch(e){ok()}})}
+function vLoad(){if(VC.ld||!ctx||!window.fetch)return;VC.ld=1;VC.done=0;VC.raw=VC.raw||{};const c=ctx,fin=()=>{VC.ok=Object.keys(VC.b).length>0;VC.done=1;if(!VC.ok&&(VC.n=(VC.n||0)+1)<3)setTimeout(()=>{VC.ld=0;vLoad()},4000);vPump()};
+  fetch('voice/list.json').then(r=>r.ok?r.json():[]).then(L=>{VC.keys=(L||[]).filter(k=>VKEYS.includes(k));
+    return Promise.all(VC.keys.map(k=>(VC.raw[k]?Promise.resolve(VC.raw[k]):fetch('voice/'+k+'.mp3').then(r=>r.ok?r.arrayBuffer():null)).then(a=>{if(!a)return;VC.raw[k]=a;return vDec(k,a,c)}).catch(()=>{})))}).then(fin,fin)}
+function vRedec(){const c=ctx;if(!c||!VC.raw)return;Object.keys(VC.raw).forEach(k=>vDec(k,VC.raw[k],c))}
+/* נתיב גיבוי: נגן שמע רגיל שנפתח בלחיצה על "התחל". משמש כשההקלטות לא מתנגנות דרך מנגנון הצפצופים */
+let vEl=null;function vUnl(){try{if(!vEl){vEl=new Audio();vEl.preload='auto'}vEl.src=silence();const p=vEl.play();p&&p.then(()=>{vEl.ok=1;vEl.pause()}).catch(()=>{})}catch(e){}
+  // בלי מוזיקה ברקע: פותחים גם את קול הטלפון בתוך הלחיצה (באייפון אחרת הוא לא ידבר אף פעם). עם מוזיקה לא, כי זה עוצר אותה
+  if(!mixA())try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}}
+const vHas=k=>!!(VC.keys&&VC.keys.includes(k));
 // משפט בהקלטות: קילומטר 3, קצב 5:20
 function numP(n){n=Math.round(n);return n>=0&&n<60?['n'+n]:null}
 function paceParts(s){s=Math.round(s);const m=Math.floor(s/60),x=s%60;if(m>=60)return [];return ['pace','n'+m,...(x<10?['n0','n'+x]:['n'+x])]}
-function vDur(it){if(it.parts&&it.parts.every(k=>VC.b[k]))return it.parts.reduce((a,k)=>a+VC.b[k].duration,0)+.1*it.parts.length;return Math.max(1.2,it.t.length*.075)}
-function vStop(){VQ.length=0;(vSrc||[]).forEach(x=>{try{x.onended=null;x.stop()}catch(e){}});vSrc=null;vBusy=0;try{speechSynthesis.cancel()}catch(e){}}
+function vDur(it){if(it.parts&&it.parts.every(k=>VC.b[k]))return it.parts.reduce((a,k)=>a+VC.b[k].duration,0)+.1*it.parts.length;if(it.parts&&it.parts.every(vHas))return .65*it.parts.length+.3;return Math.max(1.2,it.t.length*.075)}
+function vStop(){VQ.length=0;(vSrc||[]).forEach(x=>{try{x.onended=null;x.stop()}catch(e){}});vSrc=null;vBusy=0;try{if(vEl){vEl.onended=vEl.onerror=null;vEl.pause()}}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
 // כמה שניות נשארו עד הצפצופים של סוף הסט/המנוחה (Infinity כשאין שעון רץ)
 function toBeeps(){if(!w||w.ph==='done'||w.ask||(w.ph==='rest'&&w.hold))return Infinity;if(w.ph!=='rest'&&!T0())return Infinity;return (w.end-Date.now())/1000-3.3}
 function vPump(){if(vBusy&&Date.now()>vEnd+4000)vBusy=0;if(vBusy||!VQ.length)return;const now=Date.now();
@@ -1908,11 +1924,16 @@ function vPump(){if(vBusy&&Date.now()>vEnd+4000)vBusy=0;if(vBusy||!VQ.length)ret
   // ההקלטות עדיין נטענות (בתחילת אימון): מחכים להן ולא מקריאים בקול הטלפון שעוצר את המוזיקה
   if(it.parts&&VC.ld&&!VC.done&&now-it.at<4000)return;
   const d=vDur(it);if(d>toBeeps())return;
+  const rec=it.parts&&it.parts.every(k=>VC.b[k])&&ctx&&ctx.state==='running',el=!rec&&it.parts&&it.parts.every(vHas)&&vEl&&vEl.ok;
+  // הכרזה "רכה" (מעבר קטע) בלי הקלטה מתאימה ועם מוזיקה: מוותרים, כי קול הטלפון עוצר את המוזיקה באייפון
+  if(it.soft&&!rec&&!el&&mixA()){VQ.shift();setTimeout(vPump,0);return}
   VQ.shift();vBusy=1;vEnd=now+d*1000;const done=()=>{vBusy=0;vSrc=null;setTimeout(vPump,150)};
-  if(it.parts&&it.parts.every(k=>VC.b[k])&&ctx&&ctx.state==='running'){
+  if(rec){
     try{const g=ctx.createGain();g.gain.value=.9;g.connect(ctx.destination);let t=ctx.currentTime+.05;vSrc=[];
       it.parts.forEach(k=>{const s=ctx.createBufferSource();s.buffer=VC.b[k];s.connect(g);s.start(t);t+=VC.b[k].duration+.08;vSrc.push(s)});
-      vSrc[vSrc.length-1].onended=done}catch(e){done()}return}
+      vSrc[vSrc.length-1].onended=done;VC.pl=(VC.pl||0)+1}catch(e){done()}return}
+  if(el){let j=0;const nx=()=>{if(j>=it.parts.length){vEl.onended=vEl.onerror=null;done();return}vEl.src='voice/'+it.parts[j++]+'.mp3';const p=vEl.play();p&&p.catch&&p.catch(()=>{vEl.onended=vEl.onerror=null;done()})};
+    vEl.onended=nx;vEl.onerror=()=>{vEl.onended=vEl.onerror=null;done()};VC.ep=(VC.ep||0)+1;nx();return}
   if(!('speechSynthesis' in window)){done();return}
   try{const u=new SpeechSynthesisUtterance(it.t),v=heVoice();u.lang=v?v.lang:'he-IL';if(v)u.voice=v;u.rate=1.05;u.onend=u.onerror=done;speechSynthesis.speak(u)}catch(e){done()}}
 setInterval(vPump,250);
@@ -1920,8 +1941,22 @@ setInterval(vPump,250);
 // pointerdown לבד לא תמיד נחשב באייפון ללחיצה שמותר בה להפעיל שמע, לכן גם touchend ו־click
 ['pointerdown','touchend','click'].forEach(ev=>document.addEventListener(ev,()=>{if(w&&w.ph!=='done')wakeA(1)},true));
 // speak(טקסט, force=גם כשהמסך כבוי, km=מותר גם בריצה שקטה, parts=מפתחות הקלטה). ttl = כמה שניות מותר לחכות בתור
-function speak(t,force,km,parts,ttl){if(!voOn()||QUIET||intr()||(runQuiet()&&!km)||(!force&&document.hidden))return;
-  VQ.push({t,force,parts:parts&&parts.length?parts:null,at:Date.now(),exp:Date.now()+(ttl||20)*1000});vPump()}
+function speak(t,force,km,parts,ttl,soft){if(!voOn()||QUIET||intr()||(runQuiet()&&!km)||(!force&&document.hidden))return;
+  VQ.push({t,force,soft,parts:parts&&parts.length?parts:null,at:Date.now(),exp:Date.now()+(ttl||20)*1000});vPump()}
+/* הכרזת מעבר בריצה: מה מתחיל עכשיו, איזו חזרה וכמה זמן. למשל "ריצה מהירה, חזרה 3 מתוך 6, דקה" או "הליכה, דקה" */
+const SK={warm:['sWarm','חימום, ריצה קלה מאוד'],fast:['sFast','ריצה מהירה'],tempo:['sTempo','טמפו'],jog:['sJog','ריצה קלה'],walk:['sWalk','הליכה'],cool:['sCool','הליכה לשחרור. כל הכבוד'],str:['sStr','האצה'],run:['sRun','ריצה']};
+function segKind(){const c=cur(),s=st(),n=c.name||'';if(w.ph==='rest')return c.rj?'jog':'walk';if(s.i===0)return /הליכה/.test(n)?'walk':'warm';if(s.i===w.D.length-1)return 'cool';
+  if(/האצ/.test(n))return 'str';if(/טמפו/.test(n))return 'tempo';if(c.pc)return 'fast';if(/ריצה קלה/.test(n))return 'jog';return /הליכה/.test(n)?'walk':'run'}
+function durParts(x){if(x>=60&&x%60===0){const m=x/60;return m===1?[['sMin1'],'דקה']:numP(m)?[[...numP(m),'sMins'],m+' דקות']:[[],'']}return x<60&&numP(x)?[[...numP(x),'sSecs'],x+' שניות']:[[],'']}
+function segCue(){if(!w||w.k!=='run'||w.ph==='done'||w.ask)return;const c=cur(),s=st(),k=segKind(),K=SK[k],P=[K[0]];let T=K[1];
+  if(w.ph==='work'&&c.set>1&&k!=='walk'){if(s.s===c.set){P.push('sLast');T+=', חזרה אחרונה'}else if(numP(s.s)&&numP(c.set)){P.push('sRep',...numP(s.s),'sOf',...numP(c.set));T+=', חזרה '+s.s+' מתוך '+c.set}}
+  if(!c.km||w.ph==='rest'){const [dp,dt]=durParts(w.tt);if(dp.length&&k!=='cool'){P.push(...dp);T+=', '+dt}}
+  speak(T,0,1,P,6,1)}
+/* בדיקת הקראה מההגדרות: משמיעה "חצי מהזמן עבר" ומראה מה עובד בטלפון */
+function vTest(){try{audioMode();if(!ctx){ctx=new(window.AudioContext||window.webkitAudioContext)();watchCtx(ctx)}ctx.resume&&ctx.resume()}catch(e){}vUnl();vLoad();
+  const e=$('vtst');if(e)e.textContent='בודק…';let n=0;const go=()=>{if(!VC.done&&n++<20)return setTimeout(go,250);const a=asess();
+    speak('חצי מהזמן עבר',1,1,['half'],8);
+    setTimeout(()=>{const e=$('vtst');if(e)e.textContent='הקלטות: '+Object.keys(VC.b).length+'/'+VKEYS.length+' · שמע: '+(ctx?ctx.state:'אין')+(a&&a.type?' ('+a.type+')':'')+' · '+(VC.pl?'נוגן דרך מנגנון השמע':VC.ep?'נוגן דרך נגן הגיבוי':'נוגן בקול הטלפון')+'. לא שמעת? באייפון לבדוק שמתג השקט כבוי ושהווליום למעלה.'},900)};go()}
 function secTxt(t){const m=Math.floor(t/60),s=t%60;return 'עוד '+(m?(m===1?'דקה':m+' דקות')+(s?' ו־'+s+' שניות':''):s+' שניות')}
 const wuQuiet=()=>!!(w&&w.k!=='run'&&(cur().gr==='warm'||st().wu));
 function cue(t,T){if(t<=3){beep(500,.08);return}if(T<20||t>=T-2||wuQuiet())return;if(w&&w.g&&w.g.hold>Date.now())return;const h=Math.round(T/2);
@@ -1938,7 +1973,7 @@ function start(k,d,mm,o,lc,sdk){
   const rwd=k===1&&sdk?(([y,m,d])=>new Date(y,m-1,d).getDay())(String(sdk).split('-').map(Number)):undefined;
   let D=k===2?assessPlan(mm):k===1?runPlan(o,rwd):(plan(mm,lc,sdk?wkMA(sdk):null,sdk?{d,m:(S.sw||{})[sdk]}:null)[d]||[]);if(k===0)D=[...wuFor(D),...D,...cdFor(D)];
   w={D,fi:k===0?d:null,rk:k===1?runKind(runInfo(o,rwd),D):'',Q:steps(D,k),q:0,ph:'work',t:0,tt:0,el:0,t0:Date.now(),end:0,dn:0,fd:{},k:k===1?'run':'fit',as:k===2,res:{},kgs:{},sets:{},tip:0,ask:0};if(k===1)w.rty=runInfo(o,rwd).ty;setT(T0());
-  audioMode();INT=0;INTe=0;try{if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();ctx.resume&&ctx.resume()}catch(e){}watchCtx(ctx);vLoad();
+  audioMode();INT=0;INTe=0;try{if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();ctx.resume&&ctx.resume()}catch(e){}watchCtx(ctx);vLoad();vUnl();
   // ההקראה באייפון נפתחת רק אחרי לחיצה: משפט פתיחה קצר בתוך הלחיצה על "התחל"
   speak(k===2?'מתחילים בבדיקת רמה, קודם חימום':'מתחילים, קודם חימום',1,0,[k===2?'goT':'go'],4);
   if(!mixA()){try{au=new Audio(silence());au.loop=true;au.play().catch(()=>{})}catch(e){}}else au=null;
@@ -2039,10 +2074,10 @@ function fin(){const s=st(),c=cur(),last=w.q===w.Q.length-1;w.fd=w.fd||{};if(!s.
   if(!r)return last?end(true):adv();
   // במבחן: המנוחה מתחילה רק אחרי שמזינים תוצאה ומאשרים (V), כדי שהמבחן הבא לא יתחיל לפני שרשמת
   w.hold=c.test&&(w.res[c.key]==null||String(w.res[c.key]).trim()==='')?1:0;
-  w.ph='rest';w.rx=-1;setT(r);beep(660,.15);R();ms();if(w.hold)setTimeout(()=>{const e=$('tr');if(e)try{e.focus()}catch(x){}},80)}
+  w.ph='rest';w.rx=-1;setT(r);beep(660,.15);R();ms();segCue();if(w.hold)setTimeout(()=>{const e=$('tr');if(e)try{e.focus()}catch(x){}},80)}
 function asOk(){const e=$('tr'),c=cur(),m=$('trm');if(!e||!c||!c.test)return;const v=String(e.value).trim();if(v===''||isNaN(+v)||+v<0){if(m){m.hidden=false;m.textContent='צריך להזין מספר (אפשר 0)'}return}
   w.res[c.key]=String(Math.round(+v));try{e.blur()}catch(x){}const was=w.hold;w.hold=0;if(was)setT(w.tt);wsave();R()}
-function adv(){if(w.q>=w.Q.length-1)return end(true);w.hold=0;w.q++;w.ph='work';setT(T0());beep(900,.15);R();ms()}
+function adv(){if(w.q>=w.Q.length-1)return end(true);w.hold=0;w.q++;w.ph='work';setT(T0());beep(900,.15);R();ms();segCue()}
 // חזרה: ממנוחה חוזרים לסט שנגמר; בזמן סט חוזרים לסט הקודם באותו תרגיל, או לתחילת התרגיל הקודם
 function prevQ(){if(!w.q)return -1;const i=w.Q[w.q].i,p=w.Q[w.q-1];if(p.i===i)return w.q-1;let q=w.q-1;while(q>0&&w.Q[q-1].i===p.i&&!w.Q[q-1].wu)q--;return q}
 function back(){if(!w||w.ph==='done')return;w.hold=0;if(w.ph==='rest'){w.ph='work';setT(T0());R();ms();return}const q=prevQ();if(q<0)return;w.q=q;w.ph='work';setT(T0());R();ms()}
@@ -2085,7 +2120,7 @@ function wsave(){try{if(w&&w.ph!=='done'&&inW()){if(wlost())return;wat=Date.now(
 function wcmd(){if(!/^#(next|done)$/.test(location.hash))return 0;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){location.hash=''}return 1}
 function wrestore(){const cmd=wcmd();let o=null;try{o=JSON.parse(localStorage.getItem('fit1w')||'null')}catch(e){}
   if(!o||!o.w||!o.w.Q||Date.now()-(o.at||0)>3*3600e3)return;
-  w=o.w;wown=1;wat=Date.now();S.v='work';audioMode();try{ctx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}watchCtx(ctx);vLoad();
+  w=o.w;wown=1;wat=Date.now();S.v='work';audioMode();try{ctx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}watchCtx(ctx);vLoad();vUnl();
   if(!mixA()){try{au=new Audio(silence());au.loop=true;au.play().catch(()=>{})}catch(e){}}
   w.fd=w.fd||{};const wake=()=>wakeA(1);document.addEventListener('pointerdown',wake,{once:true});
   wlock();if(w.k==='run')gStart();clearInterval(tm);tm=setInterval(tick,250);ms();if(cmd&&!w.ask)act()}
