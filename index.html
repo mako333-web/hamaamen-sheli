@@ -1959,7 +1959,7 @@ function vTest(){try{audioMode();if(!ctx){ctx=new(window.AudioContext||window.we
     setTimeout(()=>{const e=$('vtst');if(e)e.textContent='הקלטות: '+Object.keys(VC.b).length+'/'+VKEYS.length+' · שמע: '+(ctx?ctx.state:'אין')+(a&&a.type?' ('+a.type+')':'')+' · '+(VC.pl?'נוגן דרך מנגנון השמע':VC.ep?'נוגן דרך נגן הגיבוי':'נוגן בקול הטלפון')+'. לא שמעת? באייפון לבדוק שמתג השקט כבוי ושהווליום למעלה.'},900)};go()}
 function secTxt(t){const m=Math.floor(t/60),s=t%60;return 'עוד '+(m?(m===1?'דקה':m+' דקות')+(s?' ו־'+s+' שניות':''):s+' שניות')}
 const wuQuiet=()=>!!(w&&w.k!=='run'&&(cur().gr==='warm'||st().wu));
-function cue(t,T){if(t<=3){beep(500,.08);return}if(T<20||t>=T-2||wuQuiet())return;if(w&&w.g&&w.g.hold>Date.now())return;const h=Math.round(T/2);
+function cue(t,T){if(t<=3){beep(500,.08);return}if(T<20||t>=T-2||wuQuiet())return;const h=Math.round(T/2);
   if(t===h&&h>12)speak('חצי מהזמן עבר',0,0,['half'],3);else if(t===10&&Math.abs(t-h)>3)speak(secTxt(10),0,0,['ten'],2)}
 /* מוזיקה ברקע (iPhone): הצפצופים וההקראה מתערבבים עם המוזיקה במקום לעצור אותה.
    בלי מוזיקה ברקע מנגנים שקט כדי שכפתור האוזניות ישלוט באימון */
@@ -2011,7 +2011,7 @@ function gPos(p){const g=w&&w.g;if(!g||w.ph==='done'||w.ask)return;const c=p.coo
     const c2=cur(),tg=inS&&w.ph==='work'&&c2.pc||0,df=tg?s-tg:0,tx='קילומטר '+k+'. הקילומטר האחרון: '+pcSay(s)+(tg&&Math.abs(df)>10?(df<0?'. מהר מהיעד':'. איטי מהיעד'):''),
       cl=numP(k)&&['km',...numP(k),...paceParts(s),...(tg&&Math.abs(df)>10?[df<0?'fast':'slow']:[])];
     // לא מדברים על הצפצופים של סוף הקטע: ההכרזה מחכה עד שהם נגמרים
-    if(gSay()){g.hold=t+6000;speak(tx,0,1,cl,25)}else g.kq=[tx,t,cl]}
+    if(w.rty==='I'){}else if(gSay()){g.hold=t+6000;speak(tx,0,1,cl,25)}else g.kq=[tx,t,cl]}
   else gPace(t);
   // ריצה למרחק (ריצה ארוכה): הקטע נגמר כשה־GPS מודד את המרחק, לא כשהשעון נגמר
   const c3=cur();if(w.ph==='work'&&c3.km&&g.d-g.s0>=c3.km*1000){gUpd();fin();return}
@@ -2029,7 +2029,7 @@ const gKm=()=>!!(w&&w.g&&w.ph==='work'&&cur().km&&w.g.st==='ok'&&w.g.s0!=null&&w
 // מותר לדבר: לא ב־12 השניות האחרונות של קטע עם שעון (שם יש "עוד 10 שניות" וצפצופים)
 const gSay=()=>(w.ph==='work'&&(gKm()||!T0()))||w.t>12;
 function gPace(t){const g=w.g,c=cur();if(g.kq&&gSay()&&!(g.hold>t)){if(t-g.kq[1]<20000){g.hold=t+6000;speak(g.kq[0],0,1,g.kq[2],20)}g.kq=null}
-  if(w.ph!=='work')return;const tp=c.pc||0,mx=c.pmax||0;if(!tp&&!mx||g.d-g.pc0<PCK)return;
+  if(w.ph!=='work'||(c.dur&&c.dur<60&&!c.km))return;const tp=c.pc||0,mx=c.pmax||0;if(!tp&&!mx||g.d-g.pc0<PCK)return;
   const s=(t-g.pt0)/1000/((g.d-g.pc0)/1000);g.pc0=g.d;g.pt0=t;
   if(g.hold>t||!gSay()||(!gKm()&&T0()&&Math.abs(w.t-Math.round(w.tt/2))<=4))return;
   let m=null;if(tp){const df=s-tp;m=df>PTOL?['להגביר קצב','up']:df<-PTOL?['להאט קצב','down']:['בקצב היעד','ok']}else if(s<mx-5)m=['להאט, זו ריצה קלה','down'];
