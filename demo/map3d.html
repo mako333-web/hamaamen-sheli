@@ -65,8 +65,8 @@ if(A){const c=document.createElement('canvas');c.width=c.height=40;const x=c.get
 m.on('error',e=>{document.getElementById('dbg').textContent+=' E:'+(e.error&&e.error.message||'').slice(0,80)});
 m.on('load',()=>{try{m.addSource('ofm',{type:'vector',url:'https://tiles.openfreemap.org/planet',attribution:'OpenFreeMap'});
   m.addLayer({id:'bld',type:'fill-extrusion',source:'ofm','source-layer':'building',minzoom:14,paint:{'fill-extrusion-color':A?'#e9e6e0':'#d9d3c7','fill-extrusion-height':['coalesce',['get','render_height'],8],'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':A?.45:.85}},A?'glow':'rtc')}catch(e){}
-  if(A){const cam=m.cameraForBounds(bb,{padding:{top:70,bottom:30,left:40,right:40},bearing:-12});m.jumpTo({center:cam.center,zoom:cam.zoom+.15,bearing:-12,pitch:52})}
+});
+if(A){const cam=m.cameraForBounds(bb,{padding:{top:70,bottom:30,left:40,right:40},bearing:-12});m.jumpTo({center:cam.center,zoom:cam.zoom+.15,bearing:-12,pitch:52})}
   else{const z=m.getZoom()-1+.2;m.jumpTo({center:bb.getCenter(),zoom:z,pitch:62,bearing:-25})}
-  setTimeout(()=>document.body.dataset.ready=1,6000)});
 }
 </script></body></html>
