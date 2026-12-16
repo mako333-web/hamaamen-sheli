@@ -23,7 +23,7 @@ h2{margin:0 0 4px;font-size:17px}.note{color:#9fb0ad;font-size:13px;margin:0}
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script>
 {
-const A=new URLSearchParams(location.search).get('v')==='after';
+const A=/after/.test(location.search+location.hash+location.pathname);
 const box=document.getElementById('box');box.style.height=(A?360:260)+'px';
 if(A){const b=document.createElement('button');b.className='fs';b.setAttribute('aria-label','מסך מלא');b.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';box.appendChild(b)}
 // waypoints along the Tel Aviv seafront promenade (sample route)
