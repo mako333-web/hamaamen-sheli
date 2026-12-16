@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D route map demo</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<style>
+body{margin:0;background:#0e1214;color:#eef2f0;font:15px/1.4 Rubik,system-ui,sans-serif}
+.card{margin:12px;padding:12px;background:#161c1f;border-radius:18px}
+h2{margin:0 0 4px;font-size:17px}.note{color:#9fb0ad;font-size:13px;margin:0}
+.box{position:relative;border-radius:14px;overflow:hidden;margin-top:10px;background:#dfe6df}
+.tag{position:absolute;top:10px;left:10px;z-index:3;min-height:36px;padding:7px 13px;border:0;border-radius:20px;background:#0b3b3c;color:#d4f24a;font:700 14px Rubik,system-ui;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.fs{position:absolute;top:10px;right:10px;z-index:3;width:38px;height:38px;border:0;border-radius:50%;background:#fff;color:#0b3b3c;box-shadow:0 2px 8px rgba(0,0,0,.35);display:grid;place-items:center}
+.pin{padding:4px 9px;border-radius:12px;font:700 12px Rubik,system-ui;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.45);border:2px solid #fff;white-space:nowrap}
+.pin.s{background:#1f8a4c}.pin.f{background:#111}
+.km{width:20px;height:20px;border-radius:50%;background:#fff;color:#0b3b3c;font:700 11px/20px Rubik,system-ui;text-align:center;border:2px solid #0b3b3c;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.lgd{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:8px;font-size:12px;color:#cfd8d6}.lgd i{display:inline-block;width:14px;height:5px;border-radius:3px;margin-inline-end:5px;vertical-align:middle}
+.maplibregl-ctrl-attrib{font-size:9px}
+</style></head><body>
+<div class="card"><h2>המסלול</h2><p class="note">אינטרוולים · 5.2 ק״מ · מסלול לדוגמה</p>
+<div class="box" id="box"><button class="tag" id="tg">דו־ממד</button><div id="m" style="position:absolute;inset:0"></div></div>
+<div class="lgd"><span>מהיר</span><span><i style="background:#c62828"></i>עד 4:40</span><span><i style="background:#ef7d1a"></i>4:40–5:10</span><span><i style="background:#e6c229"></i>5:10–5:40</span><span><i style="background:#3d9be0"></i>5:40–6:10</span><span><i style="background:#2e3fa0"></i>6:10 ומעלה</span><span>איטי</span><span><i style="background:#9aa0a6"></i>הליכה / מנוחה</span></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script>
+{
+const A=new URLSearchParams(location.search).get('v')==='after';
+const box=document.getElementById('box');box.style.height=(A?360:260)+'px';
+if(A){const b=document.createElement('button');b.className='fs';b.setAttribute('aria-label','מסך מלא');b.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';box.appendChild(b)}
+// waypoints along the Tel Aviv seafront promenade (sample route)
+const WP=[[32.0538,34.7536],[32.0571,34.7563],[32.0609,34.7590],[32.0650,34.7606],[32.0690,34.7618],[32.0730,34.7631],[32.0772,34.7646],[32.0812,34.7660],[32.0851,34.7674],[32.0889,34.7690],[32.0925,34.7708],[32.0958,34.7722],[32.0990,34.7736]];
+const R=Math.PI/180,hav=(a,b)=>{const x=Math.sin((b[0]-a[0])*R/2)**2+Math.cos(a[0]*R)*Math.cos(b[0]*R)*Math.sin((b[1]-a[1])*R/2)**2;return 12742e3*Math.asin(Math.sqrt(x))};
+// Catmull-Rom smoothing, then points every ~12 m with cumulative distance
+let P=[];for(let i=0;i<WP.length-1;i++){const p0=WP[Math.max(0,i-1)],p1=WP[i],p2=WP[i+1],p3=WP[Math.min(WP.length-1,i+2)];for(let t=0;t<1;t+=.1){const t2=t*t,t3=t2*t,f=(a,b,c,d)=>.5*(2*b+(-a+c)*t+(2*a-5*b+4*c-d)*t2+(-a+3*b-3*c+d)*t3);P.push([f(p0[0],p1[0],p2[0],p3[0]),f(p0[1],p1[1],p2[1],p3[1])])}}P.push(WP[WP.length-1]);
+let d=0;const pts=P.map((p,i)=>{if(i)d+=hav(P[i-1],p);return [p[0],p[1],d]});const TOT=d;
+// segments: warm-up (slow, blue), 6 x (fast 300 m / walk 200 m), cool-down walk
+const col=m=>{if(m<1300)return m<200?'#9aa0a6':'#3d9be0';const k=m-1300;if(k<3000){const r=k%500;if(r<300){const j=Math.floor(k/500);return ['#c62828','#c62828','#ef7d1a','#c62828','#ef7d1a','#ef7d1a'][j]}return '#9aa0a6'}return '#9aa0a6'};
+const G=[];for(let i=1;i<pts.length;i++){const c=col(pts[i][2]),l=G[G.length-1];if(l&&l.c===c)l.p.push(pts[i]);else G.push({c,p:[pts[i-1],pts[i]]})}
+const F=G.map(g=>({type:'Feature',properties:{c:g.c,r:g.c==='#9aa0a6'?1:0},geometry:{type:'LineString',coordinates:g.p.map(p=>[p[1],p[0]])}}));
+const ALL={type:'Feature',properties:{},geometry:{type:'LineString',coordinates:pts.map(p=>[p[1],p[0]])}};
+const pt=(p,k)=>({type:'Feature',properties:{k},geometry:{type:'Point',coordinates:[p[1],p[0]]}});
+const T='https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
+const bb=new maplibregl.LngLatBounds();pts.forEach(p=>bb.extend([p[1],p[0]]));
+const W=(a,b)=>['interpolate',['linear'],['zoom'],12,a,16,b];
+const layers=A?[
+  {id:'osm',type:'raster',source:'osm',paint:{'raster-saturation':-.75,'raster-brightness-max':.92,'raster-contrast':-.1}},
+  {id:'glow',type:'line',source:'all',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#ffffff','line-width':W(10,20),'line-blur':3,'line-opacity':.9}},
+  {id:'rtc',type:'line',source:'rt',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#0b2224','line-width':W(7,13)}},
+  {id:'rt',type:'line',source:'rt',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':['get','c'],'line-width':W(4.5,9)}},
+  {id:'arr',type:'symbol',source:'all',layout:{'symbol-placement':'line','symbol-spacing':90,'icon-image':'arr','icon-size':W(.45,.75),'icon-allow-overlap':true,'icon-rotation-alignment':'map','icon-pitch-alignment':'map'}}
+]:[
+  {id:'osm',type:'raster',source:'osm'},
+  {id:'rtc',type:'line',source:'rt',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#0b3b3c','line-width':8,'line-opacity':.85}},
+  {id:'rt',type:'line',source:'rt',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':['get','c'],'line-width':5}},
+  {id:'pt',type:'circle',source:'pt',paint:{'circle-radius':7,'circle-color':['match',['get','k'],0,'#ffffff','#d4f24a'],'circle-stroke-color':'#0b3b3c','circle-stroke-width':3}}];
+const m=new maplibregl.Map({container:'m',attributionControl:{compact:true},bounds:bb,fitBoundsOptions:{padding:A?40:10},maxPitch:75,fadeDuration:0,preserveDrawingBuffer:true,
+  style:{version:8,sources:{osm:{type:'raster',tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],tileSize:256,maxzoom:19,attribution:'© OpenStreetMap'},
+    dem:{type:'raster-dem',tiles:[T],encoding:'terrarium',tileSize:256,maxzoom:14,attribution:'AWS Terrain Tiles'},
+    rt:{type:'geojson',data:{type:'FeatureCollection',features:F}},all:{type:'geojson',data:ALL},pt:{type:'geojson',data:{type:'FeatureCollection',features:[pt(pts[0],0),pt(pts[pts.length-1],1)]}}},
+   terrain:{source:'dem',exaggeration:1.5},sky:{'sky-color':'#9cc7e6','horizon-color':'#e8eef0','sky-horizon-blend':.6},layers}});
+if(A){const c=document.createElement('canvas');c.width=c.height=40;const x=c.getContext('2d');x.fillStyle='#ffffff';x.strokeStyle='#0b2224';x.lineWidth=3;x.lineJoin='round';x.beginPath();x.moveTo(12,8);x.lineTo(30,20);x.lineTo(12,32);x.lineTo(17,20);x.closePath();x.fill();x.stroke();
+  m.addImage('arr',{width:40,height:40,data:x.getImageData(0,0,40,40).data});
+  const mk=(h,cls,ll,an)=>{const e=document.createElement('div');e.className=cls;e.textContent=h;new maplibregl.Marker({element:e,anchor:an||'bottom',offset:an?[0,0]:[0,-6]}).setLngLat(ll).addTo(m)};
+  for(let k=1;k*1000<TOT;k++){const q=pts.find(p=>p[2]>=k*1000);mk(String(k),'km',[q[1],q[0]],'center')}
+  mk('התחלה','pin s',[pts[0][1],pts[0][0]]);mk('סיום','pin f',[pts[pts.length-1][1],pts[pts.length-1][0]])}
+m.on('error',()=>{});
+m.on('load',()=>{try{m.addSource('ofm',{type:'vector',url:'https://tiles.openfreemap.org/planet',attribution:'OpenFreeMap'});
+  m.addLayer({id:'bld',type:'fill-extrusion',source:'ofm','source-layer':'building',minzoom:14,paint:{'fill-extrusion-color':A?'#e9e6e0':'#d9d3c7','fill-extrusion-height':['coalesce',['get','render_height'],8],'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':A?.45:.85}},A?'glow':'rtc')}catch(e){}
+  if(A){const cam=m.cameraForBounds(bb,{padding:{top:70,bottom:30,left:40,right:40},bearing:-12});m.jumpTo({center:cam.center,zoom:cam.zoom+.15,bearing:-12,pitch:52})}
+  else{const z=m.getZoom()-1+.2;m.jumpTo({center:bb.getCenter(),zoom:z,pitch:62,bearing:-25})}
+  setTimeout(()=>document.body.dataset.ready=1,6000)});
+}
+</script></body></html>
