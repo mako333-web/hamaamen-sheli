@@ -19,6 +19,7 @@ h2{margin:0 0 4px;font-size:17px}.note{color:#9fb0ad;font-size:13px;margin:0}
 <div class="box" id="box"><button class="tag" id="tg">דו־ממד</button><div id="m" style="position:absolute;inset:0"></div></div>
 <div class="lgd"><span>מהיר</span><span><i style="background:#c62828"></i>עד 4:40</span><span><i style="background:#ef7d1a"></i>4:40–5:10</span><span><i style="background:#e6c229"></i>5:10–5:40</span><span><i style="background:#3d9be0"></i>5:40–6:10</span><span><i style="background:#2e3fa0"></i>6:10 ומעלה</span><span>איטי</span><span><i style="background:#9aa0a6"></i>הליכה / מנוחה</span></div>
 </div>
+<p id="dbg" class="note"></p><script>window.onerror=(m)=>{document.getElementById("dbg").textContent+=" ERR "+m};{const c=document.createElement("canvas");document.getElementById("dbg").textContent="webgl:"+!!(c.getContext("webgl2")||c.getContext("webgl"))}</script>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script>
 {
@@ -61,7 +62,7 @@ if(A){const c=document.createElement('canvas');c.width=c.height=40;const x=c.get
   const mk=(h,cls,ll,an)=>{const e=document.createElement('div');e.className=cls;e.textContent=h;new maplibregl.Marker({element:e,anchor:an||'bottom',offset:an?[0,0]:[0,-6]}).setLngLat(ll).addTo(m)};
   for(let k=1;k*1000<TOT;k++){const q=pts.find(p=>p[2]>=k*1000);mk(String(k),'km',[q[1],q[0]],'center')}
   mk('התחלה','pin s',[pts[0][1],pts[0][0]]);mk('סיום','pin f',[pts[pts.length-1][1],pts[pts.length-1][0]])}
-m.on('error',()=>{});
+m.on('error',e=>{document.getElementById('dbg').textContent+=' E:'+(e.error&&e.error.message||'').slice(0,80)});
 m.on('load',()=>{try{m.addSource('ofm',{type:'vector',url:'https://tiles.openfreemap.org/planet',attribution:'OpenFreeMap'});
   m.addLayer({id:'bld',type:'fill-extrusion',source:'ofm','source-layer':'building',minzoom:14,paint:{'fill-extrusion-color':A?'#e9e6e0':'#d9d3c7','fill-extrusion-height':['coalesce',['get','render_height'],8],'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':A?.45:.85}},A?'glow':'rtc')}catch(e){}
   if(A){const cam=m.cameraForBounds(bb,{padding:{top:70,bottom:30,left:40,right:40},bearing:-12});m.jumpTo({center:cam.center,zoom:cam.zoom+.15,bearing:-12,pitch:52})}
