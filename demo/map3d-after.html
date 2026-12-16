@@ -42,7 +42,7 @@ const T='https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png
 const bb=new maplibregl.LngLatBounds();pts.forEach(p=>bb.extend([p[1],p[0]]));
 const W=(a,b)=>['interpolate',['linear'],['zoom'],12,a,16,b];
 const layers=A?[
-  {id:'osm',type:'raster',source:'osm',paint:{'raster-saturation':-.75,'raster-brightness-max':.92,'raster-contrast':-.1}},
+  {id:'osm',type:'raster',source:'osm',paint:{'raster-saturation':-.75,'raster-brightness-max':.92}},
   {id:'glow',type:'line',source:'all',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#ffffff','line-width':W(10,20),'line-blur':3,'line-opacity':.9}},
   {id:'rtc',type:'line',source:'rt',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#0b2224','line-width':W(7,13)}},
   {id:'rt',type:'line',source:'rt',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':['get','c'],'line-width':W(4.5,9)}},
@@ -58,7 +58,7 @@ const m=new maplibregl.Map({container:'m',attributionControl:{compact:true},boun
     rt:{type:'geojson',data:{type:'FeatureCollection',features:F}},all:{type:'geojson',data:ALL},pt:{type:'geojson',data:{type:'FeatureCollection',features:[pt(pts[0],0),pt(pts[pts.length-1],1)]}}},
    terrain:{source:'dem',exaggeration:1.5},sky:{'sky-color':'#9cc7e6','horizon-color':'#e8eef0','sky-horizon-blend':.6},layers}});
 if(A){const c=document.createElement('canvas');c.width=c.height=40;const x=c.getContext('2d');x.fillStyle='#ffffff';x.strokeStyle='#0b2224';x.lineWidth=3;x.lineJoin='round';x.beginPath();x.moveTo(12,8);x.lineTo(30,20);x.lineTo(12,32);x.lineTo(17,20);x.closePath();x.fill();x.stroke();
-  m.addImage('arr',{width:40,height:40,data:x.getImageData(0,0,40,40).data});
+  const im={width:40,height:40,data:x.getImageData(0,0,40,40).data};m.on('styleimagemissing',e=>{if(e.id==='arr'&&!m.hasImage('arr'))m.addImage('arr',im)});
   const mk=(h,cls,ll,an)=>{const e=document.createElement('div');e.className=cls;e.textContent=h;new maplibregl.Marker({element:e,anchor:an||'bottom',offset:an?[0,0]:[0,-6]}).setLngLat(ll).addTo(m)};
   for(let k=1;k*1000<TOT;k++){const q=pts.find(p=>p[2]>=k*1000);mk(String(k),'km',[q[1],q[0]],'center')}
   mk('התחלה','pin s',[pts[0][1],pts[0][0]]);mk('סיום','pin f',[pts[pts.length-1][1],pts[pts.length-1][0]])}
@@ -66,7 +66,7 @@ m.on('error',e=>{document.getElementById('dbg').textContent+=' E:'+(e.error&&e.e
 m.on('load',()=>{try{m.addSource('ofm',{type:'vector',url:'https://tiles.openfreemap.org/planet',attribution:'OpenFreeMap'});
   m.addLayer({id:'bld',type:'fill-extrusion',source:'ofm','source-layer':'building',minzoom:14,paint:{'fill-extrusion-color':A?'#e9e6e0':'#d9d3c7','fill-extrusion-height':['coalesce',['get','render_height'],8],'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':A?.45:.85}},A?'glow':'rtc')}catch(e){}
 });
-if(A){const cam=m.cameraForBounds(bb,{padding:{top:70,bottom:30,left:40,right:40},bearing:-12});m.jumpTo({center:cam.center,zoom:cam.zoom+.15,bearing:-12,pitch:52})}
+if(A){const cam=m.cameraForBounds(bb,{padding:{top:60,bottom:40,left:30,right:30}});window.M=m;m.jumpTo({center:cam.center,zoom:cam.zoom+.55,bearing:-28,pitch:55})}
   else{const z=m.getZoom()-1+.2;m.jumpTo({center:bb.getCenter(),zoom:z,pitch:62,bearing:-25})}
 }
 </script></body></html>
