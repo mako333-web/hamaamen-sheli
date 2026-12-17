@@ -1897,7 +1897,8 @@ const voOn=()=>S.P.vo!==0&&('speechSynthesis' in window||VC.ok);
 const runQuiet=()=>!!(w&&w.k==='run'&&(w.D||[]).some(c=>c.km));
 const VC={b:{},ok:0,ld:0},VQ=[];let vBusy=0,vSrc=null,vEnd=0;
 // הכרזות מעבר בין קטעים בריצה: sWarm חימום, sFast ריצה מהירה, sTempo טמפו, sJog ריצה קלה, sWalk הליכה, sCool הליכה לשחרור, sStr האצה, sRun ריצה, sRep חזרה, sOf מתוך, sLast חזרה אחרונה, sMin1 דקה, sMins דקות, sSecs שניות
-const SKEYS=['sWarm','sFast','sTempo','sJog','sWalk','sCool','sStr','sRun','sRep','sOf','sLast','sMin1','sMins','sSecs'];
+// sStart תחילת ריצה, avg ממוצע, total סך הכול, point נקודה, seg קטע
+const SKEYS=['sWarm','sFast','sTempo','sJog','sWalk','sCool','sStr','sRun','sRep','sOf','sLast','sMin1','sMins','sSecs','sStart','avg','total','point','seg'];
 const VKEYS=['half','ten','go','goT','km','pace','fast','slow','up','down','ok',...Array.from({length:60},(_,i)=>'n'+i),...SKEYS];
 /* טעינת ההקלטות. נשמר גם העותק הגולמי, כדי לפענח מחדש כשנוצר מנגנון שמע חדש (אחרי שיחה/נעילה),
    ואם הטעינה נכשלה (רשת חלשה בתחילת ריצה) מנסים שוב עד 3 פעמים */
@@ -1944,14 +1945,24 @@ setInterval(vPump,250);
 function speak(t,force,km,parts,ttl,soft){if(!voOn()||QUIET||intr()||(runQuiet()&&!km)||(!force&&document.hidden))return;
   VQ.push({t,force,soft,parts:parts&&parts.length?parts:null,at:Date.now(),exp:Date.now()+(ttl||20)*1000});vPump()}
 /* הכרזת מעבר בריצה: מה מתחיל עכשיו, איזו חזרה וכמה זמן. למשל "ריצה מהירה, חזרה 3 מתוך 6, דקה" או "הליכה, דקה" */
-const SK={warm:['sWarm','חימום, ריצה קלה מאוד'],fast:['sFast','ריצה מהירה'],tempo:['sTempo','טמפו'],jog:['sJog','ריצה קלה'],walk:['sWalk','הליכה'],cool:['sCool','הליכה לשחרור. כל הכבוד'],str:['sStr','האצה'],run:['sRun','ריצה']};
-function segKind(){const c=cur(),s=st(),n=c.name||'';if(w.ph==='rest')return c.rj?'jog':'walk';if(s.i===0)return /הליכה/.test(n)?'walk':'warm';if(s.i===w.D.length-1)return 'cool';
+const SK={long:['sStart','תחילת ריצה'],warm:['sWarm','חימום, ריצה קלה מאוד'],fast:['sFast','ריצה מהירה'],tempo:['sTempo','טמפו'],jog:['sJog','ריצה קלה'],walk:['sWalk','הליכה'],cool:['sCool','הליכה לשחרור. כל הכבוד'],str:['sStr','האצה'],run:['sRun','ריצה']};
+function segKind(){const c=cur(),s=st(),n=c.name||'';if(w.ph==='rest')return c.rj?'jog':'walk';if(s.i===0)return /הליכה/.test(n)?'walk':'warm';if(s.i===w.D.length-1)return 'cool';if(c.km)return 'long';
   if(/האצ/.test(n))return 'str';if(/טמפו/.test(n))return 'tempo';if(c.pc)return 'fast';if(/ריצה קלה/.test(n))return 'jog';return /הליכה/.test(n)?'walk':'run'}
 function durParts(x){if(x>=60&&x%60===0){const m=x/60;return m===1?[['sMin1'],'דקה']:numP(m)?[[...numP(m),'sMins'],m+' דקות']:[[],'']}return x<60&&numP(x)?[[...numP(x),'sSecs'],x+' שניות']:[[],'']}
 function segCue(){if(!w||w.k!=='run'||w.ph==='done'||w.ask)return;const c=cur(),s=st(),k=segKind(),K=SK[k],P=[K[0]];let T=K[1];
   if(w.ph==='work'&&c.set>1&&k!=='walk'){if(s.s===c.set){P.push('sLast');T+=', חזרה אחרונה'}else if(numP(s.s)&&numP(c.set)){P.push('sRep',...numP(s.s),'sOf',...numP(c.set));T+=', חזרה '+s.s+' מתוך '+c.set}}
   if(!c.km||w.ph==='rest'){const [dp,dt]=durParts(w.tt);if(dp.length&&k!=='cool'){P.push(...dp);T+=', '+dt}}
-  speak(T,0,1,P,6,1)}
+  speak(T,0,1,P,6,1);if(k==='cool')runSum()}
+/* סיכום קולי בתחילת ההליכה בסוף (לפי בקשת maor, 17.12):
+   ריצה ארוכה: סך הכול ק״מ וקצב לכל ק״מ. טמפו: מרחק וקצב לכל קטע טמפו. ריצה קלה וריצה־הליכה: סך הכול ק״מ וקצב ממוצע. אינטרוולים: בלי סיכום */
+function distParts(m){const x=Math.round(m/100)/10,a=Math.floor(x),b=Math.round((x-a)*10);if(!numP(a))return null;return [[...numP(a),...(b?['point',...numP(b)]:[])],b?a+'.'+b:String(a)]}
+function runSum(){const g=w&&w.g,ty=w&&w.rty;if(!g||g.st==='no'||g.st==='deny'||g.d<300||ty==='I')return;gSegEnd();g.sq=null;
+  const td=distParts(g.d);if(!td)return;let P=['total',...td[0],'km'],T='סך הכול '+td[1]+' קילומטר';
+  if(ty==='L'){(g.spl||[]).forEach((x,i)=>{if(numP(i+1)){P.push('km',...numP(i+1),...paceParts(x));T+='. קילומטר '+(i+1)+': '+pcSay(x)}})}
+  else if(ty==='T'){(g.sg||[]).filter(x=>!x[2]&&(w.D[x[0]]||{}).pc&&x[4]>=100).forEach((x,j)=>{const d=distParts(x[4]);if(!d||!numP(j+1))return;
+    P.push('seg',...numP(j+1),...d[0],'km',...paceParts(x[3]/(x[4]/1000)));T+='. קטע '+(j+1)+': '+d[1]+' קילומטר, קצב '+pcSay(x[3]/(x[4]/1000))})}
+  else{const a=gAvg();if(a){P.push('pace','avg',...paceParts(a).slice(1));T+='. קצב ממוצע '+pcSay(a)}}
+  speak(T,0,1,P,90,1)}
 /* בדיקת הקראה מההגדרות: משמיעה "חצי מהזמן עבר" ומראה מה עובד בטלפון */
 function vTest(){try{audioMode();if(!ctx){ctx=new(window.AudioContext||window.webkitAudioContext)();watchCtx(ctx)}ctx.resume&&ctx.resume()}catch(e){}vUnl();vLoad();
   const e=$('vtst');if(e)e.textContent='בודק…';let n=0;const go=()=>{if(!VC.done&&n++<20)return setTimeout(go,250);const a=asess();
@@ -2008,8 +2019,10 @@ function gPos(p){const g=w&&w.g;if(!g||w.ph==='done'||w.ask)return;const c=p.coo
   g.sp.push([g.d,t]);while(g.sp.length>2&&t-g.sp[0][1]>30000)g.sp.shift();
   const lr=g.r[g.r.length-1];if(!lr||hav(lr,pt)>=12)g.r.push(gPt(pt));
   const k=Math.floor(g.d/1000);if(k>g.k){const s=(t-g.kt)/1000,inS=g.kt>=(g.ts0||0);g.k=k;g.kt=t;g.spl.push(Math.round(s));g.pc0=g.d;g.pt0=t;
-    const c2=cur(),tg=inS&&w.ph==='work'&&c2.pc||0,df=tg?s-tg:0,tx='קילומטר '+k+'. הקילומטר האחרון: '+pcSay(s)+(tg&&Math.abs(df)>10?(df<0?'. מהר מהיעד':'. איטי מהיעד'):''),
-      cl=numP(k)&&['km',...numP(k),...paceParts(s),...(tg&&Math.abs(df)>10?[df<0?'fast':'slow']:[])];
+    // ריצה ארוכה וריצה־הליכה: גם הקצב הממוצע מתחילת הריצה (קטעי הריצה בלבד)
+    const c2=cur(),tg=inS&&w.ph==='work'&&c2.pc||0,df=tg?s-tg:0,av=(w.rty==='L'||w.rty==='B')&&gAvg(),
+      tx='קילומטר '+k+'. הקילומטר האחרון: '+pcSay(s)+(av?'. ממוצע: '+pcSay(av):'')+(tg&&Math.abs(df)>10?(df<0?'. מהר מהיעד':'. איטי מהיעד'):''),
+      cl=numP(k)&&['km',...numP(k),...paceParts(s),...(av?['avg',...paceParts(av).slice(1)]:[]),...(tg&&Math.abs(df)>10?[df<0?'fast':'slow']:[])];
     // לא מדברים על הצפצופים של סוף הקטע: ההכרזה מחכה עד שהם נגמרים
     if(w.rty==='I'){}else if(gSay()){g.hold=t+6000;speak(tx,0,1,cl,25)}else g.kq=[tx,t,cl]}
   else gPace(t);
