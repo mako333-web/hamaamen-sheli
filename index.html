@@ -1,4 +1,4 @@
-<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>#gsw{position:fixed;top:0;z-index:60;width:44px;height:44px;margin-top:-22px;border-radius:50%;background:var(--sf2,#123233);color:var(--ink,#fff);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(0,0,0,.35);pointer-events:none;opacity:0;transition:background .12s,color .12s}#gsw.on{background:var(--ac,#d4f24a);color:var(--acx,#0b3b3c)}#gsw svg{width:22px;height:22px}html[dir=ltr] #gsw svg{transform:scaleX(-1)}html,body,button,a,input,select,textarea,label,summary,[onclick]{touch-action:manipulation}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>#gsl{position:fixed;inset:0;z-index:1000;overflow:hidden;pointer-events:none}#gsl .gslD{position:absolute;inset:0;background:#000}#gsl .gslP{position:absolute;inset:0;overflow:hidden;will-change:transform;box-shadow:0 0 24px rgba(0,0,0,.35)}#gsl .gslP>div{position:absolute;inset:0 0 auto 0}html,body,button,a,input,select,textarea,label,summary,[onclick]{touch-action:manipulation}:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>MY HOME GYM COACH</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#071a1b">
@@ -1376,16 +1376,29 @@ function gWB(){return gOn()?`<button class="gwb" onclick="gGo()" aria-label="ש�
 // באמצע אימון: האימון ממשיך ברקע, ושמירת האימון נשארת פעילה
 function inW(){return S.v==='work'||(S.v==='guy'&&S.gFrom==='work'&&w&&w.ph!=='done')}
 function gBack(){go(S.gFrom==='work'&&w&&w.ph!=='done'?'work':(S.gFrom&&S.gFrom!=='guy'?S.gFrom:'home'))}
-/* Edge swipe to leave the Guy chat: from the start edge (right in RTL, left in LTR) inward = back to the previous screen */
-(function(){const EDGE=28,GO=72;let t=null,b=null;
+/* Edge swipe to leave the Guy chat, like a browser "back" swipe: the chat follows the finger and slides away, revealing the previous screen under it.
+   Start edge: right in RTL (Hebrew), left in LTR languages. Release past ~35% of the width (or a quick flick) = back; otherwise it slides back. */
+(function(){const EDGE=28;let t=null,L=null;
 const rtl=()=>(document.documentElement.getAttribute('dir')||getComputedStyle(document.documentElement).direction)!=='ltr';
-const bub=()=>{if(!b){b=document.createElement('div');b.id='gsw';b.setAttribute('aria-hidden','true');b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';document.body.appendChild(b)}return b};
-const hide=()=>{if(b){b.style.opacity=0;b.classList.remove('on')}};
-const show=(x,y,d)=>{const e=bub(),r=t.r,p=Math.min(d,GO*1.4),off=-44+Math.min(p,GO)*0.9;e.style.top=y+'px';e.style.left=r?'auto':off+'px';e.style.right=r?off+'px':'auto';e.style.opacity=Math.min(1,p/30);e.classList.toggle('on',d>=GO)};
-document.addEventListener('touchstart',ev=>{t=null;if(S.v!=='guy'||ev.touches.length!==1)return;const p=ev.touches[0],r=rtl(),W=document.documentElement.clientWidth;if(r?p.clientX<W-EDGE:p.clientX>EDGE)return;t={r,x:p.clientX,y:p.clientY,h:0}},{passive:true});
-document.addEventListener('touchmove',ev=>{if(!t)return;const p=ev.touches[0],d=(t.r?t.x-p.clientX:p.clientX-t.x),dy=Math.abs(p.clientY-t.y);if(!t.h){if(dy>12&&dy>d){t=null;hide();return}if(d<8)return;t.h=1}if(ev.cancelable)ev.preventDefault();t.d=d;show(p.clientX,p.clientY,d)},{passive:false});
-const end=()=>{if(!t)return;const ok=t.h&&t.d>=GO;t=null;hide();if(ok&&S.v==='guy'){try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}gBack()}};
-document.addEventListener('touchend',end,{passive:true});document.addEventListener('touchcancel',()=>{t=null;hide()},{passive:true});})();
+const W=()=>document.documentElement.clientWidth;
+function open(){const app=$('app'),y=window.scrollY,ta=document.querySelector('[data-f="gt"]'),bg=getComputedStyle(document.body).backgroundColor;
+ const o=document.createElement('div');o.id='gsl';o.setAttribute('aria-hidden','true');o.innerHTML='<div class="gslD"></div><div class="gslP"><div></div></div>';
+ const pg=o.querySelector('.gslP'),in_=pg.firstChild,c=app.cloneNode(true);/* ids kept so #app CSS still applies; the live #app comes first in the page, so lookups still find it */
+ if(ta){const ct=c.querySelector('[data-f="gt"]');if(ct)ct.value=ta.value}
+ pg.style.background=bg&&bg!=='rgba(0, 0, 0, 0)'?bg:'#fff';in_.style.top=(-y)+'px';in_.appendChild(c);document.body.appendChild(o);
+ const oa=app.querySelectorAll('*'),ca=c.querySelectorAll('*');oa.forEach((e,i)=>{const cs=getComputedStyle(e).position;if((cs==='sticky'||cs==='fixed')&&ca[i]){const d=e.getBoundingClientRect().top-ca[i].getBoundingClientRect().top;if(Math.abs(d)>.5)ca[i].style.transform=`translateY(${d}px)`}});
+ L={o,pg,dim:o.querySelector('.gslD'),y,txt:ta?ta.value:''};
+ if(ta)ta.blur();gBack()}
+function pos(l,d,an){const w=W(),x=Math.max(0,Math.min(d,w));l.pg.style.transition=l.dim.style.transition=an?'transform .22s ease-out,opacity .22s ease-out':'none';l.pg.style.transform=`translateX(${l.r?-x:x}px)`;l.dim.style.opacity=(0.25*(1-x/w)).toFixed(3)}
+function close(back){const l=L;L=null;if(!l)return;
+ if(back){pos(l,W(),1);setTimeout(()=>l.o.remove(),240);try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}return}
+ pos(l,0,1);setTimeout(()=>{go('guy');const ta=document.querySelector('[data-f="gt"]');if(ta)ta.value=l.txt;window.scrollTo(0,l.y);l.o.remove()},240)}
+document.addEventListener('touchstart',ev=>{t=null;if(S.v!=='guy'||L||ev.touches.length!==1)return;const p=ev.touches[0],r=rtl();if(r?p.clientX<W()-EDGE:p.clientX>EDGE)return;t={r,x:p.clientX,y:p.clientY,h:0,d:0,ts:ev.timeStamp,v:0}},{passive:true});
+document.addEventListener('touchmove',ev=>{if(!t)return;const p=ev.touches[0],d=(t.r?t.x-p.clientX:p.clientX-t.x),dy=Math.abs(p.clientY-t.y);
+ if(!t.h){if(dy>12&&dy>d){t=null;return}if(d<8)return;t.h=1;open();L.r=t.r}
+ if(ev.cancelable)ev.preventDefault();const dt=Math.max(1,ev.timeStamp-t.ts);t.v=(d-t.d)/dt;t.d=d;t.ts=ev.timeStamp;pos(L,d,0)},{passive:false});
+const end=c=>{if(!t)return;const tt=t;t=null;if(!tt.h||!L)return;const back=!c&&(tt.d>W()*0.35||(tt.v>0.45&&tt.d>30));close(back)};
+document.addEventListener('touchend',()=>end(0),{passive:true});document.addEventListener('touchcancel',()=>end(1),{passive:true});})();
 function gToday(){const t0=new Date(),k=dk(t0),j=t0.getDay(),fit=S.cal.fit||[];
   if(!fit.includes(j)||(S.off||{})[k]||S.log.some(l=>l.k==='fit'&&l.dk===k))return{k,training:false};
   const P=plan(),fi=Math.max(0,fit.indexOf(j))%Math.max(1,P.length),mm=S.dm[k]||S.P.min||45,lc=S.lc[k]||S.P.loc||'home',L=plan(mm,lc,wkMA(k),{d:fi,m:(S.sw||{})[k]})[fi]||[];
