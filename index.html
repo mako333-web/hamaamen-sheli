@@ -3478,6 +3478,9 @@ async function fbGo(){const A=S.au;A.busy=1;A.err='';R();
   try{const f=await fbInit(),pv=new firebase.auth.GoogleAuthProvider();FBST=A.st?1:0;
     try{const P=firebase.auth.Auth.Persistence;await f.auth.setPersistence(FBST?P.LOCAL:P.SESSION)}catch(e){}
     fbListen(f);
+    // באפליקציה שעל מסך הבית (אייפון) החלון הקופץ נתקע: עוברים ל-Google בדף עצמו
+    if(GRD())return gaGo();
+    gaStuck();
     try{await f.auth.signInWithPopup(pv)}catch(e){if(e&&/popup-blocked|operation-not-supported/.test(e.code||''))return f.auth.signInWithRedirect(pv);throw e}
   }catch(e){A.busy=0;const c=e&&e.code||'';A.err=/popup-closed|cancelled-popup/.test(c)?'':(/network/.test(c)||!c?'אין חיבור לשירות הכניסה. כדאי לבדוק את האינטרנט ולנסות שוב.':'הכניסה לא הצליחה. אפשר לנסות שוב.')+(c?' ('+c+')':'');R()}}
 async function fbUser(u){
@@ -3490,6 +3493,36 @@ async function fbUser(u){
     if(d&&d.s&&!inW()&&(first||(d.upd||0)>(S.u||0))){ldS(JSON.parse(d.s));try{localStorage.setItem('fit1',JSON.stringify(blob()))}catch(e){}}
     else if(!d||(S.u||0)>(d.upd||0))fbPush()}catch(e){}
   if(S.v==='auth'||(S.v==='wiz'&&S.setup))S.v=S.setup?(S.first?'equip':'home'):'wiz';R()}
+/* כניסה עם Google בהפניה של הדף עצמו, בלי חלון קופץ.
+   באפליקציה שעל מסך הבית באייפון החלון הקופץ של Firebase לא מחזיר תשובה, והכפתור נתקע על "מתחבר…".
+   כאן הדף עובר ל-Google, ו-Google מחזירה אותו לכתובת האפליקציה עם אסימון זיהוי (id_token) בסוף הכתובת.
+   את האסימון מוסרים ל-Firebase (signInWithCredential). הכל קורה בכתובת של האפליקציה, בלי אחסון של צד שלישי שאייפון חוסם.
+   דורש שהכתובת GRU תופיע ב-Google Cloud > APIs & Services > Credentials > Web client (auto created by Google Service) > Authorized redirect URIs */
+const GCID='786855519280-5f8se9fkcli25r1av30mng6bn6748am8.apps.googleusercontent.com';
+const GRU=location.origin+location.pathname.replace(/[^/]*$/,'');
+const GRD=()=>{try{return !!(navigator.standalone||matchMedia('(display-mode: standalone)').matches)}catch(e){return false}};
+const gaHex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');
+async function gaGo(){const n=gaHex(crypto.getRandomValues(new Uint8Array(16)));
+  try{localStorage.setItem('fit1gn',JSON.stringify({n,st:FBST,t:Date.now()}))}catch(e){}
+  location.href='https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams({client_id:GCID,redirect_uri:GRU,response_type:'id_token',scope:'openid email profile',nonce:gaHex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(n))),state:n,prompt:'select_account'})}
+// חזרה מ-Google: הכתובת מסתיימת ב-#id_token=… (או #error=…). מחזיר 1 אם הכניסה בטיפול
+function gaBack(){const h=location.hash;if(!/^#(.*&)?(id_token|error|state)=/.test(h))return 0;
+  const p=new URLSearchParams(h.slice(1)),A=S.au,t=p.get('id_token'),er=p.get('error');
+  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){location.hash=''}
+  let o=null;try{o=JSON.parse(localStorage.getItem('fit1gn')||'null');localStorage.removeItem('fit1gn')}catch(e){}
+  const bad=(c)=>{A.busy=0;A.err='הכניסה לא הצליחה. אפשר לנסות שוב.'+(c?' ('+c+')':'');try{TEL.err('google redirect: '+c)}catch(x){}R()};
+  if(!o||p.get('state')!==o.n||Date.now()-o.t>30*60e3){bad('state');return 0}
+  if(!t){if(/access_denied/.test(er||''))return 0;bad(er||'no token');return 0}
+  A.busy=1;FBST=o.st==null?1:(o.st?1:0);A.st=FBST;R();
+  fbInit().then(async f=>{const P=firebase.auth.Auth.Persistence;try{await f.auth.setPersistence(FBST?P.LOCAL:P.SESSION)}catch(e){}fbListen(f);
+    try{await f.auth.signInWithCredential(firebase.auth.GoogleAuthProvider.credential(t))}
+    catch(e){if(!/nonce/.test(e&&e.code||''))throw e;await f.auth.signInWithCredential(new firebase.auth.OAuthProvider('google.com').credential({idToken:t,rawNonce:o.n}))}})
+   .catch(e=>{const c=e&&e.code||'';if(/network/.test(c)||!c){A.busy=0;A.err='אין חיבור לשירות הכניסה. כדאי לבדוק את האינטרנט ולנסות שוב.'+(c?' ('+c+')':'');R()}else bad(c)});
+  return 1}
+// רשת ביטחון לחלון הקופץ: אם חזרו לאפליקציה והכניסה לא הסתיימה תוך כמה שניות, משחררים את הכפתור במקום להשאיר אותו תקוע
+function gaStuck(){const chk=()=>{if(document.visibilityState!=='visible')return;setTimeout(()=>{if(S.au.busy&&!AU.fb){S.au.busy=0;S.au.err='הכניסה לא הושלמה. אפשר לנסות שוב.';R()}},6000)};
+  const on=()=>{if(!S.au.busy){removeEventListener('focus',on);document.removeEventListener('visibilitychange',on);return}chk()};
+  setTimeout(()=>{addEventListener('focus',on);document.addEventListener('visibilitychange',on)},1500)}
 let FBL=0;function fbListen(f){if(FBL)return;FBL=1;f.auth.getRedirectResult().catch(()=>{S.au.err='הכניסה לא הצליחה. אפשר לנסות שוב.';R()});f.auth.onAuthStateChanged(fbUser)}
 function fbStart(){if(!AU.fb&&S.v!=='auth')return;fbInit().then(fbListen).catch(()=>{})}
 
@@ -3648,7 +3681,7 @@ function thL(){const t=S.P&&S.P.th;return t==='l'||(t!=='d'&&thQ.matches)}
 function thA(){const l=thL(),h=document.documentElement,P=S.P||{};h.classList.toggle('lt',l);h.classList.toggle('hc',!!P.hc);h.classList.toggle('rm',!!P.rm);const z=P.fs||1;if(document.body&&document.body.style.zoom!==String(z))document.body.style.zoom=z;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=l?'#0b3b3c':'#071a1b'}
 try{thQ.addEventListener('change',()=>{thA()})}catch(e){}
 function R(){thA();const fa=document.activeElement,fk=S.fx||(fa&&fa.dataset&&fa.dataset.f);S.fx=null;const y=window.scrollY,k=S.v+(S.v==='wiz'?':'+S.q:'')+(S.v==='work'&&w?':'+w.q+w.ph:'');let h;try{h=(!consOk()&&!['auth','legal','a11y','work'].includes(S.v)?consUI:({wiz,home,equip,set:settings,work,assess,auth,legal,a11y:a11yUI,guy:guyUI,pq:()=>pqUI(0),adm:admUI})[S.v]||home)()}catch(e){try{TEL.err('render '+S.v+': '+(e&&e.message),e&&e.stack)}catch(x){}h=crashUI()}$('app').innerHTML=nr(h);nav();try{f3mount()}catch(e){};try{whInit()}catch(e){};try{if(S.v==='home')pf3d()}catch(e){};wsave();window.scrollTo(0,k===lk?y:0);if(!fk&&lk!==null&&k!==lk){const h=document.querySelector('#app h1,#app [role=heading]');if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}}if(fk&&k===lk){const fe=document.querySelector(`[data-f="${fk}"]`);if(fe)fe.focus({preventScroll:true})}lk=k}
-wrestore();R();resume();try{TEL.setOn(S.P.an!==0);if(consOk())TEL.open(!!AU.u)}catch(e){}
+wrestore();R();if(!gaBack())resume();try{TEL.setOn(S.P.an!==0);if(consOk())TEL.open(!!AU.u)}catch(e){}
 /* PWA: התקנה למסך הבית ועבודה בלי אינטרנט. בודקים עדכון בכל פעם שחוזרים לאפליקציה */
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(r=>{document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{})})}
 </script>
