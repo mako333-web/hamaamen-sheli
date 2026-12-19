@@ -3519,6 +3519,11 @@ function gaBack(){const h=location.hash;if(!/^#(.*&)?(id_token|error|state)=/.te
     catch(e){if(!/nonce/.test(e&&e.code||''))throw e;await f.auth.signInWithCredential(new firebase.auth.OAuthProvider('google.com').credential({idToken:t,rawNonce:o.n}))}})
    .catch(e=>{const c=e&&e.code||'';if(/network/.test(c)||!c){A.busy=0;A.err='אין חיבור לשירות הכניסה. כדאי לבדוק את האינטרנט ולנסות שוב.'+(c?' ('+c+')':'');R()}else bad(c)});
   return 1}
+/* החלקת "אחורה" של אייפון באפליקציה שעל מסך הבית: נשארים בתוך האפליקציה.
+   אחרי כניסה עם Google, דפי Google נשארים בהיסטוריה, וההחלקה מקצה המסך החזירה אליהם.
+   מוסיפים רשומה משלנו להיסטוריה; כשההחלקה חוזרת ממנה, מחזירים אותה ומטפלים בזה כ"אחורה" בתוך האפליקציה (יציאה מהשיחה עם גיא) */
+function bkTrap(){try{if(!(history.state&&history.state.bk))history.pushState({bk:1},'',location.pathname+location.search)}catch(e){}}
+if(GRD()){addEventListener('popstate',e=>{if(e.state&&e.state.bk)return;if(/^#(next|done)$/.test(location.hash))return;bkTrap();if(S.v==='guy')gBack()});}
 // רשת ביטחון לחלון הקופץ: אם חזרו לאפליקציה והכניסה לא הסתיימה תוך כמה שניות, משחררים את הכפתור במקום להשאיר אותו תקוע
 function gaStuck(){const chk=()=>{if(document.visibilityState!=='visible')return;setTimeout(()=>{if(S.au.busy&&!AU.fb){S.au.busy=0;S.au.err='הכניסה לא הושלמה. אפשר לנסות שוב.';R()}},6000)};
   const on=()=>{if(!S.au.busy){removeEventListener('focus',on);document.removeEventListener('visibilitychange',on);return}chk()};
@@ -3681,7 +3686,7 @@ function thL(){const t=S.P&&S.P.th;return t==='l'||(t!=='d'&&thQ.matches)}
 function thA(){const l=thL(),h=document.documentElement,P=S.P||{};h.classList.toggle('lt',l);h.classList.toggle('hc',!!P.hc);h.classList.toggle('rm',!!P.rm);const z=P.fs||1;if(document.body&&document.body.style.zoom!==String(z))document.body.style.zoom=z;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=l?'#0b3b3c':'#071a1b'}
 try{thQ.addEventListener('change',()=>{thA()})}catch(e){}
 function R(){thA();const fa=document.activeElement,fk=S.fx||(fa&&fa.dataset&&fa.dataset.f);S.fx=null;const y=window.scrollY,k=S.v+(S.v==='wiz'?':'+S.q:'')+(S.v==='work'&&w?':'+w.q+w.ph:'');let h;try{h=(!consOk()&&!['auth','legal','a11y','work'].includes(S.v)?consUI:({wiz,home,equip,set:settings,work,assess,auth,legal,a11y:a11yUI,guy:guyUI,pq:()=>pqUI(0),adm:admUI})[S.v]||home)()}catch(e){try{TEL.err('render '+S.v+': '+(e&&e.message),e&&e.stack)}catch(x){}h=crashUI()}$('app').innerHTML=nr(h);nav();try{f3mount()}catch(e){};try{whInit()}catch(e){};try{if(S.v==='home')pf3d()}catch(e){};wsave();window.scrollTo(0,k===lk?y:0);if(!fk&&lk!==null&&k!==lk){const h=document.querySelector('#app h1,#app [role=heading]');if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}}if(fk&&k===lk){const fe=document.querySelector(`[data-f="${fk}"]`);if(fe)fe.focus({preventScroll:true})}lk=k}
-wrestore();R();if(!gaBack())resume();try{TEL.setOn(S.P.an!==0);if(consOk())TEL.open(!!AU.u)}catch(e){}
+wrestore();R();if(!gaBack())resume();if(GRD())bkTrap();try{TEL.setOn(S.P.an!==0);if(consOk())TEL.open(!!AU.u)}catch(e){}
 /* PWA: התקנה למסך הבית ועבודה בלי אינטרנט. בודקים עדכון בכל פעם שחוזרים לאפליקציה */
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(r=>{document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{})})}
 </script>
