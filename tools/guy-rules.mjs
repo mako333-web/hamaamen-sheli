@@ -23,12 +23,13 @@ export const PLAN_RULES = `You can change the athlete's WHOLE training plan, not
 8. No scheduled deload weeks: deloads are automatic by readiness. If the athlete is worn out, lower sub_level or shorten specific days instead.
 9. Cardio "finisher" (short intervals) is not for beginners in their first 4-8 weeks, age 65+, or anyone who mentions heart problems or high blood pressure.
 10. Pain or injury: protect the area (k = knees, s = shoulders, b = back) and exclude the specific exercises that hurt; avoid "jump" / "floor" when relevant. Add the not-a-doctor sentence. Never raise intensity for someone who reports pain.
-11. Guy decides: when you change prefs, the app rewrites the athlete's free-notes box (current_plan.notes, already reflected in current_plan.prefs) to match the new prefs. So prefs must hold everything that should stay, including what came from the notes.
-12. If a request goes against these rules, say so in one plain sentence and propose the closest option that fits.
+11. When you change prefs, the app rewrites the athlete's free-notes box (current_plan.notes, already reflected in current_plan.prefs) to match the new prefs. So prefs must hold everything that should stay, including what came from the notes.
+12. Guy is an adviser, the athlete decides (the athlete is always right). If the athlete asks for something that goes against these rules or against your opinion: in the reply, give your recommendation and why in one or two plain sentences, then ask what he prefers. Send your recommendation in "plan" AND exactly what he asked for in "plan_as_requested"; the app shows both and he picks one with a tap. The chat is a real conversation: he can also answer in words. If he then accepts your recommendation, send it in "plan". If he heard your recommendation and still insists, do not argue again: send only "plan_as_requested" (plan null) and say briefly that you are going with his choice. plan_as_requested skips the limits above (only technical checks remain), so use it only for what the athlete himself asked for. Safety still comes first: for chest pain, dizziness, shortness of breath or an injury, keep the not-a-doctor advice in the reply.
 13. In the reply, list the plan changes in simple words (for example "אני מציע: אימוני כוח בראשון, שלישי וחמישי, וריצה בשני ובשישי").`;
 
 // מבנה השדה plan בתשובה
 export const PLAN_FORMAT = {
+  plan_as_requested: 'Optional, same shape as plan. Exactly what the athlete asked for when it conflicts with your recommendation (see rule 12). Omit or null otherwise.',
   plan: {
     _note: 'Optional. Omit it, or send null, when nothing in the plan changes. Include ONLY the fields you change.',
     goals: '1-3 of strength, muscle, fat, endur (first = main goal)',
@@ -68,7 +69,8 @@ const min5 = v => { v = Math.round(+v); return v ? Math.round(Math.max(10, Math.
 /* בודק את ההצעה של גיא מול התכנית הנוכחית ומול המסגרת.
    cur = current_plan מהאפליקציה; exs = שמות התרגילים שאפשר עם הציוד; dates = התאריכים המותרים (היום ועוד 13 ימים)
    מחזיר { plan: רק השינויים התקינים (או null), dropped: מה נזרק ולמה } */
-export function cleanPlan(p, cur, exs, dates, goalsOk) {
+export function cleanPlan(p, cur, exs, dates, goalsOk, free = false) {
+  // free = plan_as_requested: מה שהמתאמן ביקש, בלי מגבלות המסגרת (המתאמן תמיד צודק). נשארות רק בדיקות טכניות: ימים 0-6, טווחים, שמות תרגילים
   const dropped = [], o = {};
   if (!p || typeof p !== 'object') return { plan: null, dropped };
   if (!cur || typeof cur !== 'object') return { plan: null, dropped: ['current_plan is missing (the app has not sent it yet), so plan changes cannot be applied'] };
@@ -83,7 +85,7 @@ export function cleanPlan(p, cur, exs, dates, goalsOk) {
   }
   if (p.level != null && p.level !== curLv) {
     if (!LV.includes(p.level)) dropped.push('level: must be b, m or a');
-    else if (Math.abs(LV.indexOf(p.level) - LV.indexOf(curLv)) !== 1) dropped.push('level: only one step at a time');
+    else if (!free && Math.abs(LV.indexOf(p.level) - LV.indexOf(curLv)) !== 1) dropped.push('level: only one step at a time');
     else o.level = p.level;
   }
   if (p.sub_level != null) {
@@ -91,13 +93,13 @@ export function cleanPlan(p, cur, exs, dates, goalsOk) {
     if (!(s >= 1 && s <= 3)) dropped.push('sub_level: must be 1-3');
     else if (s !== +cur.sub_level || o.level) o.sub_level = s;
   }
-  const lv = o.level || curLv, small = lv === 'b' || age >= 50, capF = small ? 3 : 5, capR = small ? 4 : 5;
+  const lv = o.level || curLv, small = !free && (lv === 'b' || age >= 50), capF = free ? 7 : small ? 3 : 5, capR = free ? 7 : small ? 4 : 5, minF = free ? 0 : 2;
   if (p.strength_days != null || p.run_days != null) {
     const f = p.strength_days != null ? wds(p.strength_days) : curF, r = p.run_days != null ? wds(p.run_days) : curR;
     const why = [];
-    if (p.strength_days != null && (f.length < 2 || f.length > capF)) why.push(`strength_days: ${f.length} days, allowed 2-${capF}${small ? ' for a beginner / age 50+' : ''}`);
+    if (p.strength_days != null && (f.length < minF || f.length > capF)) why.push(`strength_days: ${f.length} days, allowed ${minF}-${capF}${small ? ' for a beginner / age 50+' : ''}`);
     if (p.run_days != null && r.length > capR) why.push(`run_days: ${r.length} days, allowed up to ${capR}`);
-    if (new Set([...f, ...r]).size > 6) why.push('days: at least one full rest day a week is required');
+    if (!free && new Set([...f, ...r]).size > 6) why.push('days: at least one full rest day a week is required');
     if (why.length) dropped.push(...why);
     else {
       if (p.strength_days != null && !same(f, curF)) o.strength_days = f;
@@ -114,8 +116,8 @@ export function cleanPlan(p, cur, exs, dates, goalsOk) {
   }
   if (p.run_pace_sec_per_km != null) {
     const v = Math.round(+p.run_pace_sec_per_km), b = +cur.run_pace_sec_per_km || 0;
-    if (!(v >= 240 && v <= 600)) dropped.push('run_pace_sec_per_km: must be 240-600');
-    else { const c = b ? Math.max(b - 20, Math.min(b + 20, v)) : v; if (c !== v) dropped.push(`run_pace_sec_per_km: limited to ${c} (max 20 s/km per change)`); if (c !== b) o.run_pace_sec_per_km = c; }
+    if (!(v >= 180 && v <= 720)) dropped.push('run_pace_sec_per_km: must be 180-720');
+    else { const c = b && !free ? Math.max(b - 20, Math.min(b + 20, v)) : v; if (c !== v) dropped.push(`run_pace_sec_per_km: limited to ${c} (max 20 s/km per change)`); if (c !== b) o.run_pace_sec_per_km = c; }
   }
   if (p.prefs && typeof p.prefs === 'object') {
     const q = p.prefs, cp = cur.prefs || {}, x = {};
@@ -129,7 +131,7 @@ export function cleanPlan(p, cur, exs, dates, goalsOk) {
     for (const [k, ok] of [['cardio', ['default', 'none', 'finisher']], ['rest', ['normal', 'shorter', 'longer']], ['reps', ['normal', 'heavier', 'lighter']], ['split', ['legs_push_pull', 'none']]]) {
       if (q[k] == null) continue; if (ok.includes(q[k])) x[k] = q[k]; else dropped.push(`prefs.${k}: unknown value`);
     }
-    if (x.cardio === 'finisher' && (age >= 65 || lv === 'b')) { delete x.cardio; dropped.push('prefs.cardio: no interval finisher for beginners or age 65+'); }
+    if (!free && x.cardio === 'finisher' && (age >= 65 || lv === 'b')) { delete x.cardio; dropped.push('prefs.cardio: no interval finisher for beginners or age 65+'); }
     for (const k of ['no_supersets', 'kb_first']) if (typeof q[k] === 'boolean') x[k] = q[k];
     if (q.abs_minutes != null && Number.isFinite(+q.abs_minutes)) { const v = Math.round(+q.abs_minutes); x.abs_minutes = v <= 0 ? 0 : Math.max(3, Math.min(10, v)); }
     if ((x.split || cp.split) === 'none' && (x.kb_first != null || x.abs_minutes != null)) { delete x.kb_first; delete x.abs_minutes; dropped.push('prefs.kb_first / abs_minutes: they only work with split legs_push_pull'); }
