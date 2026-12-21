@@ -23,8 +23,9 @@ export const PLAN_RULES = `You can change the athlete's WHOLE training plan, not
 8. No scheduled deload weeks: deloads are automatic by readiness. If the athlete is worn out, lower sub_level or shorten specific days instead.
 9. Cardio "finisher" (short intervals) is not for beginners in their first 4-8 weeks, age 65+, or anyone who mentions heart problems or high blood pressure.
 10. Pain or injury: protect the area (k = knees, s = shoulders, b = back) and exclude the specific exercises that hurt; avoid "jump" / "floor" when relevant. Add the not-a-doctor sentence. Never raise intensity for someone who reports pain.
-11. If a request goes against these rules, say so in one plain sentence and propose the closest option that fits.
-12. In the reply, list the plan changes in simple words (for example "אני מציע: אימוני כוח בראשון, שלישי וחמישי, וריצה בשני ובשישי").`;
+11. Guy decides: when you change prefs, the app rewrites the athlete's free-notes box (current_plan.notes, already reflected in current_plan.prefs) to match the new prefs. So prefs must hold everything that should stay, including what came from the notes.
+12. If a request goes against these rules, say so in one plain sentence and propose the closest option that fits.
+13. In the reply, list the plan changes in simple words (for example "אני מציע: אימוני כוח בראשון, שלישי וחמישי, וריצה בשני ובשישי").`;
 
 // מבנה השדה plan בתשובה
 export const PLAN_FORMAT = {
