@@ -11,6 +11,7 @@
      FIREBASE_PROJECT   (רשות) ברירת מחדל hamaamen-sheli
      ALLOWED_ORIGIN     (רשות) ברירת מחדל https://mako333-web.github.io */
 import Anthropic from '@anthropic-ai/sdk';
+import { PLAN_RULES, MUSCLES as GM, LOCS as GL } from '../../tools/guy-rules.mjs';
 
 const JWKS_URL = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
 let jwksCache = { at: 0, keys: [] };
@@ -118,6 +119,44 @@ const CHAT_SCHEMA = {
     minutes: { type: 'integer', description: 'משך חדש לאימון של היום בדקות (10-120), או 0 אם לא משנים' },
     skip_today: { type: 'boolean', description: 'true רק אם צריך לבטל את האימון של היום' },
     location: { type: 'string', enum: ['same', 'home', 'park', 'gym', 'travel'], description: 'איפה מתאמנים היום, same = בלי שינוי' },
+    plan: {
+      description: 'שינויים בתכנית כולה (רק השדות שמשתנים), או null. האפליקציה בודקת שוב כל שדה',
+      anyOf: [{ type: 'null' }, {
+        type: 'object', additionalProperties: false,
+        properties: {
+          goals: { type: 'array', items: { type: 'string' } },
+          level: { type: 'string', enum: ['b', 'm', 'a'] },
+          sub_level: { type: 'integer' },
+          strength_days: { type: 'array', items: { type: 'integer' } },
+          run_days: { type: 'array', items: { type: 'integer' } },
+          default_minutes: { type: 'integer' },
+          default_location: { type: 'string', enum: GL },
+          run_pace_sec_per_km: { type: 'integer' },
+          prefs: {
+            type: 'object', additionalProperties: false,
+            properties: {
+              exclude: { type: 'array', items: { type: 'string' } },
+              prefer: { type: 'array', items: { type: 'string' } },
+              focus_muscles: { type: 'array', items: { type: 'string', enum: GM } },
+              less_muscles: { type: 'array', items: { type: 'string', enum: GM } },
+              protect: { type: 'array', items: { type: 'string', enum: ['k', 's', 'b'] } },
+              avoid: { type: 'array', items: { type: 'string', enum: ['jump', 'floor'] } },
+              cardio: { type: 'string', enum: ['default', 'none', 'finisher'] },
+              rest: { type: 'string', enum: ['normal', 'shorter', 'longer'] },
+              reps: { type: 'string', enum: ['normal', 'heavier', 'lighter'] },
+              no_supersets: { type: 'boolean' },
+              split: { type: 'string', enum: ['legs_push_pull', 'none'] },
+              kb_first: { type: 'boolean' },
+              abs_minutes: { type: 'integer' },
+            },
+          },
+          days: {
+            type: 'array',
+            items: { type: 'object', additionalProperties: false, required: ['date', 'action'], properties: { date: { type: 'string' }, action: { type: 'string', enum: ['skip', 'unskip', 'minutes', 'location'] }, minutes: { type: 'integer' }, location: { type: 'string', enum: GL } } },
+          },
+        },
+      }],
+    },
   },
 };
 
@@ -131,7 +170,9 @@ const CHAT_SYSTEM = `אתה גיא, המאמן הווירטואלי של האפ�
 כל שינוי מוצג למתאמן כהצעה, והוא מאשר אותו בלחיצה. בתשובה תתאר מה אתה מציע, אל תכתוב שכבר שינית.
 אם אין צורך בשינוי, השאר swaps ריק, minutes 0, skip_today false, location same.
 בטיחות: אתה לא רופא ולא פיזיותרפיסט. בכאב או פציעה: מציעים תרגילים שלא מעמיסים על האזור, ואומרים במשפט אחד שאם הכאב חד, יש נפיחות, או שהוא לא עובר תוך כמה ימים, צריך לעצור ולפנות לרופא. בכאב בחזה, סחרחורת או קוצר נשימה: לבטל את האימון ולהמליץ לפנות לטיפול רפואי מיד. לא נותנים אבחנות, תרופות או תפריטי תזונה רפואיים.
-שאלות שלא קשורות לאימון: עונים בקצרה שאתה כאן בשביל האימונים.`;
+שאלות שלא קשורות לאימון: עונים בקצרה שאתה כאן בשביל האימונים.
+שינויים בתכנית כולה (השדה plan, או null כשאין): תמיד לפי המסגרת הזו:
+${PLAN_RULES}`;
 
 const SYSTEM = `אתה מאמן כושר אישי באפליקציה MY HOME GYM COACH לאימון ביתי.
 המתאמן כותב הערה חופשית בעברית. תפקידך להבין אותה ולתרגם אותה להתאמות מובנות שהאפליקציה מיישמת.
@@ -168,9 +209,10 @@ export default {
 
     const today = b.today && typeof b.today === 'object' ? b.today : {};
     const todayList = names(today.exercises).slice(0, 40);
+    const planCtx = b.plan && typeof b.plan === 'object' ? clip(JSON.stringify(b.plan), 6000) : '';
     const hist = (Array.isArray(b.history) ? b.history : []).slice(-8).map(m => (m && m.r === 'g' ? 'גיא: ' : 'מתאמן: ') + clip(m && m.t, 400)).join('\n');
     const userMsg = kind === 'chat'
-      ? `פרופיל המתאמן: ${prof}\n\nהיום: ${clip(today.date, 20)}. ${today.training ? `אימון כוח של ${+today.minutes || 0} דקות, מקום: ${clip(today.location, 10)}.\nהתרגילים באימון של היום:\n${todayList.join('\n')}` : 'אין אימון כוח מתוכנן היום.'}\n\nרשימת התרגילים האפשריים (לפי הציוד שלו):\n${list.join('\n')}\n\n${hist ? `השיחה עד עכשיו:\n${hist}\n\n` : ''}ההודעה החדשה של המתאמן:\n"""${text}"""`
+      ? `פרופיל המתאמן: ${prof}\n\nהיום: ${clip(today.date, 20)}. ${today.training ? `אימון כוח של ${+today.minutes || 0} דקות, מקום: ${clip(today.location, 10)}.\nהתרגילים באימון של היום:\n${todayList.join('\n')}` : 'אין אימון כוח מתוכנן היום.'}\n\nרשימת התרגילים האפשריים (לפי הציוד שלו):\n${list.join('\n')}\n\n${planCtx ? `התכנית הנוכחית (current_plan, ימי השבוע 0 = ראשון):\n${planCtx}\n\n` : ''}${hist ? `השיחה עד עכשיו:\n${hist}\n\n` : ''}ההודעה החדשה של המתאמן:\n"""${text}"""`
       : kind === 'profile'
       ? `פרופיל המתאמן: ${prof}\n\nרשימת התרגילים האפשריים (לפי הציוד שלו):\n${list.join('\n')}\n\nההערות הכלליות שכתב (משפיעות על כל האימונים מעכשיו):\n"""${text}"""`
       : `פרופיל המתאמן: ${prof}\n\nהתרגילים באימון שהוא סיים עכשיו:\n${list.join('\n')}\n\nההערה שכתב בסוף האימון:\n"""${text}"""\n\nfelt_easy = היה קל (להעלות משקל או חזרות), felt_hard = היה קשה (להוריד), remove = לא אוהב / לא רוצה / כאב בתרגיל.`;
