@@ -1447,7 +1447,7 @@ function gWeek(){const t0=new Date(),fit=S.cal.fit||[],run=S.cal.run||[],n=Math.
     if(st){const fi=Math.max(0,fit.indexOf(j))%n;try{ex=(plan(mm,lc,wkMA(k),{d:fi,m:(S.sw||{})[k]})[fi]||[]).map(x=>x.name)}catch(e){}}
     o.push({date:k,day:HD[j],strength:st,run:run.includes(j)&&!off,skipped:off,minutes:mm,location:lc,exercises:ex})}return o}
 function gPlan(){const P=S.P;return{goals:gls(),goals_available:[...Object.keys(G),...S.cg.map(g=>g.id)],custom_goal_names:Object.fromEntries(S.cg.map(g=>[g.id,g.name])),level:GLV.includes(P.lvl)?P.lvl:'b',sub_level:sub(),age:+P.age||null,
-  strength_days:fitDays(),run_days:gWds(S.cal.run),default_minutes:P.min||45,default_location:P.loc||'home',run_pace_sec_per_km:P.pace||null,prefs:gPrefs(),week:gWeek()}}
+  strength_days:fitDays(),run_days:gWds(S.cal.run),default_minutes:P.min||45,default_location:P.loc||'home',run_pace_sec_per_km:P.pace||null,prefs:gPrefs(),notes:String(P.notes||''),week:gWeek()}}
 // אותה בדיקה כמו cleanPlan ב-tools/guy-rules.mjs: רק שינויים אמיתיים ובתוך המסגרת
 function gPlClean(p,c){if(!p||typeof p!=='object'||!c)return null;const A=a=>Array.isArray(a)?a.filter(x=>typeof x==='string'):null,o={},ex=new Set(aiExs()),age=+c.age||0,gok=new Set(c.goals_available||[]);
   if(A(p.goals)){const g=[...new Set(A(p.goals).filter(x=>gok.has(x)))].slice(0,3);if(g.length&&!gSame(g,c.goals))o.goals=g}
@@ -1481,12 +1481,24 @@ function gApplyPl(p){const P=S.P,o=gPlClean(p,gPlan());if(!o)return 0;
   if(o.default_minutes)P.min=o.default_minutes;
   if(o.default_location)P.loc=o.default_location;
   if(o.run_pace_sec_per_km)P.pace=o.run_pace_sec_per_km;
-  // ההעדפות נשמרות כמו תוצאה של בדיקת ההערות, אז הן נשארות גם אחרי סנכרון (עד שמשנים את ההערות החופשיות)
-  if(o.prefs){const m={...gPrefs(),...o.prefs};P.nai={t:String(P.notes||''),r:m,at:Date.now(),src:'guy'};aiApplyP(m)}
+  // גיא הוא הקובע (maor, 21.12): ההעדפות נכתבות מחדש גם לתיבת "הערות חופשיות", כך שההערות תמיד מתארות את מה שסוכם עם גיא.
+// הניסוח מובן גם למנתח מילות המפתח (parseNotesKw), כדי שעריכה ידנית אחר כך תמשיך מאותו מקום
+  if(o.prefs){const m={...gPrefs(),...o.prefs},t=gNotes(m);P.notes=t;P.nai={t,r:m,at:Date.now(),src:'guy'};aiApplyP(m)}
   (o.days||[]).forEach(d=>{const k=d.date;if(d.action==='skip'){S.off=S.off||{};S.off[k]={r:'לפי השיחה עם גיא.'};return}if(S.off)delete S.off[k];
     if(d.action==='minutes'){if(d.minutes===(P.min||45))delete S.dm[k];else S.dm[k]=d.minutes}
     if(d.action==='location'){if(d.location===(P.loc||'home'))delete S.lc[k];else S.lc[k]=d.location}});
   return 1}
+function gNotes(m){const L=[],A=a=>Array.isArray(a)?a:[];
+  A(m.focus_muscles).forEach(x=>MHE[x]&&L.push('רוצה לחזק '+MHE[x]));A(m.less_muscles).forEach(x=>MHE[x]&&L.push('פחות '+MHE[x]));
+  A(m.protect).forEach(x=>GLA[x]&&L.push('רגיש ב'+GLA[x]));A(m.avoid).forEach(x=>L.push(x==='jump'?'בלי קפיצות':'בלי תרגילים על הרצפה'));
+  if(m.cardio==='none')L.push('בלי קרדיו');else if(m.cardio==='finisher')L.push('רוצה קרדיו קצר בסוף');
+  if(m.rest==='shorter')L.push('מנוחות קצרות');else if(m.rest==='longer')L.push('מנוחות ארוכות');
+  if(m.reps==='heavier')L.push('משקל כבד ופחות חזרות');else if(m.reps==='lighter')L.push('יותר חזרות ומשקל קל');
+  if(m.no_supersets)L.push('בלי סופרסטים');
+  if(m.split==='none')L.push('אימוני כוח של גוף מלא');else if(m.split==='legs_push_pull'){L.push('חלוקה: יום רגליים, יום חזה כתפיים ויד אחורית, יום גב ויד קדמית');if(m.kb_first)L.push('פתיחה בקטלבל');if(m.abs_minutes)L.push('בטן בסוף האימון '+m.abs_minutes+' דקות')}
+  /* קודם בטיחות ומבנה, ורק בסוף רשימות התרגילים (הארוכות), כדי שהגבלת האורך לא תחתוך דבר חשוב */
+  A(m.exclude).forEach(n=>L.push('בלי '+n));A(m.prefer).forEach(n=>L.push('אוהב '+n));
+  let t='';for(const x of L){const n=t?t+'. '+x:x;if(n.length>495)break;t=n}return t?t+'.':''}
 function gPlRows(p){const LL=v=>(LOC.find(o=>o[0]===v)||[0,v])[1],GN=id=>GBN[id]||(S.cg.find(g=>g.id===id)||{}).name||id,D=a=>a.length?a.map(d=>HD[d]).join(', '):'אין',L=a=>a.length?a.join(', '):'אין',q=p.prefs||{},r=[],row=(l,v)=>r.push(`<div class="gr"><span>${l}</span><b>${esc(v)}</b></div>`);
   if(p.goals)row('מטרות',p.goals.map(GN).join(', '));
   if(p.level)row('רמה',LN[p.level]);
