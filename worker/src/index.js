@@ -157,6 +157,44 @@ const CHAT_SCHEMA = {
         },
       }],
     },
+    plan_as_requested: {
+      description: 'מה שהמתאמן ביקש כשזה סותר את ההמלצה (אותו מבנה כמו plan), או null',
+      anyOf: [{ type: 'null' }, {
+        type: 'object', additionalProperties: false,
+        properties: {
+          goals: { type: 'array', items: { type: 'string' } },
+          level: { type: 'string', enum: ['b', 'm', 'a'] },
+          sub_level: { type: 'integer' },
+          strength_days: { type: 'array', items: { type: 'integer' } },
+          run_days: { type: 'array', items: { type: 'integer' } },
+          default_minutes: { type: 'integer' },
+          default_location: { type: 'string', enum: GL },
+          run_pace_sec_per_km: { type: 'integer' },
+          prefs: {
+            type: 'object', additionalProperties: false,
+            properties: {
+              exclude: { type: 'array', items: { type: 'string' } },
+              prefer: { type: 'array', items: { type: 'string' } },
+              focus_muscles: { type: 'array', items: { type: 'string', enum: GM } },
+              less_muscles: { type: 'array', items: { type: 'string', enum: GM } },
+              protect: { type: 'array', items: { type: 'string', enum: ['k', 's', 'b'] } },
+              avoid: { type: 'array', items: { type: 'string', enum: ['jump', 'floor'] } },
+              cardio: { type: 'string', enum: ['default', 'none', 'finisher'] },
+              rest: { type: 'string', enum: ['normal', 'shorter', 'longer'] },
+              reps: { type: 'string', enum: ['normal', 'heavier', 'lighter'] },
+              no_supersets: { type: 'boolean' },
+              split: { type: 'string', enum: ['legs_push_pull', 'none'] },
+              kb_first: { type: 'boolean' },
+              abs_minutes: { type: 'integer' },
+            },
+          },
+          days: {
+            type: 'array',
+            items: { type: 'object', additionalProperties: false, required: ['date', 'action'], properties: { date: { type: 'string' }, action: { type: 'string', enum: ['skip', 'unskip', 'minutes', 'location'] }, minutes: { type: 'integer' }, location: { type: 'string', enum: GL } } },
+          },
+        },
+      }],
+    },
   },
 };
 

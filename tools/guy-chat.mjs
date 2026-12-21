@@ -50,6 +50,12 @@ function build(r, cx) {
     dropped.push(...c.dropped);
     if (c.plan) a.pl = c.plan;
   }
+  // מה שהמתאמן ביקש כשזה סותר את ההמלצה של גיא: האפליקציה מציגה את שתי האפשרויות, והמתאמן בוחר
+  if (r.plan_as_requested) {
+    const c = cleanPlan(r.plan_as_requested, cx.plan, cx.exs || [], datesIL(), (cx.plan && cx.plan.goals_available) || [], true);
+    dropped.push(...c.dropped.map(x => 'plan_as_requested.' + x));
+    if (c.plan && JSON.stringify(c.plan) !== JSON.stringify(a.pl || null)) a.pl2 = c.plan;
+  }
   return { a, dropped, k: t.date || today };
 }
 
